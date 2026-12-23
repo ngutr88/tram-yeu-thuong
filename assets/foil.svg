@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" fill="none" stroke="#ffdf93" stroke-width="1.1">
+<defs>
+ <g id="blossom">
+ <path id="p" d="M0-3C-17-10-7-22 0-17C7-22 17-10 0-3M0-4V-10"/>
+ <use href="#p" transform="rotate(72)"/><use href="#p" transform="rotate(144)"/><use href="#p" transform="rotate(216)"/><use href="#p" transform="rotate(288)"/><circle r="2" fill="#ffe6a7"/>
+ </g>
+ <g id="sprig">
+ <path d="M24 247Q100 201 172 216M57 229Q83 213 92 188M125 212Q133 203 144 201"/>
+ <use href="#blossom" transform="translate(77 216) rotate(15) scale(.9)"/>
+ <use href="#blossom" transform="translate(98 186) rotate(19) scale(.58)"/>
+ <use href="#blossom" transform="translate(129 212) scale(.73)"/>
+ <path d="M108 210Q94 205 95 201Q106 201 108 210M141 203Q148 187 154 195Q152 202 141 203M153 218Q163 231 172 224Q170 219 153 218M93 224Q108 238 115 225Q111 219 93 224"/>
+ </g>
+</defs>
+<g opacity=".8"><path d="M10 238 200 104 390 238Z"/><path d="M1 244H399"/>
+<use href="#sprig"/><use href="#sprig" transform="translate(400 0) scale(-1 1)"/>
+<g transform="translate(200 214)"><path d="M0-12 3-3 12 0 3 3 0 12-3 3-12 0-3-3Z" fill="#ffe6a7"/></g>
+</g></svg>

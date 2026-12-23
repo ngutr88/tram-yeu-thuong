@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 880" preserveAspectRatio="none" fill="none">
+  <defs>
+    <g id="cloud" stroke-width="1.4" stroke="#ce943e">
+      <path d="M0 0h166c24 0 25-28 4-28-15 0-15 17-5 17 8 0 7-9 1-9M147-15a35 35 0 1 0-66-20c-15-11-45 2-34 24H8"/>
+      <path d="M-10 10h245m-98-28c18-42-38-50-47-14-3 14 15 19 23 13 12-9 0-22-8-15m-22 22H61c-18-19 22-30 12-11M119-8h41M226 0h59"/>
+      <path d="M4 21h153m16 0h15M32 32h182"/>
+    </g>
+    <g id="bud" stroke="#d39368" stroke-width="1.4">
+      <path id="petal" d="M-3 0Q-32-34-14-42Q-5-48 0-40Q6-50 14-43Q32-30 3 0"/>
+      <use href="#petal" transform="rotate(72)"/><use href="#petal" transform="rotate(144)"/><use href="#petal" transform="rotate(216)"/><use href="#petal" transform="rotate(288)"/>
+      <circle r="9" fill="#fff9ef"/><circle r="4"/>
+    </g>
+    <g id="spring">
+      <path stroke="#cc9050" stroke-width="3" d="M-10 10Q75 91 185 80L246 72M7 32Q45 60 61 124L79 193M105 72Q142 86 162 138M65 60 120 26"/>
+      <use href="#bud" transform="translate(48 101) rotate(5)"/><use href="#bud" transform="translate(135 80) scale(.7)"/>
+      <use href="#bud" transform="translate(185 70) scale(.42)"/><use href="#bud" transform="translate(85 165) scale(.5)"/>
+      <use href="#bud" transform="translate(16 36) rotate(23) scale(.64)"/>
+      <path fill="#dda157" d="M109 130q-18 6-16 25q19-6 16-25M62 190q-21 16 0 40q12-22 0-40M190 53q15-20 32-13q-10 19-32 13M95 35q12-33 21-29q20 8-21 29"/>
+    </g>
+  </defs>
+  <g opacity=".26">
+    <use href="#cloud" transform="translate(-104 605) scale(1.15)"/>
+    <use href="#cloud" transform="translate(1510 730) scale(-1.05 1.05)"/>
+    <use href="#cloud" transform="translate(1500 810) scale(-1.4 1.4)"/>
+    <use href="#spring" transform="translate(-28 890) scale(1.1 -1.1)"/>
+    <use href="#spring" transform="translate(1470 -32) scale(-1.05 1.05)"/>
+  </g>
+</svg>
