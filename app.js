@@ -12,6 +12,7 @@ const pen = canvas.getContext("2d");
 const options = $$(".choices input");
 const art = $$(".choices img");
 const title = $("#calligraphy");
+const festival = createFestival(viewer, title);
 const themes = [["sum-vay","Xuân sum vầy"],["trang","Trăng an lành"],["mai","Mai vàng"],["hoi-an-doc","Phố Hội"]];
 const general = "Chúc cậu năm mới bình an,\ntràn đầy niềm vui và gặp thật nhiều\nmay mắn trên mọi hành trình!";
 const defaultName = "Gửi cậu,";
@@ -105,7 +106,7 @@ function compose(ctx, {name,text,template}, small = false) {
     let value = text.normalize("NFC");
     for (;size>=18;size--) {
       ctx.font = serif(size);
-      lines = linesFor(ctx,value,old ? 780 : 866);
+      lines = linesFor(ctx,value,old && text !== general ? 780 : 866);
       contentHeight = lines.length * size * 1.37 + headingHeight + 56;
       letteringWidth = Math.min(754,(end-top-contentHeight)*2);
       if (letteringWidth >= (size >= 36 ? 546 : 410)) break;
@@ -115,6 +116,7 @@ function compose(ctx, {name,text,template}, small = false) {
   const y = top + Math.max(0,(end-top-letteringWidth/2-contentHeight)/2);
   ctx.drawImage(light ? rubyTitle : title,540-letteringWidth/2,y,letteringWidth,letteringWidth/2);
   if (!small) {
+    festival.lettering(y / 1440,letteringWidth / 1080);
     let start = y + letteringWidth/2 + 28;
     ctx.fillStyle = accent;
     ctx.fillRect(414,start,101,2);
@@ -167,7 +169,10 @@ function refresh() {
   $("#reset").hidden = !card.name && card.text === general && !card.template;
   $("#error").textContent = "";
   message.removeAttribute("aria-invalid");
-  if (ready) compose(pen,card);
+  if (ready) {
+    compose(pen,card);
+    festival.theme(themes[card.template][0]);
+  }
 }
 function populate(card) {
   recipient.value = card?.name || "";
@@ -229,6 +234,7 @@ function setMotion(enabled) {
   motion.setAttribute("aria-pressed",String(moving));
   motion.title = reduced.matches ? "Đã giảm chuyển động theo thiết bị" : moving ? "Tắt hiệu ứng" : "Bật hiệu ứng";
   motion.setAttribute("aria-disabled",String(reduced.matches));
+  festival.enable(moving);
   if (!moving && viewer.classList.contains("opening")) reveal();
 }
 motion.onclick = () => {if (!reduced.matches) setMotion(!moving);};
@@ -251,6 +257,7 @@ function openViewer(guest=false) {
   $(".view-tools").append(effects);
   viewer.showModal();
   viewer.scrollTop = 0;
+  festival.scene("envelope");
   $("#open").focus({preventScroll:true});
 }
 function reveal() {
@@ -263,13 +270,16 @@ function reveal() {
   toggleLarge(false);
   viewer.scrollTop = 0;
   $("#reading").focus({preventScroll:true});
+  festival.celebrate();
 }
 function toggleLarge(enabled) {
   $("#large").setAttribute("aria-pressed",String(enabled));
   $("#large").textContent = enabled ? "Xem ảnh thiệp" : "Đọc chữ lớn";
   $("#large-copy").classList.toggle("sr-only",!enabled);
   $("#reading img").hidden = enabled;
+  festival.scene(enabled ? "text" : "letter");
 }
+$("#fireworks").onclick = ()=>festival.celebrate();
 $("#large").onclick = ()=>{
   toggleLarge($("#large").getAttribute("aria-pressed") !== "true");
   viewer.scrollTop = 0;
@@ -278,6 +288,7 @@ $("#large").onclick = ()=>{
 function unseal() {
   if (!moving || viewer.classList.contains("opening")) {reveal();return;}
   viewer.classList.add("opening");
+  festival.unseal();
   revealTimer = setTimeout(reveal,680);
 }
 $(".envelope").onclick = $("#open").onclick = unseal;
@@ -285,6 +296,7 @@ $$(".preview,.art").forEach(button=>button.onclick=()=>openViewer());
 let editing = false;
 viewer.addEventListener("close",()=>{
   if (viewer.open) return;
+  festival.scene("studio");
   clearTimeout(revealTimer);
   viewer.classList.remove("opening");
   $(".bar").append(effects);
@@ -318,6 +330,7 @@ function download() {
 }
 $$("[data-download]").forEach(button=>button.onclick=download);
 const sharePage = $("#share-page");
+sharing.addEventListener("close",()=>festival.pause(false));
 const local = location.protocol === "file:" || /^(localhost|127\.|0\.0\.0\.0|\[::1\])/.test(location.hostname);
 function showSharing() {
   if (!valid()) return;
@@ -329,6 +342,7 @@ function showSharing() {
   fallback.hidden = true;
   sharePage.hidden = !navigator.share || local;
   sharing.showModal(); sharing.scrollTop=0;
+  festival.pause(true);
   $("#copy-link").focus({preventScroll:true});
 }
 $("form").onsubmit = e=>{e.preventDefault();showSharing();};

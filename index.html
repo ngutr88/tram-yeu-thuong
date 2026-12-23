@@ -7,8 +7,9 @@
   <title>Thiệp Tết 2027 • Trạm Yêu Thương</title>
   <meta name="description" content="Một tấm thiệp năm mới dành cho cậu. Cảm ơn cậu vì đã luôn ở đây!">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='12' fill='%23a21211'/%3E%3Cpath fill='%23ffe09a' d='M24 39 8 22C0 11 17 3 24 15 31 3 48 11 40 22Z'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="style.css">
-  <script defer src="app.js"></script>
+  <link rel="stylesheet" href="style.css?v=3">
+  <script defer src="festive.js?v=3"></script>
+  <script defer src="app.js?v=3"></script>
 </head>
 <body>
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -145,7 +146,10 @@
         <img alt="">
         <div class="sr-only" id="large-copy"><h2 id="salutation"></h2><p id="wish-text"></p></div>
       </div>
-      <button class="subtle" id="large" aria-pressed="false" aria-controls="large-copy">Đọc chữ lớn</button>
+      <div class="view-actions">
+        <button class="subtle" id="large" aria-pressed="false" aria-controls="large-copy">Đọc chữ lớn</button>
+        <button class="subtle" id="fireworks" hidden><svg aria-hidden="true"><use href="#spark"/></svg>Bắn pháo hoa</button>
+      </div>
       <div class="response">
         <button class="btn secondary" id="edit"><svg aria-hidden="true"><use href="#pen"/></svg>Sửa thiệp</button>
         <button class="btn secondary" data-download><svg aria-hidden="true"><use href="#download"/></svg>Tải ảnh</button>
