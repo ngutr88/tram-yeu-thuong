@@ -1,6 +1,6 @@
 "use strict";
 // A self-contained presentation shared by the standalone card and the editor.
-function playGreeting({name, text}, finish, action) {
+function playGreeting({name, text, music}, finish, action) {
   const host = document.createElement("div");
   const root = host.attachShadow({mode:"open"});
   root.innerHTML = `
@@ -80,6 +80,17 @@ p{font:clamp(16px,1.5vw,19px)/1.6 Lora,serif;white-space:pre-line;margin:0}
 </dialog>`;
   document.body.append(host);
   const get = s => root.querySelector(s);
+  if(music){
+    const toggle=document.createElement("button");
+    toggle.style.cssText="position:absolute;left:16px;top:max(16px,env(safe-area-inset-top));z-index:5";
+    const update=()=>toggle.textContent=music.paused?"♫ Bật nhạc":"♫ Tắt nhạc";
+    toggle.onclick=()=>music.paused?music.play().catch(update):music.pause();
+    const controller=new AbortController();
+    for(const event of ["play","pause"]) music.addEventListener(event,update,{signal:controller.signal});
+    get("dialog").addEventListener("close",()=>controller.abort(),{once:true});
+    update();
+    get("dialog").append(toggle);
+  }
   const box=get("dialog"), sky=get("canvas"), ctx=sky.getContext("2d");
   const mail=get("#mail"), paper=get("article"), skip=get("#skip"), main=get("main");
   const reducedMotion=matchMedia("(prefers-reduced-motion: reduce)");
@@ -221,4 +232,3 @@ p{font:clamp(16px,1.5vw,19px)/1.6 Lora,serif;white-space:pre-line;margin:0}
   reducedMotion.addEventListener("change",start);
   box.showModal();resize();start();
 }
-

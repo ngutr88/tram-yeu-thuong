@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fff9f0">
+  <title>Thiệp Tết 2027 • Trạm Yêu Thương</title>
+  <meta name="description" content="Một tấm thiệp năm mới dành cho cậu. Cảm ơn cậu vì đã luôn ở đây!">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='12' fill='%23a21211'/%3E%3Cpath fill='%23ffe09a' d='M24 39 8 22C0 11 17 3 24 15 31 3 48 11 40 22Z'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css?v=3">
+  <script defer src="festive.js?v=3"></script>
+  <script defer src="greeting.js?v=5"></script>
+  <script defer src="app.js?v=4"></script>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <defs>
+      <symbol id="flower" viewBox="0 0 40 40">
+        <g fill="currentColor" stroke="none">
+          <path id="petal" d="M20 17C9 11 13 1 18 2L20 4 22 2C27 1 31 11 20 17Z"/>
+          <use href="#petal" transform="rotate(72 20 20)"/>
+          <use href="#petal" transform="rotate(144 20 20)"/>
+          <use href="#petal" transform="rotate(216 20 20)"/>
+          <use href="#petal" transform="rotate(288 20 20)"/>
+          <circle cx="20" cy="20" r="2"/>
+        </g>
+      </symbol>
+      <symbol id="music" viewBox="0 0 24 24">
+        <path d="M9 17.5V5l12-2v12.5M9 9l12-2"/>
+        <ellipse cx="6" cy="18" rx="3" ry="2.6"/><ellipse cx="18" cy="16" rx="3" ry="2.6"/>
+      </symbol>
+      <symbol id="share" viewBox="0 0 24 24">
+        <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
+        <path d="m8.6 10.5 6.8-4m-6.8 7 6.8 4"/>
+      </symbol>
+      <symbol id="mail" viewBox="0 0 24 24">
+        <rect x="2" y="4.5" width="20" height="15" rx="2.5"/>
+        <path d="m3 6 9 7 9-7"/>
+        <path fill="currentColor" stroke="none" d="M12 17 7.9 13C5.5 10 10 7.6 12 10.4 14 7.6 18.5 10 16.1 13Z"/>
+      </symbol>
+      <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+      <symbol id="pen" viewBox="0 0 24 24"><path d="M14 6 18 10M4 16 16.5 3.5a2.83 2.83 0 0 1 4 4L8 20l-5 1zM12 21h9"/></symbol>
+      <symbol id="copy" viewBox="0 0 24 24">
+        <rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v9a1 1 0 0 0 1 1h1"/>
+      </symbol>
+      <symbol id="download" viewBox="0 0 24 24">
+        <path d="M12 3v12m-5-5 5 5 5-5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>
+      </symbol>
+      <symbol id="eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+      <symbol id="shuffle" viewBox="0 0 24 24"><path d="M3 6h3c4 0 8 12 12 12h3m-3-3 3 3-3 3M3 18h3c2 0 3-2 4-3.5M14 9c1-1.5 2-3 4-3h3m-3-3 3 3-3 3"/></symbol>
+      <symbol id="send" viewBox="0 0 24 24"><path d="m2 10 20-8-8 20-3.5-8.5L2 10ZM10.5 13.5 22 2"/></symbol>
+      <symbol id="spark" viewBox="0 0 24 24"><path d="M9 4c1 7 2 8 8 9-6 1-7 2-8 9-1-7-2-8-8-9 6-1 7-2 8-9ZM18 2v6m-3-3h6m-2 12v4m-2-2h4"/></symbol>
+      <symbol id="check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+      <symbol id="arrow" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+      <symbol id="letter" viewBox="0 0 24 24"><path d="M2 10 12 3l10 7v10a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1zm0 0 10 6 10-6"/></symbol>
+      <symbol id="expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></symbol>
+    </defs>
+  </svg>
+  <header>
+    <div class="bar">
+      <div class="brand"><svg aria-hidden="true"><use href="#flower"/></svg>Trạm Yêu Thương</div>
+      <div class="effects">
+        <button id="sound" aria-pressed="false" aria-label="Nhạc nền" title="Bật nhạc nền"><svg aria-hidden="true"><use href="#music"/></svg><span>Nhạc nền</span><i></i></button>
+        <button id="motion" aria-pressed="true" aria-label="Hiệu ứng chuyển động" title="Tắt hiệu ứng"><svg aria-hidden="true"><use href="#spark"/></svg><span>Hiệu ứng</span><i></i></button>
+      </div>
+    </div>
+  </header>
+  <main>
+    <section class="stage" aria-label="Bản xem trước trực tiếp">
+      <button class="round prev" aria-label="Mẫu trước"><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+      <button class="art" aria-label="Xem trước thiệp trong phong bì" aria-haspopup="dialog">
+        <canvas id="card" width="1080" height="1440" aria-hidden="true"></canvas>
+      </button>
+      <button class="round next" aria-label="Mẫu tiếp theo"><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+      <button class="subtle preview" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#eye"/></svg>Xem trước thiệp</button>
+    </section>
+    <section class="editor" aria-labelledby="heading">
+      <h1 id="heading">Tạo thiệp Tết <span>2027</span></h1>
+      <form novalidate>
+        <fieldset>
+          <legend><span class="template-heading"><span id="model-label">Chọn mẫu thiệp</span>
+            <span id="selected" aria-live="polite"></span></span></legend>
+          <div class="choices">
+            <label title="Xuân sum vầy">
+              <input type="radio" name="mau" value="sum-vay" aria-label="Xuân sum vầy" checked>
+              <img src="assets/sum-vay.webp" alt="">
+              <i><svg aria-hidden="true"><use href="#check"/></svg></i>
+            </label>
+            <label title="Trăng an lành">
+              <input type="radio" name="mau" value="trang" aria-label="Trăng an lành" >
+              <img src="assets/trang.webp" alt="">
+              <i><svg aria-hidden="true"><use href="#check"/></svg></i>
+            </label>
+            <label title="Mai vàng">
+              <input type="radio" name="mau" value="mai" aria-label="Mai vàng" >
+              <img src="assets/mai.webp" alt="">
+              <i><svg aria-hidden="true"><use href="#check"/></svg></i>
+            </label>
+            <label title="Phố Hội">
+              <input type="radio" name="mau" value="hoi-an-doc" aria-label="Phố Hội" >
+              <img src="assets/hoi-an-doc.webp" alt="">
+              <i><svg aria-hidden="true"><use href="#check"/></svg></i>
+            </label>
+          </div>
+        </fieldset>
+        <div class="field">
+          <label for="recipient">Tên người nhận</label>
+          <input id="recipient" maxlength="36" placeholder="Nhập tên người nhận" autocomplete="off">
+        </div>
+        <div class="field">
+          <div class="row">
+            <label for="message">Lời chúc</label>
+            <button type="button" id="another"><svg aria-hidden="true"><use href="#shuffle"/></svg>Đổi lời chúc</button>
+          </div>
+          <div class="box">
+            <textarea id="message" rows="4" maxlength="320" required aria-describedby="counter error"></textarea>
+            <span id="counter"></span>
+          </div>
+          <p role="alert" id="error"></p>
+        </div>
+        <div class="actions">
+          <button type="button" class="btn secondary" data-download><svg aria-hidden="true"><use href="#download"/></svg>Tải ảnh</button>
+          <button type="submit" class="btn primary" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#send"/></svg>Chia sẻ thiệp</button>
+        </div>
+        <button type="button" class="subtle preview mobile" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#eye"/></svg>Xem trước thiệp</button>
+        <button type="button" class="subtle" id="reset" hidden>Về thiệp chung</button>
+      </form>
+    </section>
+  </main>
+  <div role="status" id="notice"></div>
+  <dialog id="viewer" aria-labelledby="for-you">
+    <button type="button" class="round close" aria-label="Đóng"><svg aria-hidden="true"><use href="#close"/></svg></button>
+    <div class="view-tools"></div>
+    <div class="intro">
+      <h2 id="for-you" tabindex="-1"></h2>
+      <p>Một tấm thiệp năm mới dành cho cậu</p>
+      <button class="envelope" aria-label="Mở phong bì">
+        <span class="paper"><img alt=""></span>
+        <span class="pocket"></span>
+        <span class="flap"></span>
+        <span class="seal"><svg aria-hidden="true"><use href="#flower"/></svg></span>
+      </button>
+      <button class="btn primary" id="open"><svg aria-hidden="true"><use href="#letter"/></svg>Mở thiệp</button>
+    </div>
+    <section class="opened" hidden aria-label="Nội dung thiệp">
+      <div id="reading" tabindex="-1" role="group" aria-labelledby="salutation" aria-describedby="wish-text">
+        <img alt="">
+        <div class="sr-only" id="large-copy"><h2 id="salutation"></h2><p id="wish-text"></p></div>
+      </div>
+      <div class="view-actions">
+        <button class="subtle" id="large" aria-pressed="false" aria-controls="large-copy">Đọc chữ lớn</button>
+        <button class="subtle" id="fireworks" hidden><svg aria-hidden="true"><use href="#spark"/></svg>Bắn pháo hoa</button>
+      </div>
+      <div class="response">
+        <button class="btn secondary" id="edit"><svg aria-hidden="true"><use href="#pen"/></svg>Sửa thiệp</button>
+        <button class="btn secondary" data-download><svg aria-hidden="true"><use href="#download"/></svg>Tải ảnh</button>
+        <button class="btn primary" data-share><svg aria-hidden="true"><use href="#share"/></svg>Chia sẻ</button>
+      </div>
+    </section>
+  </dialog>
+  <dialog id="sharing" aria-labelledby="sharing-title">
+    <button type="button" class="round close" aria-label="Đóng"><svg aria-hidden="true"><use href="#close"/></svg></button>
+    <svg aria-hidden="true"><use href="#flower"/></svg>
+    <h2 id="sharing-title">Chia sẻ thiệp</h2>
+    <p id="share-hint">Ai có liên kết cũng xem được tên và lời chúc.</p>
+    <button id="copy-link" class="btn primary"><svg aria-hidden="true"><use href="#copy"/></svg>Sao chép liên kết</button>
+    <button id="share-page" class="btn secondary" hidden><svg aria-hidden="true"><use href="#send"/></svg>Gửi qua ứng dụng</button>
+    <button id="copy-wish" class="btn secondary"><svg aria-hidden="true"><use href="#mail"/></svg>Sao chép lời chúc</button>
+    <button class="btn secondary" data-download><svg aria-hidden="true"><use href="#download"/></svg>Tải ảnh thiệp</button>
+    <textarea aria-label="Nội dung để sao chép" readonly hidden rows="3"></textarea>
+    <p class="feedback" role="status"></p>
+    <a id="guest-link" target="_blank" rel="noopener">Mở liên kết trong thẻ mới</a>
+  </dialog>
+  <img id="calligraphy" src="assets/chuc-mung-2027.webp" alt="" hidden>
+</body>
+</html>
