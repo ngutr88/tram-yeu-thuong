@@ -21,12 +21,20 @@ const tetPlaylist = (() => {
       choruses: [[67.5,101.6],[143.5,177.6],[194,228]]
     }
   ];
-  let index = 0;
-  audio.volume = tracks[0].volume;
+  let index = -1;
+  let remaining = [];
+
+  // Play each song once per round. Never start a round with the previous song.
+  function shuffleNext(play) {
+    if (!remaining.length) remaining = tracks.map((_, i) => i);
+    const options = remaining.filter(i => i !== index);
+    choose(options[Math.floor(Math.random() * options.length)], play);
+  }
 
   function choose(next, play) {
     if (next !== index) {
       index = next;
+      remaining = remaining.filter(i => i !== index);
       const track = tracks[index];
       audio.src = "assets/" + track.file;
       audio.volume = track.volume;
@@ -37,7 +45,8 @@ const tetPlaylist = (() => {
       if (audio.paused) audio.dispatchEvent(new Event("trackchange"));
     });
   }
-  audio.addEventListener("ended", () => choose((index+1)%tracks.length, true));
+  shuffleNext(false);
+  audio.addEventListener("ended", () => shuffleNext(true));
 
   // Use the native picker so the full song titles remain readable on phones.
   function picker(compact=false,signal) {
