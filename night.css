@@ -31,3 +31,5 @@ h2{font:600 clamp(24px,4vw,46px) Lora,serif;overflow-wrap:anywhere;margin:0}
 @media(max-width:500px){form{padding:18px;grid-template-columns:1fr 112px;gap:16px 9px}input,select{padding:9px}header button{padding:10px 12px}input::placeholder{font-size:14px}section p{margin-bottom:14px}}
 @media(max-width:365px){form{grid-template-columns:1fr}}
 @media(max-height:500px){section{padding-bottom:8px}section p{margin:4px 0}section button{padding:7px 16px}}
+
+header b{color:#ffd482;font:1.3em Georgia,serif;vertical-align:middle}

@@ -1,15 +1,9 @@
 "use strict";
 const $=s=>document.querySelector(s);
-const senderAge=21;
 const music=$("audio"), age=$("select"), form=$("form"), sky=$("canvas");
 const ctx=sky.getContext("2d"), reduced=matchMedia("(prefers-reduced-motion: reduce)");
 let muted=false, scene="home", card;
 for(let n=1;n<=120;n++)age.add(new Option(n+" tuổi",n));
-function wish(n){
-  if(n<senderAge)return "Anh chúc em năm mới thật nhiều niềm vui. Mong em luôn có người lắng nghe những câu chuyện nhỏ, có đủ tự tin để thử điều em thích và có thật nhiều lý do để cười mỗi ngày.\n\nGiờ thì cùng anh ngắm pháo hoa nhé!";
-  if(n===senderAge)return "Bằng tuổi nhau, chắc tụi mình cũng có nhiều điều đang háo hức muốn thử. Tớ chúc cậu một năm thật vui, làm được điều cậu ấp ủ và có những buổi hẹn cười đến quên giờ về.\n\nCậu ngắm pháo hoa với tớ nhé!";
-  return "Mình chúc bạn một năm mới bình an, đủ sức khỏe để đi những nơi bạn muốn và đủ thời gian cho những người bạn thương. Mong những cố gắng thầm lặng của bạn sớm mang về tin vui.\n\nMình cùng ngắm pháo hoa nhé!";
-}
 music.volume=.5;
 function syncMusic(){
   $("#music").textContent=music.paused?"♫  Bật nhạc":"♫  Tắt nhạc";
@@ -38,9 +32,9 @@ function letter(){
 }
 form.onsubmit=e=>{
   e.preventDefault();
-  const name=$("input").value.trim().normalize("NFC");
+  const name=$("input").value.trim().replace(/\s+/g," ").normalize("NFC");
   if(!name)return;
-  card={name,text:wish(Number(age.value)),music};
+  card={name,text:newYearWish(name,Number(age.value)),music};
   $("h2").textContent="Chúc mừng năm mới, "+name+"!";
   if(!muted&&music.paused)play();
   letter();
