@@ -9,15 +9,27 @@ music.volume=.5;
 function syncMusic(){
   $("#music").textContent=music.paused?"♫  Bật nhạc":"♫  Tắt nhạc";
   $("#music").setAttribute("aria-pressed",String(!music.paused));
-  $("small").textContent=music.paused?(muted?"Đã tắt nhạc":"♫  Nhạc sẽ phát khi mở thiệp"):"♫  Rồi ta sẽ ngắm pháo hoa cùng nhau – O.lew";
+  $("small").textContent=music.paused?(muted?"Đã tắt nhạc":"♫  Chạm để bật nhạc"):"♫  Rồi ta sẽ ngắm pháo hoa cùng nhau – O.lew";
 }
 music.onplay=syncMusic;
 music.onpause=syncMusic;
 function play(){music.play().catch(()=>{$("small").textContent="Chạm Bật nhạc để thử lại";});}
 $("#music").onclick=()=>{muted=!music.paused;if(muted)music.pause();else play();};
+// Some browsers require a user gesture before audible playback.
+function unlockMusic(event){
+  if(event.target.closest("#music") || muted || !music.paused)return;
+  if(event.type==="keydown" && (event.key==="Tab" || event.repeat))return;
+  play();
+}
+const gestures=["click","keydown","touchend"];
+for(const type of gestures)document.addEventListener(type,unlockMusic,true);
+music.addEventListener("playing",()=>{
+  for(const type of gestures)document.removeEventListener(type,unlockMusic,true);
+},{once:true});
+music.play().catch(syncMusic);
 function setScene(next){
   scene=next;
-  $("main").hidden=$("footer").hidden=next!=="home";
+  $("main").hidden=next!=="home";
   $("section").hidden=next!=="show";
   sky.style.cursor=next==="show"?"crosshair":"default";
   scrollTo(0,0);

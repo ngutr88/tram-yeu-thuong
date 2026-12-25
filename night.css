@@ -4,7 +4,7 @@
 [hidden]{display:none!important}
 body{margin:0;color:#fff5ee;background:#0c0920;font:16px system-ui;min-height:100dvh;display:flex;flex-direction:column;text-align:center}
 canvas{position:fixed;inset:0;width:100%;height:100%;background:linear-gradient(#070821,#211239 54%,#74355e 84%,#21122e);touch-action:manipulation}
-header,footer,main,section{position:relative}
+header,main,section{position:relative}
 header{display:flex;justify-content:flex-end;padding:clamp(15px,3vw,36px) 5vw;pointer-events:none}
 header button{pointer-events:auto}
 button,input,select{font:inherit;color:inherit;border-radius:14px;border:1px solid #ffcce445;padding:14px;background:#1c132fcc}
@@ -12,7 +12,7 @@ button,select{cursor:pointer}
 button{font:500 14px system-ui;border-radius:42px;padding:11px 18px}
 button:hover{background:#582942}
 :focus-visible{outline:2px solid #ffcbdd;outline-offset:3px}
-main{margin:auto;width:min(92vw,600px);padding:16px 0 32px}
+main{margin:auto;width:min(92vw,600px);padding:16px 0 clamp(32px,10vh,96px)}
 .year{font-size:15px;letter-spacing:.32em;color:#ffd698}
 h1{font:600 clamp(40px,min(7vw,8.3vh),84px)/1.1 Lora,serif;letter-spacing:-.045em;margin:18px 0;text-shadow:0 6px 32px #230623}
 em{color:#ffafca;font-weight:500}
@@ -25,10 +25,17 @@ option{background:#211638}
 .primary{grid-column:1/-1;background:linear-gradient(115deg,#ffd6c0,#ff9dbf);border:0;color:#51132e;font-size:17px;font-weight:650;padding:15px}
 .primary:hover{background:#ffd8df}
 small{display:block;margin-top:16px;color:#ffe5ed;text-shadow:0 1px 5px #140018}
-footer{padding:20px}a{font-size:14px;color:#fbd4de;text-underline-offset:5px}
 section{margin:auto auto 0;padding:0 12px 5vh;pointer-events:none;text-shadow:0 2px 9px #11031a}
 section button{pointer-events:auto}
 h2{font:600 clamp(24px,4vw,46px) Lora,serif;overflow-wrap:anywhere;margin:0}
 @media(max-width:500px){form{padding:18px;grid-template-columns:1fr 112px;gap:16px 9px}input,select{padding:9px}header button{padding:10px 12px}input::placeholder{font-size:14px}section p{margin-bottom:14px}}
 @media(max-width:365px){form{grid-template-columns:1fr}}
 @media(max-height:500px){section{padding-bottom:8px}section p{margin:4px 0}section button{padding:7px 16px}}
+
+.lantern{position:absolute;top:0;left:5vw;width:clamp(52px,8vw,108px);max-height:24svh;transform-origin:50% 0;filter:drop-shadow(0 4px 14px #ff401b55)}
+.tassel{transform-origin:56px 143px}
+@media(prefers-reduced-motion:no-preference){
+  .lantern{animation:sway 4.8s ease-in-out infinite alternate}
+  .tassel{animation:sway 2.4s ease-in-out -.7s infinite alternate-reverse}
+}
+@keyframes sway{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
