@@ -91,23 +91,68 @@ function resize(){
   }
   particles=[];rockets=[];last=next=0;
   if(scene==="letter")return;
-  for(const x of [.14,.86])burst(x*w,h*(x<.5?.3:.22),true);
+  lastCue = null;
+  if(scene!=="show" || reduced.matches) for(const x of [.14,.86])burst(x*w,h*(x<.5?.3:.22),true);
   render(performance.now());
 }
-function burst(x,y,initial=false){
+function burst(x,y,initial=false,scale=1){
   const color=colors[Math.floor(rand()*colors.length)];
-  const size=Math.min(w*.32,h*.27)*(scene==="show"?1:.78);
-  const count=scene==="show"?190:108;
+  const size=Math.min(w*.32,h*.27)*(scene==="show"?scale:.78);
+  const count=scene==="show"?Math.round(138*scale):108;
   for(let i=0;i<count;i++){
     const a=i*2*Math.PI/count, v=size*(i%4===0?.52:.83+rand()*.32);
     particles.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,age:initial?.68:0,life:1.25+rand()*1.15,color:i%5?color:"#fff2c9"});
   }
   if(particles.length>1800)particles.splice(0,particles.length-1800);
 }
+// The track's 62 BPM pulse, subdivided for the chorus. Use media time
+// for launches and impacts so a seek or a slow frame cannot shift the beat.
+const halfBeat=30/62;
+const beatOrigin=36.14;
+const choruses=[[35.85,69.5],[115.1,148.4],[195.4,222.8],[229,241]];
+let lastCue=null;
+function salvo(index,time,elapsed){
+  const chorus=choruses.some(([start,end])=>time>=start && time<end);
+  if(!chorus && index%2!==0)return;
+  const accent=chorus && index%4===0;
+  const count=accent?3:chorus && index%2===0?2:1;
+  for(let i=0;i<count;i++){
+    const seed=index*7+i*53;
+    const x=w*(count===1?.5+.29*Math.sin(seed*1.21):.18+.64*i/(count-1)+.045*Math.sin(seed));
+    const y=h*(.29+.12*Math.sin(seed*.73+1));
+    const size=accent && i===1?1.24:count>1?.76:chorus?.68:.94;
+    if(elapsed>=0){
+      if(lastCue<time && elapsed<.16)burst(x,y,false,size);
+    }else{
+      const t=1+elapsed/.62;
+      if(t<0)continue;
+      const py=y+(horizon-y)*(1-t)**1.6;
+      ctx.fillStyle="#ffca87";
+      ctx.fillRect(x,py,2,12);
+      ctx.fillStyle="#fff9db";
+      ctx.fillRect(x-1,py,4,4);
+    }
+  }
+}
+function musicShow(){
+  const now=music.currentTime;
+  if(lastCue===null || now<lastCue || now-lastCue>.3)lastCue=now-.05;
+  const index=Math.floor((now-beatOrigin)/halfBeat);
+  for(let k=index;k<=index+2;k++){
+    const time=beatOrigin+k*halfBeat;
+    salvo(k,time,now-time);
+  }
+  lastCue=now;
+}
 function render(now){
   const dt=Math.min(.045,(now-last)/1000);last=now;
   ctx.clearRect(0,0,w,h);ctx.drawImage(background,0,0);
-  if(now>next&&!reduced.matches){
+  const synced=scene==="show" && !music.paused && !reduced.matches;
+  if(synced){
+    rockets.length=0;
+    if(!music.seeking)musicShow();
+  }else lastCue=null;
+  if(!synced && now>next&&!reduced.matches){
     const x=scene==="show"?.09+rand()*.82:rand()<.5?.13:.87;
     rockets.push({x:x*w,y:horizon,end:h*(.13+rand()*.32)});
     next=now+(scene==="show"?360+rand()*510:2100);
