@@ -115,20 +115,38 @@ p{font:clamp(16px,1.5vw,19px)/1.6 Lora,serif;white-space:pre-line;margin:0}
     const mask=document.createElement("canvas");
     const brush=mask.getContext("2d",{willReadFrequently:true});
     brush.font="900 100px Arial";
+    // Keep names intact. On narrow screens balance longer names at spaces.
+    const measure=s=>brush.measureText(s).width;
+    const words=label.trim().split(/\s+/);
+    const limit=Math.max(1050,Math.min(1750,w/h*800));
     const rows=[];
-    let line="";
-    for(const ch of label){
-      if(brush.measureText(line+ch).width>780){rows.push(line);line="";}
-      line+=ch;
+    let remaining=words.join(" ");
+    while(measure(remaining)>limit && remaining.includes(" ")){
+      const target=measure(remaining)/Math.ceil(measure(remaining)/limit);
+      const parts=remaining.split(" ");
+      let line=parts.shift();
+      while(parts.length){
+        const candidate=line+" "+parts[0];
+        if(measure(candidate)>limit || Math.abs(measure(candidate)-target)>Math.abs(measure(line)-target))break;
+        line=candidate;
+        parts.shift();
+      }
+      rows.push(line);
+      remaining=parts.join(" ");
     }
-    rows.push(line);
-    const width=Math.max(...rows.map(s=>brush.measureText(s).width))+12;
-    const scale=Math.min(w*.87/width,h*.56/(rows.length*120),label.length===1?5:2.7);
-    const unit=Math.max(1.7,Math.min(4,scale*1.85));
-    mask.width=Math.ceil(width*scale/unit);mask.height=Math.ceil(rows.length*120*scale/unit);
+    if(remaining)rows.push(remaining);
+    // Leave clearance for Vietnamese tone marks above and below capitals.
+    const metrics=rows.map(s=>brush.measureText(s));
+    const ascent=Math.max(95,...metrics.map(m=>m.actualBoundingBoxAscent || 0));
+    const descent=Math.max(15,...metrics.map(m=>m.actualBoundingBoxDescent || 0));
+    const pitch=ascent+descent+18;
+    const width=Math.max(...metrics.map(m=>m.width))+16;
+    const scale=Math.min(w*.87/width,h*.56/(rows.length*pitch),label.length===1?5:2.7);
+    const unit=Math.min(4,Math.max(Math.min(1.7,scale*3),scale*1.85));
+    mask.width=Math.ceil(width*scale/unit);mask.height=Math.ceil(rows.length*pitch*scale/unit);
     brush.scale(scale/unit,scale/unit);
     brush.font="900 100px Arial";brush.textAlign="center";
-    rows.forEach((s,i)=>brush.fillText(s,width/2,100+i*120));
+    rows.forEach((s,i)=>brush.fillText(s,width/2,ascent+9+i*pitch));
     const pixels=brush.getImageData(0,0,mask.width,mask.height).data;
     dots=[];
     for(let i=0;i<pixels.length/4;i++){
