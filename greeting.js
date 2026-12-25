@@ -75,8 +75,7 @@ p{font:clamp(16px,1.5vw,19px)/1.6 Lora,serif;white-space:pre-line;margin:0}
 <path fill="#ffadc1" d="M10 74L150 157 290 74V215Q290 224 280 224H20Q10 224 10 215Z"/>
 <path fill="#ff96ae" d="M13 222L150 132 287 222Z"/>
 <g id="flap"><path fill="#ffcad7" d="M10 72Q10 66 20 66H280Q290 66 290 72L158 158Q150 164 142 158Z"/>
-<circle cx="150" cy="150" r="27" fill="#ab2336" stroke="#ffe19a" stroke-width="2"/>
-<use href="#yellow" transform="translate(150 150) rotate(-12)"/>
+<path fill="#da2b54" d="M150 171C94 132 136 118 150 140C164 118 206 132 150 171"/>
 </g>
 <path d="M13 217Q42 213 78 173M46 201L40 177M58 190L88 190" stroke="#963642" fill="none" stroke-width="2"/>
 <use href="#leaf" transform="translate(33 208) rotate(-78) scale(.56)"/>
@@ -87,35 +86,26 @@ p{font:clamp(16px,1.5vw,19px)/1.6 Lora,serif;white-space:pre-line;margin:0}
 <span>Chạm để mở thiệp</span></button>
 <article hidden><section>
 <svg viewBox="-30 0 280 340" aria-hidden="true">
-<defs><linearGradient id="vase"><stop stop-color="#9a122a"/><stop offset=".43" stop-color="#f24939"/><stop offset=".8" stop-color="#cb1728"/><stop offset="1" stop-color="#8a1124"/></linearGradient></defs>
-<ellipse cx="111" cy="317" rx="70" ry="8" fill="#a4293820"/>
-<g fill="none" stroke="#683139" stroke-linecap="round">
-  <path stroke-width="7" d="M107 235Q111 173 70 121L49 63M116 224Q137 155 148 112L201 50"/>
-  <path stroke-width="4" d="M90 158L40 144 3 107M78 130L97 39M132 162L182 142 223 95M149 115L139 65 158 22M113 202L172 185 221 155M98 201L30 186"/>
+<defs><linearGradient id="red" x2="1" y2=".6"><stop stop-color="#ff9092"/><stop offset=".54" stop-color="#f54755"/><stop offset="1" stop-color="#c81742"/></linearGradient></defs>
+<g fill="none" stroke="#a34a58" stroke-width="1.5"><path d="M64 155Q78 222 114 255L158 130M115 188L114 255"/></g>
+<path id="heart" fill="url(#red)" d="M110 178C-35 77 60 0 110 60C160 0 255 77 110 178"/>
+<use href="#heart" transform="translate(58 -7) scale(.88) rotate(13 110 178)"/>
+<use href="#heart" transform="translate(-13 31) scale(.72) rotate(-16 110 178)"/>
+<use href="#heart" transform="translate(27 61) scale(.77)"/>
+<path fill="#fff" opacity=".55" d="M66 122Q72 92 98 99Q76 102 66 122"/>
+<g transform="rotate(-9 112 275)">
+<rect x="68" y="258" width="90" height="62" rx="3" fill="#ffdae0"/><path fill="#f6aabd" d="M68 258H158V272H68Z"/>
+<rect x="63" y="246" width="100" height="19" rx="3" fill="#fff0ed" stroke="#ed9fac"/>
+<path fill="#e02950" d="M101 246H122V320H101Z"/>
+<path d="M112 247C53 201 63 257 112 247C170 196 166 262 112 247" fill="none" stroke="#e02950" stroke-width="6"/></g>
+<path fill="#ef7988" d="M29 236q-25-20 0-14q25-6 0 14M192 210q-20-16 0-11q20-5 0 11"/>
+<g transform="translate(170 276) rotate(16)">
+  <rect x="-25" y="-38" width="50" height="76" rx="4" fill="#ce1933" stroke="#ffb936" stroke-width="2"/>
+  <path d="M-24-35Q0-3 24-35" fill="#f13b38" stroke="#ffd477" stroke-width="2"/>
+  <circle cy="4" r="17" fill="none" stroke="#ffcc64" stroke-width="1.5"/>
+  <use href="#yellow" transform="translate(0 4) scale(.62)"/>
+  <path d="M-14 29H14" stroke="#ffcb61" stroke-width="2"/>
 </g>
-<use href="#leaf" transform="translate(52 78) rotate(-98)"/>
-<use href="#leaf" transform="translate(87 91) rotate(20) scale(.83)"/>
-<use href="#leaf" transform="translate(140 65) rotate(-68) scale(.72)"/>
-<use href="#leaf" transform="translate(182 75) rotate(38)"/>
-<use href="#leaf" transform="translate(37 142) rotate(-112)"/>
-<use href="#leaf" transform="translate(155 153) rotate(56) scale(.9)"/>
-<use href="#leaf" transform="translate(75 198) rotate(-87)"/>
-<use href="#leaf" transform="translate(178 181) rotate(67) scale(.7)"/>
-<use href="#pink" transform="translate(49 66) rotate(-18) scale(.85)"/>
-<use href="#pink" transform="translate(97 42) scale(.57)"/>
-<use href="#pink" transform="translate(70 117) rotate(14) scale(1.42)"/>
-<use href="#pink" transform="translate(19 121) scale(.85)"/>
-<use href="#pink" transform="translate(99 166) scale(.96)"/>
-<use href="#pink" transform="translate(41 187) rotate(15) scale(.72)"/>
-<use href="#yellow" transform="translate(156 29) scale(.59)"/>
-<use href="#yellow" transform="translate(197 55) rotate(30) scale(.87)"/>
-<use href="#yellow" transform="translate(146 98) rotate(10) scale(1.34)"/>
-<use href="#yellow" transform="translate(198 122) scale(1.02)"/>
-<use href="#yellow" transform="translate(162 182) rotate(-8) scale(.95)"/>
-<use href="#yellow" transform="translate(220 155) scale(.51)"/>
-<path d="M79 214Q100 234 76 251C51 271 62 299 83 316H139C160 299 171 271 146 251Q122 234 143 214Z" fill="url(#vase)"/>
-<path d="M79 214H143M89 236H133M83 316H139" stroke="#eda836" stroke-width="6" stroke-linecap="round"/>
-<use href="#yellow" transform="translate(111 279) rotate(-10) scale(.94)"/>
 </svg>
 <svg class="corner" viewBox="0 0 40 40" aria-hidden="true"><use href="#pink" transform="translate(24 16) scale(.62)"/></svg>
 <svg class="corner bottom" viewBox="0 0 40 40" aria-hidden="true"><use href="#yellow" transform="translate(24 16) scale(.62)"/></svg>
