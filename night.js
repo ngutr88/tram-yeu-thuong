@@ -26,7 +26,49 @@ music.addEventListener("playing",()=>{
   for(const type of gestures)document.removeEventListener(type,unlockMusic,true);
 },{once:true});
 music.play().catch(syncMusic);
+// Unlock on a real gesture without rerouting the song through Web Audio.
+let fx, pop, loadingPop, lastPop=-1;
+const activePops=new Set();
+function preparePops(){
+  const AudioEngine=window.AudioContext || window.webkitAudioContext;
+  if(!AudioEngine)return;
+  try{
+    fx ??= new AudioEngine();
+    if(fx.state!=="running")fx.resume().catch(()=>{});
+    if(!pop && !loadingPop){
+      loadingPop=fetch("assets/phao-hoa.wav")
+        .then(r=>r.arrayBuffer()).then(bytes=>fx.decodeAudioData(bytes))
+        .then(buffer=>{pop=buffer;}).catch(()=>{loadingPop=null;});
+    }
+  }catch{ /* The page can still play music without sound effects. */ }
+}
+document.addEventListener("click",preparePops,true);
+function quietPops(){
+  for(const source of activePops)source.stop();
+  activePops.clear();
+  lastPop=-1;
+}
+music.addEventListener("pause",quietPops);
+function playPop(size,group,index){
+  if(!pop || fx.state!=="running" || music.paused || music.muted || document.hidden)return;
+  const now=fx.currentTime;
+  // Stagger the transients and keep simultaneous shells below the vocal.
+  if(index===0){
+    if(now-lastPop<.11)return;
+    lastPop=now;
+  }
+  if(activePops.size>=8)return;
+  const source=fx.createBufferSource(), gain=fx.createGain();
+  source.buffer=pop;
+  source.playbackRate.value=.92+Math.random()*.18;
+  gain.gain.value=.28*music.volume*Math.min(size,1)/Math.sqrt(group);
+  source.connect(gain).connect(fx.destination);
+  activePops.add(source);
+  source.onended=()=>{activePops.delete(source);source.disconnect();gain.disconnect();};
+  source.start(now+index*.035);
+}
 function setScene(next){
+  if(scene==="show")quietPops();
   scene=next;
   $("main").hidden=next!=="home";
   $("section").hidden=next!=="show";
@@ -104,7 +146,8 @@ function resize(){
   if(scene!=="show" || reduced.matches) for(const x of [.14,.86])burst(x*w,h*(x<.5?.3:.22),true);
   render(performance.now());
 }
-function burst(x,y,initial=false,scale=1){
+function burst(x,y,initial=false,scale=1,group=1,index=0){
+  if(!initial)playPop(scale,group,index);
   const color=colors[Math.floor(rand()*colors.length)];
   const size=Math.min(w*.32,h*.27)*(scene==="show"?scale:.78);
   const count=scene==="show"?Math.round(138*scale):108;
@@ -131,7 +174,7 @@ function salvo(index,time,elapsed){
     const y=h*(.29+.12*Math.sin(seed*.73+1));
     const size=accent && i===1?1.24:count>1?.76:chorus?.68:.94;
     if(elapsed>=0){
-      if(lastCue<time && elapsed<.16)burst(x,y,false,size);
+      if(lastCue<time && elapsed<.16)burst(x,y,false,size,count,i);
     }else{
       const t=1+elapsed/.62;
       if(t<0)continue;

@@ -99,6 +99,7 @@ p{font:clamp(16px,1.5vw,19px)/1.6 Lora,serif;white-space:pre-line;margin:0}
   const chars=typeof Intl.Segmenter==="function" ?
     Array.from(new Intl.Segmenter("vi").segment(text), x=>x.segment) : Array.from(text);
   const sequence=[[1300,"3"],[2300,"2"],[3300,"1"],[4300,"HAPPY"],[5800,"NEW YEAR"],[7300,"2027"],[8800,(name || "Gửi cậu").toUpperCase()]];
+  const blessings=["TẾT ✦ 2027 ","AN KHANG ✦ ","BÌNH AN ✦ ","VẠN SỰ NHƯ Ý ✦ ","XUÂN 2027 ✦ "];
   let w,h,streams,dots,word,frame,t0,last,phase,typed;
   function resize(){
     const scale=Math.min(devicePixelRatio,2);
@@ -106,7 +107,7 @@ p{font:clamp(16px,1.5vw,19px)/1.6 Lora,serif;white-space:pre-line;margin:0}
     sky.width=w*scale; sky.height=h*scale;
     ctx.scale(scale,scale);
     streams=Array.from({length:Math.ceil(w/17)},(_,i)=>({
-      x:i*17+5, speed:85+Math.random()*85, offset:Math.random()*h, length:12+Math.random()*30
+      text:blessings[i%blessings.length], x:i*17+5, speed:85+Math.random()*85, offset:Math.random()*h, length:12+Math.random()*30
     }));
     word=null;
   }
@@ -166,7 +167,7 @@ p{font:clamp(16px,1.5vw,19px)/1.6 Lora,serif;white-space:pre-line;margin:0}
         const y=head-j*17;
         if(y<0 || y>h || y>ms*.001*h*col.speed/128)continue;
         ctx.globalAlpha=(1-j/col.length)*.55;
-        ctx.fillText("LOVE♥2027"[(j+col.x)%9],col.x,y);
+        ctx.fillText(col.text[col.text.length-1-j%col.text.length],col.x,y);
       }
     }
     ctx.globalAlpha=1;
