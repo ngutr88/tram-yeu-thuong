@@ -259,6 +259,15 @@ function openViewer(guest=false) {
   viewer.scrollTop = 0;
   festival.scene("envelope");
   $("#open").focus({preventScroll:true});
+  if (moving) {
+    festival.enable(false);
+    playGreeting(card, proceed => {
+      festival.enable(moving);
+      if (!viewer.open) return;
+      if (proceed) reveal();
+      else viewer.close();
+    }, "Xem thiệp Tết");
+  }
 }
 function reveal() {
   clearTimeout(revealTimer);
