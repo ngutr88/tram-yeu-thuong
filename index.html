@@ -9,10 +9,11 @@
 function openLegacy(){if (/(?:^#|&)(?:gui|mau)=/.test(location.hash)) location.replace("tao-thiep.html"+location.hash);}
 openLegacy();addEventListener("hashchange",openLegacy);
 </script>
-<link rel="stylesheet" href="night.css?v=12">
-<script defer src="greeting.js?v=16"></script>
+<link rel="stylesheet" href="night.css?v=17">
+<script defer src="playlist.js?v=17"></script>
+<script defer src="greeting.js?v=17"></script>
 <script defer src="wishes.js?v=1"></script>
-<script defer src="night.js?v=14"></script>
+<script defer src="night.js?v=17"></script>
 </head>
 <body>
 <canvas aria-hidden="true"></canvas>
@@ -65,6 +66,6 @@ openLegacy();addEventListener("hashchange",openLegacy);
 <p>Chạm vào bầu trời để bắn pháo hoa</p>
 <div><button id="read">Đọc lại thư</button> <button id="back">Về đầu</button></div>
 </section>
-<audio loop preload="auto" src="assets/olew-phao-hoa.mp3"></audio>
+<audio preload="auto" src="assets/olew-phao-hoa.mp3"></audio>
 </body>
 </html>

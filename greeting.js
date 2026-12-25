@@ -10,6 +10,25 @@ dialog{width:100%;height:100%;max-width:none;max-height:none;padding:0;border:0;
 dialog[open]{display:grid;place-items:center}
 dialog::backdrop{background:#09030a}
 canvas{position:absolute;inset:0;width:100%;height:100%;transition:opacity .65s}
+.music-tools{position:absolute;left:16px;top:max(16px,env(safe-area-inset-top));z-index:5;display:flex;align-items:center;gap:8px}
+.petals{position:absolute;inset:0;overflow:hidden;pointer-events:none;opacity:0;transition:opacity .85s ease}
+.petals svg{position:absolute;top:-24px;overflow:visible;animation:fall linear infinite;animation-duration:var(--duration);animation-delay:var(--delay)}
+.petals use{transform-origin:0 0;animation:turn var(--sway) ease-in-out infinite alternate;animation-delay:var(--delay)}
+#mail,article,nav{z-index:1}
+.petals:not(:empty){opacity:1}
+@keyframes fall{
+  0%{translate:0 0;opacity:0}
+  13%{opacity:.9}
+  38%{translate:var(--drift) 39dvh}
+  74%{translate:calc(-.55 * var(--drift)) 78dvh;opacity:.8}
+  100%{translate:0 calc(100dvh + 50px);opacity:0}
+}
+@keyframes turn{
+  from{transform:rotate(-46deg) scaleX(.56)}
+  45%{transform:rotate(22deg) scaleX(1)}
+  to{transform:rotate(127deg) scaleX(.38)}
+}
+@media(prefers-reduced-motion:reduce){.petals{display:none}}
 button{font:inherit;font-weight:500;cursor:pointer;color:inherit;background:#210f1ee6;border:1px solid #ffc3df59;border-radius:40px;padding:10px 18px;transition:background .2s}
 button:focus:not(:focus-visible){outline:none} button:hover,button:focus-visible{background:#602342}
 #exit{position:absolute;top:max(16px,env(safe-area-inset-top));right:18px;font:24px/1 Arial;padding:8px;width:42px;z-index:5}
@@ -50,6 +69,14 @@ p{font:clamp(16px,1.5vw,19px)/1.6 Lora,serif;white-space:pre-line;margin:0}
 <defs>
   <linearGradient id="mai"><stop stop-color="#ffb219"/><stop offset="1" stop-color="#ffeb83"/></linearGradient>
   <linearGradient id="dao"><stop stop-color="#ed4266"/><stop offset="1" stop-color="#ffb5bc"/></linearGradient>
+  <g id="apricot-petal">
+    <path fill="url(#mai)" d="M0 9C-3 6-10-3-5-8C-2-11 5-10 6-5Q8 2 0 9"/>
+    <path d="M0 8Q-3 0 0-6" fill="none" stroke="#fff4bc" stroke-width=".8"/>
+  </g>
+  <g id="peach-petal">
+    <path fill="url(#dao)" d="M0 10C-1 7-11-5-4-10L0-7L3-10C10-6 6 4 0 10"/>
+    <path d="M0 9Q3 1 2-5" fill="none" stroke="#ffe2df" stroke-width=".8"/>
+  </g>
   <g id="petal">
     <path d="M0 2C-8-1-15-15-7-20Q-1-24 5-22C17-19 10-3 0 2" stroke-width=".7"/>
     <path d="M0-1Q-3-8-2-15" stroke="#fff6cd" stroke-opacity=".55" fill="none"/>
@@ -66,6 +93,7 @@ p{font:clamp(16px,1.5vw,19px)/1.6 Lora,serif;white-space:pre-line;margin:0}
   <path id="leaf" d="M0 0Q-7-25 27-33Q25-4 0 0" fill="#75965f"/>
 </defs></svg>
 <canvas aria-hidden="true"></canvas>
+<div class="petals" aria-hidden="true"></div>
 <button id="exit" aria-label="Đóng">×</button>
 <button id="mail" hidden>
 <svg viewBox="0 0 300 230" aria-hidden="true">
@@ -115,16 +143,47 @@ p{font:clamp(16px,1.5vw,19px)/1.6 Lora,serif;white-space:pre-line;margin:0}
 </dialog>`;
   document.body.append(host);
   const get = s => root.querySelector(s);
+  // A separate layer behind the opaque paper keeps the wish clear at every size.
+  const petals=get(".petals");
+  function scatterPetals(){
+    if(petals.childElementCount || reducedMotion.matches)return;
+    const count=Math.max(16,Math.min(36,Math.round(box.clientWidth/34)));
+    for(let i=0;i<count;i++){
+      const petal=document.createElementNS("http://www.w3.org/2000/svg","svg");
+      const shape=document.createElementNS(petal.namespaceURI,"use");
+      shape.setAttribute("href",(i+Math.floor(i/4))%2 ? "#peach-petal" : "#apricot-petal");
+      petal.setAttribute("viewBox","-10 -10 20 20");
+      const size=10+Math.random()*10;
+      petal.setAttribute("width",size);
+      petal.setAttribute("height",size);
+      // Reserve a few paths along both margins, even on narrow screens.
+      const edge=i%4;
+      const inset=2+Math.random()*Math.max(2,Math.min(14,(box.clientWidth-840)*40/box.clientWidth));
+      const x=edge===0 ? inset : edge===1 ? 100-inset : 9+Math.random()*82;
+      const drift=(edge<2?8:20+Math.random()*30)*(Math.random()>.5?1:-1);
+      const duration=9+Math.random()*6;
+      petal.style.left="calc("+x+"% - "+size/2+"px)";
+      petal.style.setProperty("--duration",duration+"s");
+      petal.style.setProperty("--delay",-duration*((i*.618+Math.random()*.07)%1)+"s");
+      petal.style.setProperty("--sway",2+Math.random()*2+"s");
+      petal.style.setProperty("--drift",drift+"px");
+      petal.append(shape);
+      petals.append(petal);
+    }
+  }
   if(music){
     const toggle=document.createElement("button");
-    toggle.style.cssText="position:absolute;left:16px;top:max(16px,env(safe-area-inset-top));z-index:5";
+    const tools=document.createElement("div");
+    tools.className="music-tools";
     const update=()=>toggle.textContent=music.paused?"♫ Bật nhạc":"♫ Tắt nhạc";
     toggle.onclick=()=>music.paused?music.play().catch(update):music.pause();
     const controller=new AbortController();
     for(const event of ["play","pause"]) music.addEventListener(event,update,{signal:controller.signal});
     get("dialog").addEventListener("close",()=>controller.abort(),{once:true});
     update();
-    get("dialog").append(toggle);
+    if(typeof tetPlaylist!=="undefined")tools.append(tetPlaylist.picker(false,controller.signal));
+    tools.append(toggle);
+    get("dialog").append(tools);
   }
   const box=get("dialog"), sky=get("canvas"), ctx=sky.getContext("2d");
   const mail=get("#mail"), paper=get("article"), skip=get("#skip"), main=get("main");
@@ -239,6 +298,7 @@ p{font:clamp(16px,1.5vw,19px)/1.6 Lora,serif;white-space:pre-line;margin:0}
   }
   function showLetter(instant){
     phase="typing"; t0=performance.now();
+    scatterPetals();
     box.classList.remove("opening");
     mail.hidden=true;paper.hidden=false;sky.style.opacity=.35;
     skip.hidden=false;skip.textContent="Đọc ngay";
@@ -262,12 +322,13 @@ p{font:clamp(16px,1.5vw,19px)/1.6 Lora,serif;white-space:pre-line;margin:0}
     cancelAnimationFrame(frame);
     phase="intro";last=0;startTime=t0=performance.now();
     box.className="";sky.style.opacity=1;
+    petals.replaceChildren();
     paper.hidden=mail.hidden=get("#again").hidden=get("#more").hidden=true;
     skip.hidden=false;skip.textContent="Bỏ qua";skip.focus();
     if(reducedMotion.matches)showLetter(true);
     else frame=requestAnimationFrame(tick);
   }
-  mail.onclick=()=>{phase="opening";t0=performance.now();box.classList.add("opening")};
+  mail.onclick=()=>{scatterPetals();phase="opening";t0=performance.now();box.classList.add("opening")};
   skip.onclick=()=>{if(phase==="typing"){type(chars.length);main.scrollTop=0;}else showLetter(false);};
   get("#again").onclick=start;
   get("#more").onclick=()=>box.close("continue");

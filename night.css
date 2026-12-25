@@ -5,7 +5,7 @@
 body{margin:0;color:#fff5ee;background:#0c0920;font:16px system-ui;min-height:100dvh;display:flex;flex-direction:column;text-align:center}
 canvas{position:fixed;inset:0;width:100%;height:100%;background:linear-gradient(#070821,#211239 54%,#74355e 84%,#21122e);touch-action:manipulation}
 header,main,section{position:relative}
-header{display:flex;justify-content:flex-end;padding:clamp(15px,3vw,36px) 5vw;pointer-events:none}
+header{display:flex;gap:8px;align-items:center;justify-content:flex-end;padding:clamp(15px,3vw,36px) 5vw;pointer-events:none}
 header button{pointer-events:auto}
 button,input,select{font:inherit;color:inherit;border-radius:14px;border:1px solid #ffcce445;padding:14px;background:#1c132fcc}
 button,select{cursor:pointer}

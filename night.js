@@ -4,12 +4,14 @@ const music=$("audio"), age=$("select"), form=$("form"), sky=$("canvas");
 const ctx=sky.getContext("2d"), reduced=matchMedia("(prefers-reduced-motion: reduce)");
 let muted=false, scene="home", card;
 for(let n=1;n<=120;n++)age.add(new Option(n+" tuổi",n));
-music.volume=.5;
+$("#music").before(tetPlaylist.picker());
 function syncMusic(){
   $("#music").textContent=music.paused?"♫  Bật nhạc":"♫  Tắt nhạc";
   $("#music").setAttribute("aria-pressed",String(!music.paused));
-  $("small").textContent=music.paused?(muted?"Đã tắt nhạc":"♫  Chạm để bật nhạc"):"♫  Rồi ta sẽ ngắm pháo hoa cùng nhau – O.lew";
+  const track=tetPlaylist.current;
+  $("small").textContent=music.paused?(muted?"Đã tắt nhạc":"♫  Chạm để bật nhạc"):"♫  "+track.title+" – "+track.artist;
 }
+music.addEventListener("trackchange",()=>{lastCue=null;syncMusic();});
 music.onplay=syncMusic;
 music.onpause=syncMusic;
 function play(){music.play().catch(()=>{$("small").textContent="Chạm Bật nhạc để thử lại";});}
@@ -157,14 +159,10 @@ function burst(x,y,initial=false,scale=1,group=1,index=0){
   }
   if(particles.length>1800)particles.splice(0,particles.length-1800);
 }
-// The track's 62 BPM pulse, subdivided for the chorus. Use media time
-// for launches and impacts so a seek or a slow frame cannot shift the beat.
-const halfBeat=30/62;
-const beatOrigin=36.14;
-const choruses=[[35.85,69.5],[115.1,148.4],[195.4,222.8],[229,241]];
+// Anchor each launch to the active recording, including after track changes.
 let lastCue=null;
 function salvo(index,time,elapsed){
-  const chorus=choruses.some(([start,end])=>time>=start && time<end);
+  const chorus=tetPlaylist.current.choruses.some(([start,end])=>time>=start && time<end);
   if(!chorus && index%2!==0)return;
   const accent=chorus && index%4===0;
   const count=accent?3:chorus && index%2===0?2:1;
@@ -189,9 +187,10 @@ function salvo(index,time,elapsed){
 function musicShow(){
   const now=music.currentTime;
   if(lastCue===null || now<lastCue || now-lastCue>.3)lastCue=now-.05;
-  const index=Math.floor((now-beatOrigin)/halfBeat);
+  const {origin,interval}=tetPlaylist.current;
+  const index=Math.floor((now-origin)/interval);
   for(let k=index;k<=index+2;k++){
-    const time=beatOrigin+k*halfBeat;
+    const time=origin+k*interval;
     salvo(k,time,now-time);
   }
   lastCue=now;

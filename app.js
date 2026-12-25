@@ -368,7 +368,7 @@ sharePage.onclick = async()=>{
 
 const sound = $("#sound");
 const soundtrack = $("audio");
-soundtrack.volume = .5;
+sound.before(tetPlaylist.picker(true));
 function syncSound() {
   const playing = !soundtrack.paused;
   sound.setAttribute("aria-pressed", String(playing));
