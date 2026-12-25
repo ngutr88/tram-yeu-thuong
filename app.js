@@ -261,7 +261,7 @@ function openViewer(guest=false) {
   $("#open").focus({preventScroll:true});
   if (moving) {
     festival.enable(false);
-    playGreeting(card, proceed => {
+    playGreeting({...card, music: soundtrack}, proceed => {
       festival.enable(moving);
       if (!viewer.open) return;
       if (proceed) reveal();
@@ -366,72 +366,24 @@ sharePage.onclick = async()=>{
   catch(error) {if(error.name!=="AbortError") $("#copy-link").click();}
 };
 
-// A short pentatonic tune with a quiet plucked accompaniment.
 const sound = $("#sound");
-const bars = [
-  [48, 67, 69, 72, 0, 74, 72, 69, 0],
-  [43, 67, 0, 64, 67, 62, 0, 0, 64],
-  [45, 60, 64, 67, 69, 72, 0, 69, 67],
-  [41, 65, 0, 64, 62, 60, 0, 0, 0],
-  [48, 72, 0, 74, 76, 79, 0, 76, 74],
-  [43, 74, 72, 69, 67, 62, 0, 64, 67],
-  [41, 69, 0, 72, 69, 67, 64, 62, 0],
-  [48, 60, 0, 67, 0, 72, 0, 0, 0]
-];
-let audio, nextBeat, step = 0, timer;
-function pluck(note, time, level) {
-  const pitch = 440 * 2 ** ((note - 69) / 12);
-  for (const [partial, strength, duration] of [[1, 1, 2], [2, .28, 1], [3, .09, .35]]) {
-    const osc = audio.createOscillator();
-    const envelope = audio.createGain();
-    osc.frequency.value = pitch * partial;
-    envelope.gain.setValueAtTime(0, time);
-    envelope.gain.linearRampToValueAtTime(level * strength, time + .018);
-    envelope.gain.exponentialRampToValueAtTime(.00001, time + duration);
-    osc.connect(envelope).connect(audio.destination);
-    osc.start(time);
-    osc.stop(time + duration);
-  }
+const soundtrack = $("audio");
+soundtrack.volume = .5;
+function syncSound() {
+  const playing = !soundtrack.paused;
+  sound.setAttribute("aria-pressed", String(playing));
+  sound.title = playing ? "Tắt nhạc" : "Bật nhạc";
 }
-function scheduleNotes() {
-  nextBeat = Math.max(audio.currentTime, nextBeat);
-  while (nextBeat < audio.currentTime + .45) {
-    const [bass, ...melody] = bars[Math.floor(step / 8)];
-    const beat = step % 8;
-    if (melody[beat]) pluck(melody[beat], nextBeat, .08);
-    if (beat % 2 === 0) pluck(bass + [0, 7, 12, 7][beat / 2], nextBeat, .045);
-    step = (step + 1) % (8 * bars.length);
-    nextBeat += .31;
-  }
-}
+soundtrack.onplay = soundtrack.onpause = syncSound;
 sound.onclick = async () => {
-  const play = sound.getAttribute("aria-pressed") === "false";
-  if (sound.hasAttribute("aria-busy")) return;
-  sound.setAttribute("aria-busy", "true");
+  if (!soundtrack.paused) return soundtrack.pause();
   try {
-    if (!audio) {
-      audio = new AudioContext();
-      nextBeat = audio.currentTime;
-    }
-    if (play) {
-      await audio.resume();
-      scheduleNotes();
-      timer = setInterval(scheduleNotes, 180);
-    } else {
-      await audio.suspend();
-      clearInterval(timer);
-    }
-    sound.setAttribute("aria-pressed", String(play));
-    sound.title = play ? "Tắt nhạc" : "Bật nhạc";
-    
+    await soundtrack.play();
   } catch {
     $("#notice").textContent = "Không phát được nhạc trên trình duyệt này.";
     setTimeout(() => { $("#notice").textContent = ""; }, 4000);
-  } finally {
-    sound.removeAttribute("aria-busy");
   }
 };
-
 
 function navigate() {
   clearTimeout(revealTimer);

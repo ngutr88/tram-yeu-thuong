@@ -8,7 +8,7 @@ music.volume=.5;
 function syncMusic(){
   $("#music").textContent=music.paused?"♫  Bật nhạc":"♫  Tắt nhạc";
   $("#music").setAttribute("aria-pressed",String(!music.paused));
-  $("small").textContent=music.paused?(muted?"Đã tắt nhạc":"♫  Nhạc sẽ phát khi mở thiệp"):"♫  Đang phát nhạc giao thừa";
+  $("small").textContent=music.paused?(muted?"Đã tắt nhạc":"♫  Nhạc sẽ phát khi mở thiệp"):"♫  Rồi ta sẽ ngắm pháo hoa cùng nhau – O.lew";
 }
 music.onplay=syncMusic;
 music.onpause=syncMusic;
