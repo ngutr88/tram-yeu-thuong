@@ -4,6 +4,7 @@ const music=$("audio"), age=$("select"), form=$("form"), sky=$("canvas");
 const ctx=sky.getContext("2d"), reduced=matchMedia("(prefers-reduced-motion: reduce)");
 let muted=false, scene="home", card;
 for(let n=1;n<=120;n++)age.add(new Option(n+" tuổi",n));
+const chorusStart = 35.85; // Short lead-in before the first vocal of the chorus.
 music.volume=.5;
 function syncMusic(){
   $("#music").textContent=music.paused?"♫  Bật nhạc":"♫  Tắt nhạc";
@@ -25,6 +26,8 @@ function setScene(next){
 function letter(){
   setScene("letter");
   playGreeting(card,proceed=>{
+    // Seeking preserves the listener's play/pause choice, including on repeat visits.
+    if (proceed) music.currentTime = chorusStart;
     muted=music.paused;
     syncMusic();
     setScene(proceed?"show":"home");
