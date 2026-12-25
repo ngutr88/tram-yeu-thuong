@@ -25,8 +25,8 @@ article{width:min(82vw,820px);position:relative;animation:arrive .7s both;isolat
 article:before,article:after{content:"";position:absolute;inset:0;background:#ffe7ec;border-radius:16px;transform:rotate(-6deg);z-index:-1;box-shadow:0 10px 32px #0003}
 article:after{background:#fff6f6;transform:rotate(3deg)}
 section{position:relative;display:flex;align-items:center;background:linear-gradient(115deg,#fff,#fff7f5);border-radius:16px;box-shadow:0 12px 42px #4c0d2529;outline:1px dashed #d5869299;outline-offset:-13px;padding:32px 5% 32px 2%;min-height:min(48vh,435px);color:#502335;text-align:center}
-section:before,section:after{content:"♥";color:#ea536b;position:absolute;top:5px;right:10px;background:#fff7f5;padding:0 4px}
-section:after{inset:auto auto 5px 10px;background:white}
+.corner{position:absolute;top:0;right:0;width:40px!important;height:40px!important}
+.corner.bottom{inset:auto auto 0 0;transform:rotate(180deg)}
 section svg{width:29%;flex:none}
 main{width:71%;max-height:54dvh;overflow:auto;scrollbar-width:thin;overflow-wrap:anywhere;padding:0 2%}
 h1{font:italic 600 clamp(25px,4vw,44px)/1.25 Lora,serif;margin:0;color:#b62347}
@@ -46,6 +46,25 @@ p{font:clamp(16px,1.5vw,19px)/1.6 Lora,serif;white-space:pre-line;margin:0}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 <dialog aria-label="Chúc mừng năm mới 2027">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+  <linearGradient id="mai"><stop stop-color="#ffb219"/><stop offset="1" stop-color="#ffeb83"/></linearGradient>
+  <linearGradient id="dao"><stop stop-color="#ed4266"/><stop offset="1" stop-color="#ffb5bc"/></linearGradient>
+  <g id="petal">
+    <path d="M0 2C-8-1-15-15-7-20Q-1-24 5-22C17-19 10-3 0 2" stroke-width=".7"/>
+    <path d="M0-1Q-3-8-2-15" stroke="#fff6cd" stroke-opacity=".55" fill="none"/>
+  </g>
+  <g id="bloom">
+    <use href="#petal"/><use href="#petal" transform="rotate(72)"/><use href="#petal" transform="rotate(144)"/>
+    <use href="#petal" transform="rotate(216)"/><use href="#petal" transform="rotate(288)"/>
+    <circle r="6" fill="#ef7427" stroke="none"/>
+    <circle r="8" fill="none" stroke="#a33124" stroke-width="3" stroke-dasharray=".3 6" stroke-linecap="round"/>
+    <circle r="3.5" fill="#fff1a5" stroke="none"/>
+  </g>
+  <g id="yellow"><use href="#bloom" fill="url(#mai)" stroke="#ee9514"/></g>
+  <g id="pink"><use href="#bloom" fill="url(#dao)" stroke="#ed5470"/></g>
+  <path id="leaf" d="M0 0Q-7-25 27-33Q25-4 0 0" fill="#75965f"/>
+</defs></svg>
 <canvas aria-hidden="true"></canvas>
 <button id="exit" aria-label="Đóng">×</button>
 <button id="mail" hidden>
@@ -56,24 +75,50 @@ p{font:clamp(16px,1.5vw,19px)/1.6 Lora,serif;white-space:pre-line;margin:0}
 <path fill="#ffadc1" d="M10 74L150 157 290 74V215Q290 224 280 224H20Q10 224 10 215Z"/>
 <path fill="#ff96ae" d="M13 222L150 132 287 222Z"/>
 <g id="flap"><path fill="#ffcad7" d="M10 72Q10 66 20 66H280Q290 66 290 72L158 158Q150 164 142 158Z"/>
-<path fill="#da2b54" d="M150 171C94 132 136 118 150 140C164 118 206 132 150 171"/></g></svg>
+<circle cx="150" cy="150" r="27" fill="#ab2336" stroke="#ffe19a" stroke-width="2"/>
+<use href="#yellow" transform="translate(150 150) rotate(-12)"/>
+</g>
+<path d="M13 217Q42 213 78 173M46 201L40 177M58 190L88 190" stroke="#963642" fill="none" stroke-width="2"/>
+<use href="#leaf" transform="translate(33 208) rotate(-78) scale(.56)"/>
+<use href="#pink" transform="translate(41 192) scale(.64)"/>
+<use href="#yellow" transform="translate(65 186) scale(.43)"/>
+<use href="#pink" transform="translate(79 171) scale(.37)"/>
+</svg>
 <span>Chạm để mở thiệp</span></button>
 <article hidden><section>
 <svg viewBox="-30 0 280 340" aria-hidden="true">
-<defs><linearGradient id="red" x2="1" y2=".6"><stop stop-color="#ff9092"/><stop offset=".54" stop-color="#f54755"/><stop offset="1" stop-color="#c81742"/></linearGradient></defs>
-<g fill="none" stroke="#a34a58" stroke-width="1.5"><path d="M64 155Q78 222 114 255L158 130M115 188L114 255"/></g>
-<path id="heart" fill="url(#red)" d="M110 178C-35 77 60 0 110 60C160 0 255 77 110 178"/>
-<use href="#heart" transform="translate(58 -7) scale(.88) rotate(13 110 178)"/>
-<use href="#heart" transform="translate(-13 31) scale(.72) rotate(-16 110 178)"/>
-<use href="#heart" transform="translate(27 61) scale(.77)"/>
-<path fill="#fff" opacity=".55" d="M66 122Q72 92 98 99Q76 102 66 122"/>
-<g transform="rotate(-9 112 275)">
-<rect x="68" y="258" width="90" height="62" rx="3" fill="#ffdae0"/><path fill="#f6aabd" d="M68 258H158V272H68Z"/>
-<rect x="63" y="246" width="100" height="19" rx="3" fill="#fff0ed" stroke="#ed9fac"/>
-<path fill="#e02950" d="M101 246H122V320H101Z"/>
-<path d="M112 247C53 201 63 257 112 247C170 196 166 262 112 247" fill="none" stroke="#e02950" stroke-width="6"/></g>
-<path fill="#ef7988" d="M29 236q-25-20 0-14q25-6 0 14M192 210q-20-16 0-11q20-5 0 11"/>
+<defs><linearGradient id="vase"><stop stop-color="#9a122a"/><stop offset=".43" stop-color="#f24939"/><stop offset=".8" stop-color="#cb1728"/><stop offset="1" stop-color="#8a1124"/></linearGradient></defs>
+<ellipse cx="111" cy="317" rx="70" ry="8" fill="#a4293820"/>
+<g fill="none" stroke="#683139" stroke-linecap="round">
+  <path stroke-width="7" d="M107 235Q111 173 70 121L49 63M116 224Q137 155 148 112L201 50"/>
+  <path stroke-width="4" d="M90 158L40 144 3 107M78 130L97 39M132 162L182 142 223 95M149 115L139 65 158 22M113 202L172 185 221 155M98 201L30 186"/>
+</g>
+<use href="#leaf" transform="translate(52 78) rotate(-98)"/>
+<use href="#leaf" transform="translate(87 91) rotate(20) scale(.83)"/>
+<use href="#leaf" transform="translate(140 65) rotate(-68) scale(.72)"/>
+<use href="#leaf" transform="translate(182 75) rotate(38)"/>
+<use href="#leaf" transform="translate(37 142) rotate(-112)"/>
+<use href="#leaf" transform="translate(155 153) rotate(56) scale(.9)"/>
+<use href="#leaf" transform="translate(75 198) rotate(-87)"/>
+<use href="#leaf" transform="translate(178 181) rotate(67) scale(.7)"/>
+<use href="#pink" transform="translate(49 66) rotate(-18) scale(.85)"/>
+<use href="#pink" transform="translate(97 42) scale(.57)"/>
+<use href="#pink" transform="translate(70 117) rotate(14) scale(1.42)"/>
+<use href="#pink" transform="translate(19 121) scale(.85)"/>
+<use href="#pink" transform="translate(99 166) scale(.96)"/>
+<use href="#pink" transform="translate(41 187) rotate(15) scale(.72)"/>
+<use href="#yellow" transform="translate(156 29) scale(.59)"/>
+<use href="#yellow" transform="translate(197 55) rotate(30) scale(.87)"/>
+<use href="#yellow" transform="translate(146 98) rotate(10) scale(1.34)"/>
+<use href="#yellow" transform="translate(198 122) scale(1.02)"/>
+<use href="#yellow" transform="translate(162 182) rotate(-8) scale(.95)"/>
+<use href="#yellow" transform="translate(220 155) scale(.51)"/>
+<path d="M79 214Q100 234 76 251C51 271 62 299 83 316H139C160 299 171 271 146 251Q122 234 143 214Z" fill="url(#vase)"/>
+<path d="M79 214H143M89 236H133M83 316H139" stroke="#eda836" stroke-width="6" stroke-linecap="round"/>
+<use href="#yellow" transform="translate(111 279) rotate(-10) scale(.94)"/>
 </svg>
+<svg class="corner" viewBox="0 0 40 40" aria-hidden="true"><use href="#pink" transform="translate(24 16) scale(.62)"/></svg>
+<svg class="corner bottom" viewBox="0 0 40 40" aria-hidden="true"><use href="#yellow" transform="translate(24 16) scale(.62)"/></svg>
 <main tabindex="0"><h1>Happy New Year</h1><h2></h2><p><span id="ink"></span><span id="rest" aria-hidden="true"></span></p></main>
 </section></article>
 <nav><button id="skip">Bỏ qua</button><button id="again" hidden>↻ Xem lại</button><button id="more" hidden></button></nav>
