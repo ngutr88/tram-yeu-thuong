@@ -1,6 +1,6 @@
 "use strict";
 const $=s=>document.querySelector(s);
-const music=$("audio"), age=$("select"), form=$("form"), sky=$("canvas");
+const music=$("audio"), age=$("select"), form=$("form"), sky=$("#sky");
 const ctx=sky.getContext("2d"), reduced=matchMedia("(prefers-reduced-motion: reduce)");
 let muted=false, scene="home", card, effects=true, still=false;
 for(let n=1;n<=120;n++)age.add(new Option(n+" tuổi",n));
@@ -99,7 +99,9 @@ $("#read").onclick=letter;
 $("#back").onclick=()=>{setScene("home");$("input").select();};
 
 // Draw the skyline once per resize and reflect the fireworks in the water.
-const background=document.createElement("canvas"), bg=background.getContext("2d");
+const background=$(".skyline"), bg=background.getContext("2d");
+const mobile=matchMedia("(pointer:coarse), (max-width:700px)");
+let compact,lightweight=false,slowFrames=0,resizeTimer;
 function glow(color){
   const sprite=document.createElement("canvas");
   sprite.width=sprite.height=24;
@@ -194,11 +196,13 @@ function atmosphere(time){
   ctx.globalAlpha=1;
 }
 function resize(){
+  clearTimeout(resizeTimer);
   cancelAnimationFrame(raf);
   if(scene==="letter")return;
+  compact=mobile.matches;
   w=innerWidth;h=innerHeight;horizon=Math.floor(.844*h);
   headingTop=$(".year").getBoundingClientRect().top;
-  const d=Math.min(devicePixelRatio,2);
+  const d=Math.min(devicePixelRatio,compact?1.25:2);
   sky.width=w*d;sky.height=h*d;ctx.scale(d,d);
   background.width=w;background.height=h;
   nightLights();
@@ -241,7 +245,11 @@ function burst(x,y,initial=false,scale=1,group=1,index=0,shape="round"){
   if(!initial)playPop(scale,group,index);
   const color=shape==="heart"?"#ff90cf":colors[Math.floor(rand()*colors.length)];
   const size=Math.min(w*.32,h*.27)*scale*(scene==="show"?1:w<700?.58:.78);
-  const count=scene==="show"?Math.round(138*scale):108;
+  const density=compact?(lightweight?48:72):138;
+  const count=scene==="show"?Math.round(density*scale):compact?(lightweight?36:56):108;
+  const age=initial && (still || scene==="home") ? .58 : 0;
+  const limit=compact?(lightweight?180:360):1800;
+  if(particles.length+count>limit)particles.splice(0,particles.length+count-limit);
   for(let i=0;i<count;i++){
     const a=i*2*Math.PI/count, inner=i%4===0;
     let vx=Math.cos(a),vy=Math.sin(a);
@@ -253,10 +261,10 @@ function burst(x,y,initial=false,scale=1,group=1,index=0,shape="round"){
     }else if(shape==="bloom"){
       reach=inner?.3:.48+.57*Math.abs(Math.sin(2.5*a));
     }
-    particles.push({x,y,vx:vx*reach*size,vy:vy*reach*size,age:initial?.58:0,
-      life:1.25+rand()*1.15,color:inner || i%7===0?"#fff2c9":color});
+    const tint=inner || i%7===0?"#fff2c9":color;
+    particles.push({x,y,vx:vx*reach*size,vy:vy*reach*size,age,
+      life:1.25+rand()*1.15,color:tint,sprite:glows.get(tint),reflect:i%3===0});
   }
-  if(particles.length>1800)particles.splice(0,particles.length-1800);
 }
 // Anchor each launch to the active recording, including after track changes.
 let lastCue=null;
@@ -298,10 +306,17 @@ function musicShow(){
   lastCue=now;
 }
 function render(now){
+  if(document.hidden)return;
   if(!still)raf=requestAnimationFrame(render);
-  if(last && now-last<1000/45)return;
-  const dt=Math.min(.045,(now-last)/1000);last=now;
-  ctx.clearRect(0,0,w,h);ctx.drawImage(background,0,0);
+  const elapsed=last?now-last:0;
+  if(last && elapsed<(compact && !lightweight?15:32))return;
+  // Keep the cheaper tier for this visit once sustained frame drops are observed.
+  if(compact && !lightweight){
+    slowFrames=elapsed>38?slowFrames+1:Math.max(0,slowFrames-1);
+    if(slowFrames>=5)lightweight=true;
+  }
+  const dt=Math.min(.1,elapsed/1000);last=now;
+  ctx.clearRect(0,0,w,h);
   atmosphere(still?0:now/1000);
   const synced=scene==="show" && !music.paused && !still;
   if(synced){
@@ -313,7 +328,7 @@ function render(now){
     rockets.push({x:x*w,y:horizon,end:launchHeight(.13+rand()*.32)});
     next=now+(scene==="show"?360+rand()*510:2100);
   }
-  ctx.globalCompositeOperation="lighter";
+  if(!compact)ctx.globalCompositeOperation="lighter";
   for(const r of rockets){
     r.y-=dt*h*.92;
     ctx.fillStyle="#ffd793";ctx.fillRect(r.x,r.y,2,12);
@@ -321,19 +336,28 @@ function render(now){
   }
   rockets=rockets.filter(r=>r.y>r.end);
   ctx.lineWidth=1.6;ctx.lineCap="round";
+  let alive=0;
   for(const p of particles){
     if(!still)p.age+=dt;
-    const t=p.age, a=1-Math.exp(-2.5*t), b=1-Math.exp(-2.5*(t*.72));
+    if(p.age>=p.life)continue;
+    particles[alive++]=p;
+    const t=p.age, a=1-Math.exp(-2.5*t);
     const x=p.x+p.vx*a, y=p.y+p.vy*a+24*t*t;
+    if(x < -12 || x>w+12 || y < -12 || y>h+12)continue;
     ctx.globalAlpha=Math.max(0,1-t/p.life)*(scene==="show"?1:.72)*(.85+.15*Math.cos(21*t+p.vx));
-    ctx.strokeStyle=ctx.fillStyle=p.color;
-    ctx.beginPath();ctx.moveTo(p.x+p.vx*b,p.y+p.vy*b+17*t*t);ctx.lineTo(x,y);ctx.stroke();
-    ctx.drawImage(glows.get(p.color),x-9,y-9,18,18);
+    if(!compact || (t<.85 && (!lightweight || p.reflect))){
+      const b=1-Math.exp(-1.8*t);
+      ctx.strokeStyle=p.color;
+      ctx.beginPath();ctx.moveTo(p.x+p.vx*b,p.y+p.vy*b+17*t*t);ctx.lineTo(x,y);ctx.stroke();
+    }
+    ctx.drawImage(p.sprite,x-9,y-9,18,18);
+    if(compact && !p.reflect)continue;
+    ctx.fillStyle=p.color;
     ctx.globalAlpha*=.35;
     const ripple=Math.sin(t*9+y);
     ctx.fillRect(x+ripple*9,horizon+(horizon-y)*.16,7+4*ripple,1);
   }
-  particles=particles.filter(p=>p.age<p.life);
+  particles.length=alive;
   ctx.globalAlpha=1;ctx.globalCompositeOperation="source-over";
 }
 let tap=0;
@@ -355,6 +379,14 @@ function syncMotion(){
   resize();
 }
 motion.onclick=()=>{if(!reduced.matches){effects=!effects;syncMotion();}};
-addEventListener("resize",resize);
+addEventListener("resize",()=>{
+  clearTimeout(resizeTimer);
+  resizeTimer=setTimeout(resize,120);
+});
+document.addEventListener("visibilitychange",()=>{
+  cancelAnimationFrame(raf);
+  if(document.hidden){quietPops();return;}
+  if(scene!=="letter"){last=0;lastCue=null;render(performance.now());}
+});
 reduced.addEventListener("change",syncMotion);
 syncMotion();

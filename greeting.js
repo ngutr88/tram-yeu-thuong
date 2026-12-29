@@ -183,12 +183,13 @@ p{font:clamp(16px,1.5vw,19px)/1.6 Lora,serif;white-space:pre-line;margin:0}
     box.classList.add("opening");
     scatterPetals();
     const reach=Math.min(w*.46,h*.42,360);
-    for(let i=0;i<32;i++){
+    const pieces=compact?18:32;
+    for(let i=0;i<pieces;i++){
       const piece=document.createElementNS("http://www.w3.org/2000/svg","svg");
       const shape=document.createElementNS(piece.namespaceURI,"use");
       shape.setAttribute("href",["#pink","#spark","#yellow","#spark"][i%4]);
       piece.setAttribute("viewBox","-24 -24 48 48");
-      const angle=Math.PI*2*i/32, r=reach*(.68+Math.random()*.42);
+      const angle=Math.PI*2*i/pieces, r=reach*(.68+Math.random()*.42);
       piece.style.setProperty("--x",Math.cos(angle)*r+"px");
       piece.style.setProperty("--y",Math.sin(angle)*r-36+"px");
       piece.style.setProperty("--turn",Math.random()*180+"deg");
@@ -199,7 +200,7 @@ p{font:clamp(16px,1.5vw,19px)/1.6 Lora,serif;white-space:pre-line;margin:0}
   }
   function scatterPetals(){
     if(petals.childElementCount || still || reducedMotion.matches)return;
-    const count=Math.max(16,Math.min(36,Math.round(box.clientWidth/34)));
+    const count=compact?10:Math.max(16,Math.min(36,Math.round(box.clientWidth/34)));
     for(let i=0;i<count;i++){
       const petal=document.createElementNS("http://www.w3.org/2000/svg","svg");
       const shape=document.createElementNS(petal.namespaceURI,"use");
@@ -240,24 +241,44 @@ p{font:clamp(16px,1.5vw,19px)/1.6 Lora,serif;white-space:pre-line;margin:0}
   const box=get("dialog"), sky=get("canvas"), ctx=sky.getContext("2d");
   const mail=get("#mail"), paper=get("article"), skip=get("#skip"), main=get("main");
   const reducedMotion=matchMedia("(prefers-reduced-motion: reduce)");
+  const compact=matchMedia("(pointer:coarse), (max-width:700px)").matches;
   get("h2").textContent="Gửi " + (name || "cậu") + ",";
   get("#more").textContent=action;
   const chars=typeof Intl.Segmenter==="function" ?
     Array.from(new Intl.Segmenter("vi").segment(text), x=>x.segment) : Array.from(text);
   const sequence=[[1300,"3"],[2300,"2"],[3300,"1"],[4300,"HAPPY"],[5800,"NEW YEAR"],[7300,"2027"],[8800,(name || "Gửi cậu").toUpperCase()]];
   const blessings=["TẾT ✦ 2027 ","AN KHANG ✦ ","BÌNH AN ✦ ","VẠN SỰ NHƯ Ý ✦ ","XUÂN 2027 ✦ "];
-  let w,h,streams,dots,word,frame,t0,last,phase,typed,light;
+  // Rasterize the repeated columns once instead of shaping hundreds of glyphs per frame.
+  const strips=blessings.map((label,i)=>{
+    const image=document.createElement("canvas");
+    const length=14+i*5;
+    image.width=17;image.height=17*length;
+    const pen=image.getContext("2d");
+    pen.font="bold 13px monospace";pen.fillStyle="#ff629f";
+    for(let j=0;j<length;j++){
+      pen.globalAlpha=1-j/length;
+      pen.fillText(label[label.length-1-j%label.length],2,image.height-4-j*17);
+    }
+    return image;
+  });
+  let w,h,streams,dots,word,frame,t0,last,phase,typed,light,resizeTimer,settled;
   function resize(){
-    const scale=Math.min(devicePixelRatio,2);
+    const scale=Math.min(devicePixelRatio,compact?1.25:2);
     w=box.clientWidth; h=box.clientHeight;
     sky.width=w*scale; sky.height=h*scale;
     ctx.scale(scale,scale);
     light=ctx.createLinearGradient(0,h*.31,0,h*.69);
     light.addColorStop(0,"#ffe5a0");light.addColorStop(.45,"#ffd9df");light.addColorStop(1,"#ff6ba7");
-    streams=Array.from({length:Math.ceil(w/17)},(_,i)=>({
-      text:blessings[i%blessings.length], x:i*17+5, speed:85+Math.random()*85, offset:Math.random()*h, length:12+Math.random()*30
+    const gap=compact?22:17;
+    streams=Array.from({length:Math.ceil(w/gap)},(_,i)=>({
+      image:strips[i%strips.length], x:i*gap+3, speed:85+Math.random()*85, offset:Math.random()*h
     }));
     word=null;
+    if(compact && (phase==="typing" || phase==="done") && !still && !reducedMotion.matches)paint(performance.now()-startTime);
+  }
+  function scheduleResize(){
+    clearTimeout(resizeTimer);
+    resizeTimer=setTimeout(resize,120);
   }
   function targets(label){
     // Sample a small text mask so the particles follow Vietnamese accents too.
@@ -291,13 +312,14 @@ p{font:clamp(16px,1.5vw,19px)/1.6 Lora,serif;white-space:pre-line;margin:0}
     const pitch=ascent+descent+18;
     const width=Math.max(...metrics.map(m=>m.width))+16;
     const scale=Math.min(w*.87/width,h*.56/(rows.length*pitch),label.length===1?dialRadius()/68:2.7);
-    const unit=Math.min(4,Math.max(Math.min(1.7,scale*3),scale*1.85));
+    const unit=Math.min(4.5,Math.max(Math.min(compact?2.1:1.7,scale*3),scale*(compact?2.1:1.85)));
     mask.width=Math.ceil(width*scale/unit);mask.height=Math.ceil(rows.length*pitch*scale/unit);
     brush.scale(scale/unit,scale/unit);
     brush.font="900 100px Arial";brush.textAlign="center";
     rows.forEach((s,i)=>brush.fillText(s,width/2,ascent+9+i*pitch));
     const pixels=brush.getImageData(0,0,mask.width,mask.height).data;
     dots=[];
+    settled=null;
     for(let i=0;i<pixels.length/4;i++){
       if(pixels[4*i+3]<100)continue;
       const angle=Math.random()*Math.PI*2, r=Math.random()*Math.min(w,h)*.46;
@@ -329,15 +351,13 @@ p{font:clamp(16px,1.5vw,19px)/1.6 Lora,serif;white-space:pre-line;margin:0}
   }
   function paint(ms){
     ctx.clearRect(0,0,w,h);
-    ctx.font="bold 13px monospace";ctx.fillStyle="#ff629f";
+    ctx.globalAlpha=phase==="intro" && ms>1200?.32:.55;
     for(const col of streams){
-      const head=((ms*col.speed/1000+col.offset)%(h+col.length*17));
-      for(let j=0;j<col.length;j++){
-        const y=head-j*17;
-        if(y<0 || y>h || y>ms*.001*h*col.speed/128)continue;
-        ctx.globalAlpha=(1-j/col.length)*(phase==="intro" && ms>1200?.32:.55);
-        ctx.fillText(col.text[col.text.length-1-j%col.text.length],col.x,y);
-      }
+      const height=col.image.height;
+      const head=(ms*col.speed/1000+col.offset)%(h+height);
+      const top=Math.round(head)-height;
+      const visible=Math.min(height,ms*.001*h*col.speed/128-top);
+      if(visible>0)ctx.drawImage(col.image,0,0,17,visible,col.x,top,17,visible);
     }
     ctx.globalAlpha=1;
     if(phase!=="intro")return;
@@ -351,7 +371,15 @@ p{font:clamp(16px,1.5vw,19px)/1.6 Lora,serif;white-space:pre-line;margin:0}
     if(index<3)countdown((ms-start)/(end-start));
     ctx.globalAlpha=1-spread;
     ctx.fillStyle=light;
-    for(const [x,y,dx,dy,size] of dots)ctx.fillRect(x+dx*spread,y+dy*spread,size,size);
+    // The assembled word stays still for most of each beat.
+    if(spread===0 && settled){
+      ctx.fill(settled);
+    }else{
+      const path=new Path2D();
+      for(const [x,y,dx,dy,size] of dots)path.rect(x+dx*spread,y+dy*spread,size,size);
+      ctx.fill(path);
+      if(spread===0)settled=path;
+    }
     ctx.globalAlpha=1;
   }
   function type(count){
@@ -359,7 +387,7 @@ p{font:clamp(16px,1.5vw,19px)/1.6 Lora,serif;white-space:pre-line;margin:0}
     const typedBefore=typed; typed=count;
     get("#ink").textContent=chars.slice(0,count).join("");
     get("#rest").textContent=chars.slice(count).join("");
-    if(count && count-typedBefore<=2 && main.scrollHeight>main.clientHeight){
+    if(count && count-typedBefore<=2 && (count%3===0 || count===chars.length) && main.scrollHeight>main.clientHeight){
       const range=document.createRange();
       range.selectNodeContents(get("#ink"));
       const rect=Array.from(range.getClientRects()).pop();
@@ -367,6 +395,7 @@ p{font:clamp(16px,1.5vw,19px)/1.6 Lora,serif;white-space:pre-line;margin:0}
     }
     if(count===chars.length){
       phase="done";box.classList.remove("typing");
+      if(compact)cancelAnimationFrame(frame);
       skip.hidden=true;get("#again").hidden=still || reducedMotion.matches;
       get("#more").hidden=false;
       get("#more").focus({preventScroll:true});
@@ -377,6 +406,8 @@ p{font:clamp(16px,1.5vw,19px)/1.6 Lora,serif;white-space:pre-line;margin:0}
     scatterPetals();
     box.classList.remove("opening");
     mail.hidden=true;paper.hidden=false;sky.style.opacity=.35;
+    // Keep a still backdrop behind the paper while the petals and balloons move.
+    if(compact && !instant)paint(performance.now()-startTime);
     skip.hidden=false;skip.textContent="Đọc ngay";
     box.classList.add("typing");
     main.scrollTop=0;typed=-1;
@@ -389,7 +420,7 @@ p{font:clamp(16px,1.5vw,19px)/1.6 Lora,serif;white-space:pre-line;margin:0}
     if(now-last<32)return;
     last=now;
     const elapsed=now-t0;
-    paint(now-startTime);
+    if(!compact || phase!=="typing")paint(now-startTime);
     if(phase==="opening" && elapsed>570){showLetter(false);return;}
     if(phase==="typing")type(Math.min(chars.length,Math.max(0,Math.floor((elapsed-420)/52))));
   }
@@ -415,13 +446,14 @@ p{font:clamp(16px,1.5vw,19px)/1.6 Lora,serif;white-space:pre-line;margin:0}
   const stop=()=>box.close();
   box.onclose=()=>{
     cancelAnimationFrame(frame);
-    window.removeEventListener("resize",resize);
+    clearTimeout(resizeTimer);
+    window.removeEventListener("resize",scheduleResize);
     window.removeEventListener("hashchange",stop);
     reducedMotion.removeEventListener("change",start);
     host.remove();
     finish(box.returnValue==="continue");
   };
-  window.addEventListener("resize",resize);
+  window.addEventListener("resize",scheduleResize);
   window.addEventListener("hashchange",stop);
   reducedMotion.addEventListener("change",start);
   box.showModal();resize();start();

@@ -9,14 +9,15 @@
 function openLegacy(){if (/(?:^#|&)(?:gui|mau)=/.test(location.hash)) location.replace("tao-thiep.html"+location.hash);}
 openLegacy();addEventListener("hashchange",openLegacy);
 </script>
-<link rel="stylesheet" href="night.css?v=19">
+<link rel="stylesheet" href="night.css?v=20">
 <script defer src="playlist.js?v=18"></script>
-<script defer src="greeting.js?v=19"></script>
+<script defer src="greeting.js?v=20"></script>
 <script defer src="wishes.js?v=1"></script>
-<script defer src="night.js?v=19"></script>
+<script defer src="night.js?v=20"></script>
 </head>
 <body>
-<canvas aria-hidden="true"></canvas>
+<canvas class="skyline" aria-hidden="true"></canvas>
+<canvas id="sky" aria-hidden="true"></canvas>
 <header>
   <svg class="lantern" viewBox="0 0 112 202" aria-hidden="true">
     <defs>

@@ -4,7 +4,8 @@
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;color:#fff5ee;background:#0c0920;font:16px system-ui;min-height:100dvh;display:flex;flex-direction:column;text-align:center}
-canvas{position:fixed;inset:0;width:100%;height:100%;background:linear-gradient(#070821,#211239 54%,#74355e 84%,#21122e);touch-action:manipulation}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:manipulation}
+.skyline{pointer-events:none;background:linear-gradient(#070821,#211239 54%,#74355e 84%,#21122e)}
 header,main,section{position:relative}
 header{display:flex;gap:8px;align-items:center;justify-content:flex-end;padding:clamp(15px,3vw,36px) 5vw;pointer-events:none}
 header button{pointer-events:auto}
@@ -25,6 +26,10 @@ h1{font:600 clamp(40px,min(7vw,8.3vh),84px)/1.1 Lora,serif;letter-spacing:-.045e
 em{color:var(--rose);font-weight:500}
 p{color:#fbe1ec;margin:12px auto 28px;font-size:clamp(14px,2vw,17px)}
 form{width:min(100%,452px);margin:auto;display:grid;grid-template-columns:1fr 135px;gap:20px 12px;text-align:left;padding:24px;background:#160d2cba;backdrop-filter:blur(14px);border-radius:24px;border:1px solid #ffdbe42e;box-shadow:0 16px 50px #14021755}
+@media(pointer:coarse),(max-width:700px){
+  form{backdrop-filter:none;background:#190f30f5}
+  .skyline{transform:translateZ(0)}
+}
 label{font-size:14px;font-weight:500;min-width:0}
 input,select{display:block;width:100%;height:52px;margin-top:9px;font-size:16px;background:#ffffff0c;color-scheme:dark}
 input::placeholder{color:#cfbfd6}
