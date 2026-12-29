@@ -198,16 +198,70 @@ function atmosphere(time){
 }
 // On phones the compositor moves small luminous layers, leaving the full sky untouched.
 const lights=$("#lights");
-const surprises=createSurprises(lights,()=>card?.name,burst);
-const art=createNightArt(sky,lights,surprises);
+const surprises=createSurprises(lights,()=>card?.name,burst,playEffect);
+const art=createNightArt(sky,lights,surprises,playEffect);
 const shells=[];
 // Keep the regular layered renderer until the worker has its own working canvas.
 let fireworks,workerReady=false;
 const sentArtwork=new Set();
-function stopFireworks(){
+const sprites=new Set();
+let ambient=[],ambientAnimations=[],cometImage;
+function playEffect(effect,params){
+  if(!workerReady || !sprites.has(effect))return false;
+  fireworks.postMessage({effect,...params});
+  return true;
+}
+// Decode the original vector artwork once, not on the first tap. The normal
+// DOM renderers remain available while preparing or if bitmap transfer fails.
+async function prepareSprite(worker,key,source){
+  if(!window.createImageBitmap || worker!==fireworks)return;
+  try{
+    let image=source();
+    if(image instanceof SVGElement){
+      const svg=image.cloneNode(true);
+      const box=svg.viewBox.baseVal;
+      const width=key==="lotus"?Math.min(68,w*.14):Math.min(168,w*.27,h*.19);
+      svg.setAttribute("width",Math.ceil(width*2.5));
+      svg.setAttribute("height",Math.ceil(width*2.5*box.height/box.width));
+      image=new Image();
+      image.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(new XMLSerializer().serializeToString(svg));
+      await image.decode();
+      const buffer=document.createElement("canvas");
+      buffer.width=image.width;buffer.height=image.height;
+      buffer.getContext("2d").drawImage(image,0,0);
+      image=buffer;
+    }
+    const bitmap=await createImageBitmap(image);
+    if(worker!==fireworks){bitmap.close();return;}
+    worker.postMessage({sprite:key,bitmap},[bitmap]);
+    sprites.add(key);
+  }catch{ /* This browser can still animate the original SVG or canvas. */ }
+}
+function stopFireworks(restore=false){
+  if(restore && sprites.has("sky")){
+    for(const node of ambient)node.style.display="";
+    for(const animation of ambientAnimations)animation.play();
+  }
+  ambient=[];ambientAnimations=[];cometImage=null;
   fireworks?.terminate();
-  fireworks=null;workerReady=false;sentArtwork.clear();
+  fireworks=null;workerReady=false;sentArtwork.clear();sprites.clear();
   lights.querySelector(".bursts")?.remove();
+}
+async function prepareSky(worker){
+  const lotus=prepareSprite(worker,"lotus",()=>art.lotus);
+  if(scene!=="show" || !lights.getAnimations)return;
+  await Promise.all([lotus,prepareSprite(worker,"lantern",()=>lantern),prepareSprite(worker,"comet",()=>cometImage)]);
+  if(worker!==fireworks || !["lotus","lantern","comet"].every(key=>sprites.has(key)))return;
+  worker.postMessage({sky:{
+    stars:stars.filter((s,i)=>i%12===0),
+    lanterns:lanterns.filter((l,i)=>i%4<2),
+    flowers:art.flowers
+  }});
+  sprites.add("sky");
+  // Read animations before changing styles to avoid repeated synchronous layout.
+  ambientAnimations=ambient.flatMap(node=>node.getAnimations());
+  for(const animation of ambientAnimations)animation.pause();
+  for(const node of ambient)node.style.display="none";
 }
 function startFireworks(){
   if(!lean || location.protocol==="file:" || !window.Worker || !window.OffscreenCanvas ||
@@ -219,13 +273,17 @@ function startFireworks(){
     canvas.width=Math.round(w*density);canvas.height=Math.round(h*density);
     canvas.style.cssText="inset:0;width:100%;height:100%";
     const surface=canvas.transferControlToOffscreen();
-    const worker=fireworks=new Worker("fireworks-worker.js?v=22");
+    const worker=fireworks=new Worker("fireworks-worker.js?v=25");
     worker.onmessage=event=>{
       if(worker!==fireworks)return;
-      if(event.data==="ready")workerReady=true;
-      else stopFireworks();
+      if(event.data!=="ready"){stopFireworks();return;}
+      workerReady=true;
+      if(document.hidden)worker.postMessage({paused:true});
+      sprites.add("charge");sprites.add("cancelCharge");sprites.add("trail");
+      prepareSprite(worker,"koi",surprises.fish);
+      prepareSky(worker);
     };
-    worker.onerror=()=>{if(worker===fireworks)stopFireworks();};
+    worker.onerror=()=>{if(worker===fireworks)stopFireworks(true);};
     worker.postMessage({canvas:surface,width:w,height:h,horizon},[surface]);
     lights.append(canvas);
   }catch{stopFireworks();}
@@ -272,11 +330,17 @@ function floatLights(){
   comet.strokeStyle=trail;comet.lineWidth=1.6;
   comet.beginPath();comet.moveTo(14,64);comet.lineTo(124,14);comet.stroke();
   comet.drawImage(glows.get("#fff2c9"),0,50,28,28);
+  cometImage=comet.canvas;
   const flight=`translate(${-Math.min(w*.6,580)}px,${Math.min(h*.26,205)}px)`;
   comet.canvas.animate([{opacity:0,transform:"translate(0,0)"},{opacity:1,offset:.08},
     {opacity:0,transform:flight,offset:.17},{opacity:0,transform:flight}],{duration:7500,iterations:Infinity});
 }
 function launchTrail(x,y,duration,onArrival){
+  if(playEffect("trail",{x,y,duration})){
+    const worker=fireworks;
+    if(onArrival)setTimeout(()=>{if(worker===fireworks && !document.hidden)onArrival();},duration);
+    return;
+  }
   const trail=document.createElement("i");
   trail.style.cssText=`left:${x}px;top:${y}px`;
   lights.append(trail);
@@ -375,7 +439,14 @@ function resize(){
   background.width=w;background.height=h;
   nightLights();
   art.decorate(bg,w,h,horizon,{lean,still,show:scene==="show"});
-  if(layered){floatLights();startFireworks();}
+  if(layered){
+    floatLights();
+    if(lean && scene==="show")ambient=Array.from(lights.children);
+    startFireworks();
+    if(lean && scene==="show")document.fonts.ready.then(()=>{
+      if(lean && scene==="show")surprises.prepareWish();
+    });
+  }
   for(let i=0;i<w*h/1800;i++){
     bg.fillStyle="rgba(255,230,220,"+(rand()*.8+.15)+")";
     const x=rand()*w,y=rand()*horizon;
@@ -628,6 +699,7 @@ addEventListener("resize",()=>{
   resizeTimer=setTimeout(resize,120);
 });
 document.addEventListener("visibilitychange",()=>{
+  if(workerReady)fireworks.postMessage({paused:document.hidden});
   cancelAnimationFrame(raf);
   clearTimeout(launchTimer);
   if(document.hidden){quietPops();return;}

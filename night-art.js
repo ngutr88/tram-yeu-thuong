@@ -1,10 +1,11 @@
 "use strict";
 
-function createNightArt(sky,lights,surprises){
+function createNightArt(sky,lights,surprises,playEffect){
   const patterns=["heart","star","butterfly","planet","bloom","round"];
   const tau=Math.PI*2;
   const gold="#fff2c9",pink="#ff90cf",blue="#90e8ff";
   let w,h,water,lean,show,stroke,dragged=false;
+  const flowers=[];
 
   // Exactly 100 samples per silhouette, shared by all three firework renderers.
   function point(shape,i){
@@ -97,6 +98,7 @@ function createNightArt(sky,lights,surprises){
     if(sky.animate)surprises.koi(x,water,show);
     if(!sky.animate || lights.querySelectorAll(".lotus").length>=7)return;
     const surface=Math.max(show && w<640?h*.968:water+8,Math.min(h-12,y));
+    if(playEffect("lotus",{x,y:surface,size:Math.min(68,w*.14)}))return;
     const ring=document.createElement("span");
     ring.style.cssText=`position:absolute;left:${x-50}px;top:${surface-9}px;width:100px;height:18px;border:1px solid #ffdc93;border-radius:50%`;
     lights.append(ring);
@@ -164,11 +166,12 @@ function createNightArt(sky,lights,surprises){
   sky.addEventListener("lostpointercapture",end);
   sky.addEventListener("contextmenu",e=>{if(show)e.preventDefault();});
   return {
-    point,release,
+    point,release,lotus,flowers,
     finale:i=>patterns[Math.abs(i)%patterns.length],
     randomShape:()=>Math.random()<.54?"round":patterns[Math.floor(Math.random()*patterns.length)],
     finishStroke(){const result=dragged;dragged=false;return result;},
     reset(){
+      flowers.length=0;
       surprises.reset();
       if(stroke && sky.hasPointerCapture(stroke.id))sky.releasePointerCapture(stroke.id);
       stroke=null;dragged=false;show=false;sky.classList.remove("drawing");
@@ -181,7 +184,11 @@ function createNightArt(sky,lights,surprises){
       if(options.still || !sky.animate || h<480)return;
       const size=Math.min(68,w*.13);
       const positions=show || w<700?[.085,.915]:[.06,.22,.75,.91];
-      positions.forEach((v,i)=>floatLotus(v*w,h*(show && w<640?.94:i%2?.94:.89),size*(i%2?1:.75),-i*1570,false));
+      positions.forEach((v,i)=>{
+        const x=v*w,y=h*(show && w<640?.94:i%2?.94:.89),width=size*(i%2?1:.75);
+        flowers.push({x,y,size:width,offset:i*1570});
+        floatLotus(x,y,width,-i*1570,false);
+      });
     }
   };
 }

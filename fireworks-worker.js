@@ -3,7 +3,7 @@
 // Draw a burst once at a reference radius. Reuse those pixels for each frame,
 // including the moving, vertically compressed highlights below the skyline.
 const radius=136, side=344, artwork=new Map(), glows=new Map(), active=[];
-let ctx,w,h,horizon,frame=0;
+let ctx,w,h,horizon,sx,sy,frame=0;
 function glow(color){
   if(!glows.has(color)){
     const sprite=new OffscreenCanvas(24,24), pen=sprite.getContext("2d");
@@ -37,8 +37,145 @@ function paintShell(points){
   }
   return {rays,water};
 }
+// One presentation surface for concurrent touch effects and fireworks. The
+// original SVGs arrive as reusable transparent bitmaps.
+const sprites=new Map(), effects=[];
+let sky,paused=false;
+// Install each sprite's complete transform in one call. Keep the unrotated
+// scale for the fireworks and text, including non-integer pixel densities.
+function place(x,y,angle,dir=1){
+  const c=Math.cos(angle),s=Math.sin(angle);
+  ctx.setTransform(sx*c*dir,sy*s,-sx*s*dir,sy*c,sx*x,sy*y);
+}
+function restoreScale(){
+  ctx.setTransform(sx,0,0,sy,0,0);
+}
+function drawSky(now){
+  for(const s of sky.stars){
+    ctx.globalAlpha=.54-.42*Math.cos(Math.PI*(now+590*s.phase)/1850);
+    ctx.drawImage(glow("#fff2c9"),s.x-s.size/2,s.y-s.size/2,s.size,s.size);
+  }
+  for(const l of sky.lanterns){
+    const t=(now*.001*l.speed+l.offset)%1;
+    const wave=Math.sin(t*.67/l.speed+l.offset*18);
+    place(l.x*w+wave*Math.min(20,w*.03),(.75-.78*t)*h,wave*.16);
+    ctx.globalAlpha=.55*Math.min(1,t*8,(1-t)*8);
+    ctx.drawImage(sprites.get("lantern"),-l.size/2,-l.size/2,l.size,l.size);
+  }
+  for(const b of sky.flowers){
+    drawFlower(b,.5-.5*Math.cos(Math.PI*(now+b.offset)/7500),.9);
+  }
+  restoreScale();
+  const t=(now%7500)/1275;
+  if(t<1){
+    ctx.globalAlpha=Math.min(1,t*2,(1-t)*2);
+    ctx.drawImage(sprites.get("comet"),.8*w-14-t*Math.min(w*.6,580),.055*h-64+t*Math.min(h*.26,205),138,78);
+  }
+}
+function drawFlower(b,t,alpha){
+  const dx=Math.min(36,w*.05)*(b.x<w/2?1:-1);
+  place(b.x+t*dx,b.y+3*Math.sin(t*3*Math.PI),.052*Math.sin(t*Math.PI*2));
+  ctx.globalAlpha=alpha;
+  ctx.drawImage(sprites.get("lotus"),-b.size*.5,-b.size*.58,b.size,b.size*.9);
+}
+function paintRings(){
+  const trail=ctx.createLinearGradient(0,0,0,24);
+  trail.addColorStop(0,"#fffde1");trail.addColorStop(.5,"#ffc054");trail.addColorStop(1,"#ffc05400");
+  sprites.set("trail",trail);
+  const dial=new OffscreenCanvas(240,240),pen=dial.getContext("2d");
+  pen.translate(120,120);
+  pen.strokeStyle="#ffe899";pen.lineWidth=4;pen.setLineDash([12,12]);
+  pen.shadowColor="#ffb94b";pen.shadowBlur=22;
+  pen.beginPath();pen.arc(0,0,72,0,Math.PI*2);pen.stroke();pen.stroke();
+  pen.fillStyle="#fff4b1";
+  pen.beginPath();
+  for(let i=0;i<8;i++){
+    const r=i%2?5:21;
+    pen.lineTo(r*Math.cos(i*Math.PI/4),-72+r*Math.sin(i*Math.PI/4));
+  }
+  pen.fill();
+  sprites.set("charge",dial);
+  const ripple=new OffscreenCanvas(284,96),water=ripple.getContext("2d");
+  water.strokeStyle="#ffdfa4";water.lineWidth=3;
+  water.shadowColor="#ffae56";water.shadowBlur=15;
+  water.beginPath();water.ellipse(142,48,104,17,0,0,Math.PI*2);water.stroke();
+  sprites.set("ring",ripple);
+}
+function splash(x,y,t){
+  if(t<0 || t>=1)return;
+  const s=.15+1.5*t;
+  ctx.globalAlpha=1-t;
+  ctx.drawImage(sprites.get("ring"),x-71*s,y-24*s,142*s,48*s);
+}
+function drawKoi(b,age){
+  const {start,span,dir,size,water,jump}=b;
+  const t=age/1590;
+  splash(start,water+size*.1,age/670);
+  splash(start+dir*span,water+size*.1,(age-1440)/670);
+  for(let i=1;i<=3;i++){
+    const u=i/4,fall=(age-1590*u-135)/640;
+    if(fall<0 || fall>1)continue;
+    const d=30-16*fall;
+    ctx.globalAlpha=1-fall;
+    const x=start+dir*u*span,y=water+size*.15-4*jump*u*(1-u)+60*fall;
+    ctx.drawImage(glow("#ffc051"),x-d/2,y-d/2,d,d);
+    ctx.fillStyle="#fffadb";
+    ctx.fillRect(x-1.6,y-1.6,3.2,3.2);
+  }
+  if(t>=1)return;
+  place(start+dir*t*span,water+size*.151-4*jump*t*(1-t),Math.atan2(4*jump*(2*t-1),span),dir);
+  ctx.globalAlpha=Math.min(1,9*t,9*(1-t));
+  ctx.drawImage(sprites.get("koi"),-size/2,-size*.28125,size,size*.5625);
+  restoreScale();
+}
+function drawEffect(b,age){
+  const image=sprites.get(b.effect);
+  switch(b.effect){
+    case "trail":{
+      const t=age/b.duration;
+      ctx.setTransform(sx,0,0,sy,sx*b.x,sy*(b.y+(horizon-b.y)*(1-t)**1.55));
+      ctx.globalAlpha=1;
+      ctx.fillStyle=image;
+      ctx.fillRect(0,0,2,24);
+      restoreScale();
+      break;
+    }
+    case "koi":
+      drawKoi(b,age);
+      break;
+    case "charge":{
+      const t=age/520,d=120*(.45+1.1*t);
+      place(b.x,b.y,t*2.7);
+      ctx.globalAlpha=1;
+      ctx.drawImage(image,-d/2,-d/2,d,d);
+      restoreScale();
+      break;
+    }
+    case "lotus":{
+      const t=.5-.5*Math.cos(Math.PI*age/4600);
+      splash(b.x,b.y,age/1050);
+      drawFlower(b,t,Math.min(1,4*t,4*(1-t)));
+      restoreScale();
+      break;
+    }
+  }
+}
+const lifetimes={charge:520,koi:2110,lotus:4600};
+function startEffect(data){
+  const now=performance.now();
+  if(data.effect==="cancelCharge"){
+    const index=effects.findIndex(b=>b.effect==="charge");
+    if(index>=0)effects.splice(index,1);
+    return;
+  }
+  if(data.effect==="lotus" && effects.filter(b=>b.effect==="lotus").length>=5)return;
+  if(data.effect==="koi" && effects.some(b=>b.effect==="koi" && now-b.at<1590))return;
+  effects.push({...data,at:now});
+  if(!paused && !frame)frame=requestAnimationFrame(draw);
+}
 function draw(now){
   ctx.clearRect(0,0,w,h);
+  if(sky)drawSky(now);
   while(active.length && now-active[0].start>=1800)active.shift();
   for(let i=0;i<active.length;i++){
     const b=active[i], t=Math.max(0,(now-b.start)/1000);
@@ -52,19 +189,38 @@ function draw(now){
     const ripple=5*Math.sin(t*9);
     ctx.drawImage(b.water,left+ripple,horizon+(horizon-y)*.16-29*scale,d,58*scale);
   }
-  frame=active.length?requestAnimationFrame(draw):0;
+  let alive=0;
+  for(const effect of effects){
+    const age=Math.max(0,now-effect.at);
+    if(age>=(effect.duration??lifetimes[effect.effect]))continue;
+    drawEffect(effect,age);
+    effects[alive++]=effect;
+  }
+  effects.length=alive;
+  frame=sky || active.length || alive?requestAnimationFrame(draw):0;
 }
 self.onmessage=({data})=>{
   if(data.canvas){
     ctx=data.canvas.getContext("2d");
     w=data.width;h=data.height;horizon=data.horizon;
-    ctx.scale(data.canvas.width/w,data.canvas.height/h);
+    sx=data.canvas.width/w;sy=data.canvas.height/h;
+    restoreScale();
+    paintRings();
     self.postMessage(typeof requestAnimationFrame==="function"?"ready":"unsupported");
     return;
   }
+  if(data.sprite){sprites.set(data.sprite,data.bitmap);return;}
+  if(data.sky)sky=data.sky;
+  if(data.paused!==undefined)paused=data.paused;
+  if(data.sky || data.paused!==undefined){
+    if(paused){cancelAnimationFrame(frame);frame=0;}
+    else if(!frame)frame=requestAnimationFrame(draw);
+    return;
+  }
+  if(data.effect){startEffect(data);return;}
   const {key,points,x,y,size,age}=data;
   if(points)artwork.set(key,paintShell(points));
   if(active.length>=5)active.shift();
   active.push({...artwork.get(key),x,y,size,start:performance.now()-age*1000});
-  if(!frame)frame=requestAnimationFrame(draw);
+  if(!paused && !frame)frame=requestAnimationFrame(draw);
 };

@@ -1,6 +1,6 @@
 "use strict";
 
-function createSurprises(lights,getName,burst){
+function createSurprises(lights,getName,burst,playEffect){
   const packet=document.querySelector("#packet");
   const shower=packet.querySelector(".shower");
   const fortunes=[
@@ -45,8 +45,7 @@ function createSurprises(lights,getName,burst){
   packet.onclose=()=>shower.replaceChildren();
 
   // On slower devices, bake the stars into the lettering instead of rotating a second layer.
-  function wish(){
-    if(lights.querySelector(".sky-wish"))return;
+  function lettering(){
     const name=getName();
     const width=Math.min(innerWidth,850,innerHeight*1.65),height=width*.56;
     const top=innerHeight*.39-height/2;
@@ -56,7 +55,6 @@ function createSurprises(lights,getName,burst){
       canvas.width=width*density;canvas.height=height*density;
       canvas.className="sky-wish";
       canvas.style.cssText="top:"+top+"px;left:"+(innerWidth-width)/2+"px;width:"+width+"px;height:"+height+"px";
-      lights.append(canvas);
       const pen=canvas.getContext("2d");
       pen.translate(canvas.width/2,canvas.height/2);
       pen.scale(canvas.width/600,canvas.width/600);
@@ -107,34 +105,68 @@ function createSurprises(lights,getName,burst){
         stars.fill();
       }
     }
-    if(stars!==ink)animateOnce(stars.canvas,[
+    return {ink:ink.canvas,stars:stars.canvas};
+  }
+  function showLettering(){
+    if(preparedWish){
+      preparedWish.currentTime=0;
+      preparedWish.play();
+      return;
+    }
+    const {ink,stars}=lettering();
+    lights.append(ink);
+    if(stars!==ink)lights.append(stars);
+    if(stars!==ink)animateOnce(stars,[
       {opacity:0,transform:"scale(.1) rotate(-65deg)"},
       {opacity:1,transform:"scale(1) rotate(-6deg)",offset:.2},
       {opacity:1,transform:"rotate(5deg)",offset:.78},
       {opacity:0,transform:"rotate(14deg) scale(1.35)"}
     ],{duration:3800});
-    animateOnce(ink.canvas,[
-      {opacity:0,transform:"translateY(16px) scale(.7)"},
-      {opacity:1,transform:"none",offset:.14},
-      {opacity:1,transform:"none",offset:.82},
-      {opacity:0,transform:"translateY(-28px)"}
-    ],{duration:3600,delay:140});
+    animateOnce(ink,wishFrames,wishTiming);
+  }
+  const wishFrames=[
+    {opacity:0,transform:"translateY(16px) scale(.7)"},
+    {opacity:1,transform:"none",offset:.14},
+    {opacity:1,transform:"none",offset:.82},
+    {opacity:0,transform:"translateY(-28px)"}
+  ];
+  const wishTiming={duration:3600,delay:140,fill:"both"};
+  let wishUntil=0,preparedWish;
+  // Keep the text sharp on a separate layer. It stays still for most of its
+  // lifetime and can be replayed without typesetting or copying pixels again.
+  function prepareWish(){
+    if(!lean() || preparedWish || lights.querySelector(".sky-wish"))return;
+    const {ink}=lettering();
+    lights.append(ink);
+    preparedWish=ink.animate(wishFrames,wishTiming);
+    preparedWish.pause();
+    preparedWish.currentTime=0;
+  }
+  function wish(){
+    if(performance.now()<wishUntil)return;
+    wishUntil=performance.now()+3740;
+    showLettering();
     for(let i=0;i<2;i++)burst(innerWidth*(i?.79:.21),innerHeight*.24,false,.75,2,i,i?"heart":"star");
   }
 
-  let chargeTimer,ring;
+  let chargeTimer,ring,charging=false;
   function cancelCharge(){
     clearTimeout(chargeTimer);
+    if(charging)playEffect("cancelCharge");
+    charging=false;
     ring?.remove();ring=null;
   }
   function charge(x,y,onGrant){
     cancelCharge();
     chargeTimer=setTimeout(()=>{
-      ring=document.createElement("span");
-      ring.className="charge";
-      ring.style.left=x-37+"px";ring.style.top=y-37+"px";
-      lights.append(ring);
-      ring.animate([{transform:"scale(.45) rotate(0)"},{transform:"scale(1.55) rotate(155deg)"}],{duration:520});
+      charging=playEffect("charge",{x,y});
+      if(!charging){
+        ring=document.createElement("span");
+        ring.className="charge";
+        ring.style.left=x-37+"px";ring.style.top=y-37+"px";
+        lights.append(ring);
+        ring.animate([{transform:"scale(.45) rotate(0)"},{transform:"scale(1.55) rotate(155deg)"}],{duration:520});
+      }
       chargeTimer=setTimeout(()=>{
         cancelCharge();
         onGrant();
@@ -157,10 +189,16 @@ function createSurprises(lights,getName,burst){
     }
     const start=Math.max(size*.42,Math.min(innerWidth-size*.42,x));
     const span=Math.min((dir>0?innerWidth-start:start)-size*.38,size*3);
+    if(playEffect("koi",{dir,size,water,jump,start,span}))return;
+    const fish=makeFish();
+    fish.style.cssText="width:"+size+"px;left:"+(start-size/2)+"px;top:"+(water-size*.13)+"px";
+    lights.append(fish);
+    fly(fish,dir,size,water,jump,start,span);
+  }
+  function makeFish(){
     const fish=document.createElementNS("http://www.w3.org/2000/svg","svg");
     fish.classList.add("koi");
     fish.setAttribute("viewBox","0 0 160 90");
-    fish.style.cssText="width:"+size+"px;left:"+(start-size/2)+"px;top:"+(water-size*.13)+"px";
     fish.innerHTML=`
       <defs>
         <linearGradient id="scales" x2="0" y2="1">
@@ -177,7 +215,9 @@ function createSurprises(lights,getName,burst){
         <path fill="none" d="M80 29q13 6 1 13q10 6-1 13M91 27q12 6 0 13q11 6-1 13M69 36q11 5 1 11M146 44q13 1 10 13M145 46q7 13-6 15"/>
         <circle cx="133" cy="37" r="4" fill="#481632"/>
       </g>`;
-    lights.append(fish);
+    return fish;
+  }
+  function fly(fish,dir,size,water,jump,start,span){
     const frames=Array.from({length:29},(_,i)=>{
       const t=i/28;
       const tilt=Math.atan2(4*jump*(2*t-1),span);
@@ -202,7 +242,10 @@ function createSurprises(lights,getName,burst){
       animateOnce(splash,[{transform:"scale(.15)",opacity:1},{transform:"scale(1.6)",opacity:0}],{delay:i?1440:0,duration:670});
     }
   }
-  return {charge,cancelCharge,koi,reset(){
+  return {charge,cancelCharge,koi,fish:makeFish,prepareWish,reset(){
+    preparedWish?.cancel();
+    preparedWish=null;
+    wishUntil=0;
     cancelCharge();
     shower.replaceChildren();
   }};
