@@ -6,6 +6,7 @@
 body{margin:0;color:#fff5ee;background:#0c0920;font:16px system-ui;min-height:100dvh;display:flex;flex-direction:column;text-align:center}
 body>canvas,#lights{position:fixed;inset:0;width:100%;height:100%;touch-action:manipulation}
 #lights{pointer-events:none;overflow:hidden;contain:strict}
+#lights>div{contain:layout style}
 #lights canvas,#lights i{position:absolute;display:block}
 #lights i{background:linear-gradient(#fffde1,#ffc054,transparent);width:2px;height:24px;border-radius:50%}
 .skyline{pointer-events:none;background:linear-gradient(#070821,#211239 54%,#74355e 84%,#21122e)}
@@ -98,6 +99,9 @@ input:focus,select:focus{background:#ffbfda18;border-color:var(--rose)}
   }
 }
 html[data-still] *,html[data-still] *:after{animation:none!important;transition:none!important}
+/* Let the entire lantern sway as one layer without repainting the SVG filter. */
+html[data-lean] .tassel{animation:none}
+html[data-lean] .lantern{will-change:transform}
 @keyframes enter{from{opacity:0;transform:translateY(8px)}}
 @keyframes glint{50%{opacity:.55;transform:rotate(45deg) scale(.72)}}
 @keyframes pulse{from{transform:scaleY(.22)}to{transform:scaleY(1)}}

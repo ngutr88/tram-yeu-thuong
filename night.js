@@ -72,6 +72,7 @@ function playPop(size,group,index){
 function setScene(next){
   if(scene==="show")quietPops();
   scene=next;
+  $("header").hidden=next==="letter";
   $("main").hidden=next!=="home";
   $("section").hidden=next!=="show";
   sky.style.cursor=next==="show"?"crosshair":"default";
@@ -101,7 +102,7 @@ $("#back").onclick=()=>{setScene("home");$("input").select();};
 // Draw the skyline once per resize and reflect the fireworks in the water.
 const background=$(".skyline"), bg=background.getContext("2d");
 const mobile=matchMedia("(pointer:coarse), (max-width:700px)");
-let compact,layered,resizeTimer;
+let compact,layered,lean,resizeTimer,launchTimer;
 function glow(color){
   const sprite=document.createElement("canvas");
   sprite.width=sprite.height=24;
@@ -198,6 +199,35 @@ function atmosphere(time){
 // On phones the compositor moves small luminous layers, leaving the full sky untouched.
 const lights=$("#lights");
 const shells=[];
+// Keep the regular layered renderer until the worker has its own working canvas.
+let fireworks,workerReady=false;
+const sentArtwork=new Set();
+function stopFireworks(){
+  fireworks?.terminate();
+  fireworks=null;workerReady=false;sentArtwork.clear();
+  lights.querySelector(".bursts")?.remove();
+}
+function startFireworks(){
+  if(!lean || location.protocol==="file:" || !window.Worker || !window.OffscreenCanvas ||
+    !HTMLCanvasElement.prototype.transferControlToOffscreen)return;
+  try{
+    const canvas=document.createElement("canvas");
+    canvas.className="bursts";
+    const density=Math.min(1.25,devicePixelRatio,Math.sqrt(600000/(w*h)));
+    canvas.width=Math.round(w*density);canvas.height=Math.round(h*density);
+    canvas.style.cssText="inset:0;width:100%;height:100%";
+    const surface=canvas.transferControlToOffscreen();
+    const worker=fireworks=new Worker("fireworks-worker.js?v=22");
+    worker.onmessage=event=>{
+      if(worker!==fireworks)return;
+      if(event.data==="ready")workerReady=true;
+      else stopFireworks();
+    };
+    worker.onerror=()=>{if(worker===fireworks)stopFireworks();};
+    worker.postMessage({canvas:surface,width:w,height:h,horizon},[surface]);
+    lights.append(canvas);
+  }catch{stopFireworks();}
+}
 function layer(x,y,width,height=width,ratio=1){
   const image=document.createElement("canvas");
   image.width=Math.ceil(width*ratio);image.height=Math.ceil(height*ratio);
@@ -208,14 +238,21 @@ function layer(x,y,width,height=width,ratio=1){
   return pen;
 }
 function floatLights(){
-  for(const s of stars){
+  for(const [i,s] of stars.entries()){
+    if(lean && i%12!==0){
+      bg.globalAlpha=.35+.26*Math.cos(s.phase);
+      bg.drawImage(glows.get("#fff2c9"),s.x-s.size/2,s.y-s.size/2,s.size,s.size);
+      bg.globalAlpha=1;
+      continue;
+    }
     const pen=layer(s.x,s.y,s.size);
     pen.drawImage(glows.get("#fff2c9"),0,0,s.size,s.size);
     pen.canvas.animate([{opacity:.12},{opacity:.96}],{
       duration:1850,delay:-s.phase*590,direction:"alternate",iterations:Infinity,easing:"ease-in-out"
     });
   }
-  for(const l of lanterns){
+  for(const [index,l] of lanterns.entries()){
+    if(lean && index%4>=2)continue;
     const pen=layer(l.x*w,.75*h,l.size,l.size,1.5);
     pen.drawImage(lantern,0,0,l.size,l.size);
     const frames=Array.from({length:41},(_,i)=>{
@@ -237,30 +274,39 @@ function floatLights(){
   comet.canvas.animate([{opacity:0,transform:"translate(0,0)"},{opacity:1,offset:.08},
     {opacity:0,transform:flight,offset:.17},{opacity:0,transform:flight}],{duration:7500,iterations:Infinity});
 }
-function launchTrail(x,y,duration){
+function launchTrail(x,y,duration,onArrival){
   const trail=document.createElement("i");
   trail.style.cssText=`left:${x}px;top:${y}px`;
   lights.append(trail);
   const fly=trail.animate([{transform:`translateY(${horizon-y}px)`},{transform:"translateY(0)"}],
     {duration,easing:"cubic-bezier(.3,.5,.75,1)"});
-  fly.onfinish=()=>trail.remove();
+  fly.onfinish=()=>{
+    if(!trail.isConnected)return;
+    trail.remove();
+    if(!document.hidden)onArrival?.();
+  };
 }
 // Group sparks by drag and lifetime. Keep separate paths for the bright trails,
 // lingering embers and their compressed, inverted reflection on the river.
 function makeShell(shape,size){
   const span=Math.ceil(size*2.35+26);
-  const ratio=Math.min(1.45,440/span);
-  const rays=layer(0,0,span,span,ratio), embers=layer(0,0,span,span,ratio);
+  const ratio=lean?Math.min(1.2,360/span):Math.min(1.45,440/span);
+  const rays=layer(0,0,span,span,ratio), embers=lean?rays:layer(0,0,span,span,ratio);
   const water=layer(0,0,span,span*.16);
-  for(const pen of [rays,embers,water])pen.translate(span/2,pen===water?span*.08:span/2);
+  for(const pen of new Set([rays,embers,water]))pen.translate(span/2,pen===water?span*.08:span/2);
   rays.lineCap="round";rays.lineWidth=1.65;
   for(const p of particles){
     const dx=p.vx,dy=p.vy;
     rays.strokeStyle=p.color;rays.beginPath();
     rays.moveTo(dx*.88,dy*.88);rays.lineTo(dx,dy);rays.stroke();
     rays.drawImage(p.sprite,dx-10,dy-10,20,20);
-    embers.globalAlpha=.5+rand()*.5;
-    embers.drawImage(p.sprite,dx-8,dy-8,16,16);
+    if(!lean){
+      embers.globalAlpha=.5+rand()*.5;
+      embers.drawImage(p.sprite,dx-8,dy-8,16,16);
+    }else{
+      rays.fillStyle="#fff7d6";
+      rays.fillRect(dx-1,dy-1,2,2);
+    }
     if(p.reflect){
       water.fillStyle=p.color;
       water.fillRect(dx,-dy*.16,6+rand()*7,1.3);
@@ -270,7 +316,8 @@ function makeShell(shape,size){
   particles.length=0;
   const group=document.createElement("div");
   group.style.cssText="position:absolute;left:0;top:0;width:0;height:0";
-  group.append(rays.canvas,embers.canvas);
+  group.append(rays.canvas);
+  if(!lean)group.append(embers.canvas);
   lights.append(group);
   const reflection=group.cloneNode();
   reflection.append(water.canvas);
@@ -285,14 +332,15 @@ function makeShell(shape,size){
     });
     return pen.canvas.animate(frames,{duration:life*1000,fill:"forwards"});
   }
-  const animations=[fly(rays,1.15,2.65,1),fly(water,1.7,2.5,.5),fly(embers,1.95,2.25,1)];
+  const animations=[fly(rays,lean?1.65:1.15,2.65,1),fly(water,1.7,2.5,.5)];
+  if(!lean)animations.push(fly(embers,1.95,2.25,1));
   return {shape,group,reflection,animations,size};
 }
 // Reuse the artwork and timelines. A repeated tap changes only placement and playback.
 function playShell(shell,x,y,size,age){
   shells.push(shell);
   // Retire only the oldest bloom when many bursts overlap.
-  const oldest=shells.at(-6);
+  const oldest=shells.at(lean?-4:-6);
   if(oldest)for(const animation of oldest.animations){
     if(animation.playState!=="finished")animation.finish();
   }
@@ -306,19 +354,23 @@ function playShell(shell,x,y,size,age){
 }
 function resize(){
   clearTimeout(resizeTimer);
+  clearTimeout(launchTimer);
   cancelAnimationFrame(raf);
+  stopFireworks();
   for(const shell of shells)for(const animation of shell.animations)animation.cancel();
   lights.replaceChildren();shells.length=0;
   if(scene==="letter")return;
   compact=mobile.matches;
   layered=compact && !still && !!lights.animate;
+  lean=layered && leanEffects;
+  document.documentElement.toggleAttribute("data-lean",lean);
   w=innerWidth;h=innerHeight;horizon=Math.floor(.844*h);
   headingTop=$(".year").getBoundingClientRect().top;
   const d=Math.min(devicePixelRatio,compact?1.25:2);
   sky.width=layered?1:w*d;sky.height=layered?1:h*d;ctx.scale(d,d);
   background.width=w;background.height=h;
   nightLights();
-  if(layered)floatLights();
+  if(layered){floatLights();startFireworks();}
   for(let i=0;i<w*h/1800;i++){
     bg.fillStyle="rgba(255,230,220,"+(rand()*.8+.15)+")";
     const x=rand()*w,y=rand()*horizon;
@@ -358,11 +410,16 @@ function burst(x,y,initial=false,scale=1,group=1,index=0,shape="round"){
   if(!initial)playPop(scale,group,index);
   const size=Math.min(w*.32,h*.27)*scale*(scene==="show"?1:w<700?.58:.78);
   const age=initial && (still || scene==="home") ? (layered?.32:.58) : 0;
-  if(layered){
+  const key=workerReady ? shape+(shape==="heart"?0:Math.floor(rand()*3)) : null;
+  if(workerReady && sentArtwork.has(key)){
+    fireworks.postMessage({key,x,y,size,age});
+    return;
+  }
+  if(layered && !workerReady){
     const variants=shells.filter(s=>s.shape===shape);
     const first=variants[0];
-    const maxCopies=shape==="round"?4:shape==="bloom"?3:2;
-    if(first && (variants.length>=maxCopies || first.animations[2].playState==="finished")){
+    const maxCopies=lean?(shape==="round"?3:2):shape==="round"?4:shape==="bloom"?3:2;
+    if(first && (variants.length>=maxCopies || first.animations.at(-1).playState==="finished")){
       shells.splice(shells.indexOf(first),1);
       playShell(first,x,y,size,age);
       return;
@@ -387,7 +444,12 @@ function burst(x,y,initial=false,scale=1,group=1,index=0,shape="round"){
     particles.push({x,y,vx:vx*reach*size,vy:vy*reach*size,age,
       life:1.25+rand()*1.15,color:tint,sprite:glows.get(tint),reflect:i%3===0});
   }
-  if(layered)playShell(makeShell(shape,size),x,y,size,age);
+  if(workerReady){
+    const points=particles.map(p=>[p.vx/size,p.vy/size,p.color]);
+    particles.length=0;
+    sentArtwork.add(key);
+    fireworks.postMessage({key,x,y,size,age,points});
+  }else if(layered)playShell(makeShell(shape,size),x,y,size,age);
 }
 // Anchor each launch to the active recording, including after track changes.
 let lastCue=null;
@@ -431,17 +493,43 @@ function musicShow(){
     salvo(k,time,now-time);
   }
   lastCue=now;
+  const untilBeat=origin+(index+1)*interval-now;
+  const untilLaunch=(untilBeat-.62+2*interval)%interval;
+  return Math.max(4,Math.min(untilBeat,untilLaunch,.2)*1000+1);
+}
+// The compositor advances the rocket and the sparks. Wake JavaScript only to
+// launch a rocket, start a burst or check the current audio cue.
+function scheduleSky(){
+  clearTimeout(launchTimer);
+  if(document.hidden || !layered || scene==="letter")return;
+  let delay;
+  if(scene==="show" && !music.paused){
+    delay=music.seeking?100:musicShow();
+  }else{
+    lastCue=null;
+    const x=w*(scene==="show"?.09+rand()*.82:rand()<.5?.13:.87);
+    const y=launchHeight(.13+rand()*.32);
+    launchTrail(x,y,(horizon-y)*1000/(h*.92),()=>{
+      if(scene==="home" || music.paused)burst(x,y,false,1,1,0,rand()<.4?"bloom":"round");
+    });
+    delay=scene==="show"?360+rand()*510:2100;
+  }
+  launchTimer=setTimeout(scheduleSky,delay);
+}
+for(const event of ["play","pause","seeked","trackchange"]){
+  music.addEventListener(event,()=>{
+    if(layered && scene==="show"){lastCue=null;scheduleSky();}
+  });
 }
 function render(now){
   if(document.hidden)return;
+  if(layered){scheduleSky();return;}
   if(!still)raf=requestAnimationFrame(render);
   const elapsed=last?now-last:0;
   if(last && elapsed<(compact?15:32))return;
   const dt=Math.min(.1,elapsed/1000);last=now;
-  if(!layered){
-    ctx.clearRect(0,0,w,h);
-    atmosphere(still?0:now/1000);
-  }
+  ctx.clearRect(0,0,w,h);
+  atmosphere(still?0:now/1000);
   const synced=scene==="show" && !music.paused && !still;
   if(synced){
     rockets.length=0;
@@ -451,17 +539,15 @@ function render(now){
     const x=scene==="show"?.09+rand()*.82:rand()<.5?.13:.87;
     const end=launchHeight(.13+rand()*.32);
     rockets.push({x:x*w,y:horizon,end});
-    if(layered)launchTrail(x*w,end,(horizon-end)*1000/(h*.92));
     next=now+(scene==="show"?360+rand()*510:2100);
   }
   if(!compact)ctx.globalCompositeOperation="lighter";
   for(const r of rockets){
     r.y-=dt*h*.92;
-    if(!layered){ctx.fillStyle="#ffd793";ctx.fillRect(r.x,r.y,2,12);}
+    ctx.fillStyle="#ffd793";ctx.fillRect(r.x,r.y,2,12);
     if(r.y<=r.end)burst(r.x,r.end,false,1,1,0,rand()<.4?"bloom":"round");
   }
   rockets=rockets.filter(r=>r.y>r.end);
-  if(layered)return;
   ctx.lineWidth=1.6;ctx.lineCap="round";
   let alive=0;
   for(const p of particles){
@@ -512,6 +598,7 @@ addEventListener("resize",()=>{
 });
 document.addEventListener("visibilitychange",()=>{
   cancelAnimationFrame(raf);
+  clearTimeout(launchTimer);
   if(document.hidden){quietPops();return;}
   if(scene!=="letter"){last=0;lastCue=null;render(performance.now());}
 });

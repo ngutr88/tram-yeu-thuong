@@ -1,4 +1,16 @@
 "use strict";
+// Some low-cost phones have eight cores but little memory. Also sample actual
+// frame spacing for browsers that don't expose either hardware hint.
+let leanEffects=navigator.deviceMemory<=4 || navigator.hardwareConcurrency<=4;
+if(!leanEffects && matchMedia("(pointer:coarse), (max-width:700px)").matches){
+  let previous=0,misses=0,frames=0;
+  requestAnimationFrame(function sample(now){
+    if(previous && now-previous>25 && !document.hidden)misses++;
+    previous=now;
+    if(++frames<30)requestAnimationFrame(sample);
+    else if(misses>=7)leanEffects=true;
+  });
+}
 // A self-contained presentation shared by the standalone card and the editor.
 function playGreeting({name, text, music, still=false}, finish, action) {
   const host = document.createElement("div");
@@ -201,10 +213,11 @@ p{font:clamp(16px,1.5vw,19px)/1.6 Lora,serif;white-space:pre-line;margin:0}
   function unseal(){
     if(phase!=="mail")return;
     phase="opening";t0=performance.now();
+    if(layered)phaseTimer=setTimeout(()=>showLetter(false),570);
     box.classList.add("opening");
     scatterPetals();
     const reach=Math.min(w*.46,h*.42,360);
-    const pieces=compact?18:32;
+    const pieces=lean?14:compact?18:32;
     for(let i=0;i<pieces;i++){
       const piece=document.createElementNS("http://www.w3.org/2000/svg","svg");
       const shape=document.createElementNS(piece.namespaceURI,"use");
@@ -221,7 +234,7 @@ p{font:clamp(16px,1.5vw,19px)/1.6 Lora,serif;white-space:pre-line;margin:0}
   }
   function scatterPetals(){
     if(petals.childElementCount || still || reducedMotion.matches)return;
-    const count=compact?10:Math.max(16,Math.min(36,Math.round(box.clientWidth/34)));
+    const count=lean?8:compact?10:Math.max(16,Math.min(36,Math.round(box.clientWidth/34)));
     for(let i=0;i<count;i++){
       const petal=document.createElementNS("http://www.w3.org/2000/svg","svg");
       const shape=document.createElementNS(petal.namespaceURI,"use");
@@ -263,6 +276,7 @@ p{font:clamp(16px,1.5vw,19px)/1.6 Lora,serif;white-space:pre-line;margin:0}
   const mail=get("#mail"), paper=get("article"), skip=get("#skip"), main=get("main");
   const reducedMotion=matchMedia("(prefers-reduced-motion: reduce)");
   const compact=matchMedia("(pointer:coarse), (max-width:700px)").matches;
+  const lean=compact && leanEffects;
   const rain=get(".rain"), layered=compact && !!rain.animate;
   const dial=get(".dial"), letters=get(".letters");
   get("h2").textContent="Gửi " + (name || "cậu") + ",";
@@ -284,7 +298,14 @@ p{font:clamp(16px,1.5vw,19px)/1.6 Lora,serif;white-space:pre-line;margin:0}
     }
     return image;
   });
-  let w,h,streams,dots,word,frame,t0,last,phase,typed,light,resizeTimer,settled,shownIndex;
+  let w,h,streams,dots,word,frame,t0,last,phase,typed,light,resizeTimer,settled;
+  let prepTimer,phaseTimer;
+  function clearLetters(){
+    clearTimeout(prepTimer);
+    clearTimeout(phaseTimer);
+    letters.replaceChildren();
+    dial.hidden=true;
+  }
   function startRain(){
     rain.replaceChildren();
     if(!layered || still || reducedMotion.matches)return;
@@ -306,11 +327,11 @@ p{font:clamp(16px,1.5vw,19px)/1.6 Lora,serif;white-space:pre-line;margin:0}
     ctx.scale(scale,scale);
     light=ctx.createLinearGradient(0,h*.31,0,h*.69);
     light.addColorStop(0,"#ffe5a0");light.addColorStop(.45,"#ffd9df");light.addColorStop(1,"#ff6ba7");
-    const gap=compact?22:17;
+    const gap=lean?40:compact?22:17;
     streams=Array.from({length:Math.ceil(w/gap)},(_,i)=>({
       image:strips[i%strips.length], x:i*gap+3, speed:85+Math.random()*85, offset:Math.random()*h
     }));
-    word=null;shownIndex=-1;
+    word=null;
     if(layered){
       const side=2*dialRadius(), size=side+30;
       dial.style.width=dial.style.height=side+"px";
@@ -326,6 +347,12 @@ p{font:clamp(16px,1.5vw,19px)/1.6 Lora,serif;white-space:pre-line;margin:0}
       }
     }
     if(phase)startRain();
+    if(layered && phase==="intro"){
+      clearLetters();
+      const elapsed=performance.now()-startTime;
+      prepareWord(Math.max(0,sequence.findLastIndex(([start])=>elapsed>=start)));
+      advanceIntro();
+    }
     if(!layered && compact && (phase==="typing" || phase==="done") && !still && !reducedMotion.matches)paint(performance.now()-startTime);
   }
   function scheduleResize(){
@@ -374,18 +401,26 @@ p{font:clamp(16px,1.5vw,19px)/1.6 Lora,serif;white-space:pre-line;margin:0}
     settled=null;
     for(let i=0;i<pixels.length/4;i++){
       if(pixels[4*i+3]<100)continue;
-      const angle=Math.random()*Math.PI*2, r=Math.random()*Math.min(w,h)*.46;
+      const angle=layered?0:Math.random()*Math.PI*2, r=layered?0:Math.random()*Math.min(w,h)*.46;
       dots.push([(i%mask.width-mask.width/2)*unit+w/2,(Math.floor(i/mask.width)-mask.height/2)*unit+h/2,
-        r*Math.cos(angle),r*Math.sin(angle),unit*(.68+Math.random()*.36)]);
+        layered?0:r*Math.cos(angle),layered?0:r*Math.sin(angle),unit*(.68+Math.random()*.36)]);
     }
     word=label;
   }
   function dialRadius(){return Math.min(w*.38,h*.32,205);}
   // Split the sampled strokes into sparse groups. Each canvas is only as large
   // as the word. At rest the groups align exactly, including all tone marks.
-  function assemble(ms,start,end){
-    if(!dots.length){letters.replaceChildren();return;}
-    const groups=10;
+  // Use the short lead-in before the countdown to prepare the small word
+  // textures. They share a start time so no JS has to run between words.
+  function prepareWord(index){
+    if(phase!=="intro" || !box.open || index>=sequence.length)return;
+    const [start,label]=sequence[index],end=sequence[index+1]?.[0] || 10600;
+    targets(label);
+    const groups=lean?5:10;
+    if(index+1<sequence.length){
+      prepTimer=setTimeout(()=>prepareWord(index+1),90);
+    }
+    if(!dots.length)return;
     let left=w,top=h,right=0,bottom=0;
     for(const dot of dots){
       left=Math.min(left,dot[0]);top=Math.min(top,dot[1]);
@@ -393,14 +428,14 @@ p{font:clamp(16px,1.5vw,19px)/1.6 Lora,serif;white-space:pre-line;margin:0}
     }
     left=Math.floor(left)-1;top=Math.floor(top)-1;
     const width=Math.ceil(right-left)+6,height=Math.ceil(bottom-top)+6;
-    for(const anim of letters.getAnimations({subtree:true}))anim.cancel();
     const duration=end-start;
+    const scale=Math.min(lean?1.25:1.5,Math.sqrt(100000/(width*height)));
     for(let i=0;i<groups;i++){
-      const image=letters.children[i] || document.createElement("canvas");
-      image.width=width*1.5;image.height=height*1.5;
+      const image=document.createElement("canvas");
+      image.width=width*scale;image.height=height*scale;
       image.style.cssText=`left:${left}px;top:${top}px;width:${width}px;height:${height}px`;
       const pen=image.getContext("2d");
-      pen.scale(1.5,1.5);pen.translate(-left,-top);
+      pen.scale(scale,scale);pen.translate(-left,-top);
       pen.fillStyle=light;
       pen.beginPath();
       for(let j=i;j<dots.length;j+=groups){
@@ -408,16 +443,32 @@ p{font:clamp(16px,1.5vw,19px)/1.6 Lora,serif;white-space:pre-line;margin:0}
         pen.rect(dot[0],dot[1],dot[4],dot[4]);
       }
       pen.fill();
-      if(!image.parentNode)letters.append(image);
+      letters.append(image);
       const a=i*2*Math.PI/groups,dist=(.22+Math.random()*.24)*Math.min(w,h);
       const away=`translate(${dist*Math.cos(a)}px,${dist*Math.sin(a)}px)`;
-      image.animate([
+      const movement=image.animate([
         {transform:away,opacity:0,easing:"ease-out"},
         {transform:"translate(0,0)",opacity:1,offset:330/duration},
         {transform:"translate(0,0)",opacity:1,offset:1-245/duration,easing:"ease-in"},
         {transform:away,opacity:0}
-      ],{duration,delay:start-ms,fill:"both"});
+      ],{duration,fill:"none"});
+      image.style.opacity="0";
+      movement.startTime=startTime+start;
     }
+  }
+  function advanceIntro(){
+    if(phase!=="intro" || !box.open)return;
+    const ms=performance.now()-startTime;
+    if(ms>=10600){showMail();return;}
+    dial.hidden=ms<1300 || ms>=4300;
+    const next=ms<1300?1300:ms<4300?4300:10600;
+    phaseTimer=setTimeout(advanceIntro,Math.max(1,next-ms));
+  }
+  function showMail(){
+    phase="mail";mail.hidden=false;skip.hidden=true;sky.style.opacity=.5;
+    clearLetters();
+    ctx.clearRect(0,0,w,h);
+    mail.focus();
   }
   function countdown(progress){
     const r=dialRadius();
@@ -440,23 +491,9 @@ p{font:clamp(16px,1.5vw,19px)/1.6 Lora,serif;white-space:pre-line;margin:0}
     ctx.restore();
   }
   function paint(ms){
-    if(layered && phase!=="intro")return;
-    if(phase==="intro" && ms>=10600){
-      phase="mail";mail.hidden=false;skip.hidden=true;sky.style.opacity=.5;
-      letters.replaceChildren();dial.hidden=true;
-      ctx.clearRect(0,0,w,h);
-      mail.focus();return;
-    }
+    if(phase==="intro" && ms>=10600){showMail();return;}
     const index=sequence.findLastIndex(([start])=>ms>=start);
     const start=sequence[index]?.[0],end=sequence[index+1]?.[0] || 10600;
-    if(layered){
-      if(index<0 || shownIndex===index)return;
-      shownIndex=index;
-      targets(sequence[index][1]);
-      dial.hidden=index>=3;
-      assemble(ms,start,end);
-      return;
-    }
     ctx.clearRect(0,0,w,h);
     ctx.globalAlpha=phase==="intro" && ms>1200?.32:.55;
     for(const col of streams){
@@ -511,7 +548,7 @@ p{font:clamp(16px,1.5vw,19px)/1.6 Lora,serif;white-space:pre-line;margin:0}
     mail.hidden=true;paper.hidden=false;sky.style.opacity=.35;
     // Keep a still backdrop behind the paper while the petals and balloons move.
     if(layered){
-      letters.replaceChildren();dial.hidden=true;
+      clearLetters();
       rain.style.opacity=.19;
       for(const animation of rain.getAnimations({subtree:true}))animation.pause();
     }else if(compact && !instant)paint(performance.now()-startTime);
@@ -519,7 +556,10 @@ p{font:clamp(16px,1.5vw,19px)/1.6 Lora,serif;white-space:pre-line;margin:0}
     box.classList.add("typing");
     main.scrollTop=0;typed=-1;
     type(instant?chars.length:0);
-    if(!instant)skip.focus();
+    if(!instant){
+      skip.focus();
+      if(layered)frame=requestAnimationFrame(tick);
+    }
   }
   function tick(now){
     if(!box.open || reducedMotion.matches)return;
@@ -527,7 +567,7 @@ p{font:clamp(16px,1.5vw,19px)/1.6 Lora,serif;white-space:pre-line;margin:0}
     if(now-last<(compact?15:32))return;
     last=now;
     const elapsed=now-t0;
-    if(!compact || phase!=="typing")paint(now-startTime);
+    if(!layered && (!compact || phase!=="typing"))paint(now-startTime);
     if(phase==="opening" && elapsed>570){showLetter(false);return;}
     if(phase==="typing")type(Math.min(chars.length,Math.max(0,Math.floor((elapsed-420)/52))));
   }
@@ -539,14 +579,17 @@ p{font:clamp(16px,1.5vw,19px)/1.6 Lora,serif;white-space:pre-line;margin:0}
     box.className=instant?"still":"";
     sky.style.opacity=1;
     rain.style.opacity=.32;
-    word=null;shownIndex=-1;letters.replaceChildren();dial.hidden=true;
+    word=null;clearLetters();
     startRain();
     petals.replaceChildren();confetti.replaceChildren();
     ctx.clearRect(0,0,w,h);
     paper.hidden=mail.hidden=get("#again").hidden=get("#more").hidden=true;
     skip.hidden=false;skip.textContent="Bỏ qua";skip.focus();
     if(instant)showLetter(true);
-    else frame=requestAnimationFrame(tick);
+    else if(layered){
+      prepTimer=setTimeout(()=>prepareWord(0),100);
+      advanceIntro();
+    }else frame=requestAnimationFrame(tick);
   }
   mail.onclick=unseal;
   skip.onclick=()=>{if(phase==="typing"){type(chars.length);main.scrollTop=0;}else showLetter(false);};
@@ -556,6 +599,7 @@ p{font:clamp(16px,1.5vw,19px)/1.6 Lora,serif;white-space:pre-line;margin:0}
   const stop=()=>box.close();
   box.onclose=()=>{
     cancelAnimationFrame(frame);
+    clearLetters();
     clearTimeout(resizeTimer);
     window.removeEventListener("resize",scheduleResize);
     window.removeEventListener("hashchange",stop);
