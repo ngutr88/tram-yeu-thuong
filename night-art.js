@@ -1,6 +1,6 @@
 "use strict";
 
-function createNightArt(sky,lights,surprises,playEffect){
+function createNightArt(sky,lights,surprises,playEffect,bloom){
   const patterns=["heart","star","butterfly","planet","bloom","round"];
   const tau=Math.PI*2;
   const gold="#fff2c9",pink="#ff90cf",blue="#90e8ff";
@@ -94,7 +94,11 @@ function createNightArt(sky,lights,surprises,playEffect){
       iterations:temporary?1:Infinity,direction:"alternate",easing:"ease-in-out"});
     if(temporary)drift.onfinish=()=>flower.remove();
   }
+  let recentLotus;
   function release(x,y){
+    const now=performance.now();
+    if(recentLotus && now-recentLotus.time<760 && Math.abs(recentLotus.x-x)<Math.min(50,w*.12))return;
+    recentLotus={x,time:now};
     if(sky.animate)surprises.koi(x,water,show);
     if(!sky.animate || lights.querySelectorAll(".lotus").length>=7)return;
     const surface=Math.max(show && w<640?h*.968:water+8,Math.min(h-12,y));
@@ -113,14 +117,18 @@ function createNightArt(sky,lights,surprises,playEffect){
     if(!e.isPrimary)return;
     dragged=false;
     if(!show || e.button!==0 || e.clientY>=water)return;
-    stroke={id:e.pointerId,x:e.clientX,y:e.clientY};
+    const x=e.clientX,y=e.clientY;
+    stroke={id:e.pointerId,x,y,x0:x,y0:y,left:x,right:x,top:y,bottom:y,area:0};
     surprises.charge(e.clientX,e.clientY,()=>{
       dragged=true;
       stroke.granted=true;
     });
     sky.setPointerCapture(e.pointerId);
   }
-  function drawStar(pen,x,y){
+  const sparkle=document.createElement("canvas");
+  sparkle.width=sparkle.height=32;
+  function paintStar(pen,x,y){
+    pen.shadowColor="#ffba52";pen.shadowBlur=6;
     pen.fillStyle="#fff6c9";
     pen.beginPath();
     for(let k=0;k<8;k++){
@@ -131,6 +139,7 @@ function createNightArt(sky,lights,surprises,playEffect){
     pen.fillStyle="#ffd988";
     pen.fillRect(x-8,y+5,2,2);
   }
+  paintStar(sparkle.getContext("2d"),16,16);
   function move(e){
     if(!stroke || stroke.id!==e.pointerId || stroke.granted)return;
     const x=e.clientX,y=Math.min(e.clientY,water);
@@ -143,21 +152,34 @@ function createNightArt(sky,lights,surprises,playEffect){
       canvas.style.cssText="left:0;top:0";lights.append(canvas);
       stroke.pen=canvas.getContext("2d");
       stroke.pen.strokeStyle="#ffe5aecc";
-      stroke.pen.shadowColor="#ffba52";stroke.pen.shadowBlur=6;
-      drawStar(stroke.pen,stroke.x,stroke.y);
+      stroke.pen.drawImage(sparkle,stroke.x-16,stroke.y-16);
     }
     const pen=stroke.pen;
     pen.beginPath();pen.moveTo(stroke.x,stroke.y);pen.lineTo(x,y);pen.stroke();
-    drawStar(pen,x,y);
+    pen.drawImage(sparkle,x-16,y-16);
+    // Signed polygon area distinguishes a loop from a line traced back and forth.
+    stroke.area+=(stroke.x-stroke.x0)*(y-stroke.y0)-(stroke.y-stroke.y0)*(x-stroke.x0);
+    stroke.left=Math.min(stroke.left,x);stroke.right=Math.max(stroke.right,x);
+    stroke.top=Math.min(stroke.top,y);stroke.bottom=Math.max(stroke.bottom,y);
     stroke.x=x;stroke.y=y;dragged=true;
   }
   function end(e){
     if(!stroke || e.pointerId!==stroke.id)return;
     surprises.cancelCharge();
     const canvas=stroke.pen?.canvas;
+    let flowering=false;
+    if(canvas && e.type==="pointerup"){
+      const {x0,y0,left,right,top,bottom,area}=stroke;
+      const dx=right-left,dy=bottom-top;
+      const closed=Math.hypot(e.clientX-x0,e.clientY-y0)<Math.max(46,Math.min(dx,dy)*.46);
+      if(closed && Math.min(dx,dy)>52 && Math.abs(area)>dx*dy*.7){
+        bloom((left+right)/2,(top+bottom)/2,Math.max(dx,dy));
+        flowering=true;
+      }
+    }
     stroke=null;
     if(canvas)canvas.animate([{opacity:1},{opacity:1,offset:.46},{opacity:0}],
-      {duration:1750}).onfinish=()=>canvas.remove();
+      {duration:flowering?520:1750}).onfinish=()=>canvas.remove();
   }
   sky.addEventListener("pointerdown",begin);
   sky.addEventListener("pointermove",move);
@@ -172,6 +194,7 @@ function createNightArt(sky,lights,surprises,playEffect){
     finishStroke(){const result=dragged;dragged=false;return result;},
     reset(){
       flowers.length=0;
+      recentLotus=null;
       surprises.reset();
       if(stroke && sky.hasPointerCapture(stroke.id))sky.releasePointerCapture(stroke.id);
       stroke=null;dragged=false;show=false;sky.classList.remove("drawing");

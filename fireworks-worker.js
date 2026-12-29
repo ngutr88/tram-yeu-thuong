@@ -130,6 +130,18 @@ function drawKoi(b,age){
 }
 function drawEffect(b,age){
   const image=sprites.get(b.effect);
+  if(b.frames){
+    const t=age/b.duration;
+    while(b.frames[b.step+1][0]<t)b.step++;
+    const a=b.frames[b.step],z=b.frames[b.step+1];
+    const u=(t-a[0])/(z[0]-a[0]),v=1-u;
+    const scale=v*a[4]+u*z[4],width=b.width*scale,height=b.height*scale;
+    place(b.x+v*a[2]+u*z[2],b.y+v*a[3]+u*z[3],(v*a[5]+u*z[5])*Math.PI/180);
+    ctx.globalAlpha=v*a[1]+u*z[1];
+    ctx.drawImage(image,-width/2,-height/2,width,height);
+    restoreScale();
+    return;
+  }
   switch(b.effect){
     case "trail":{
       const t=age/b.duration;
@@ -170,7 +182,7 @@ function startEffect(data){
   }
   if(data.effect==="lotus" && effects.filter(b=>b.effect==="lotus").length>=5)return;
   if(data.effect==="koi" && effects.some(b=>b.effect==="koi" && now-b.at<1590))return;
-  effects.push({...data,at:now});
+  effects.push({...data,at:now,step:0});
   if(!paused && !frame)frame=requestAnimationFrame(draw);
 }
 function draw(now){

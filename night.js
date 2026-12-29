@@ -139,13 +139,14 @@ function paperLantern(){
   return image;
 }
 const lantern=paperLantern();
-let lanterns,stars,headingTop;
+let lanterns,stars,headingTop,moon;
 function nightLights(){
   // Soft city glow and moonlight are baked into the static skyline.
   const narrow=w<900 && scene==="home";
   const x=w*(narrow?.34:.265), y=narrow?(headingTop+66)/2:h*.2;
   const radius=Math.min(w*.042,h*.037,34,narrow?Math.max(0,(headingTop-105)/3):34);
-  if(radius>5)drawMoon(x,y,radius);
+  moon=radius>5?{x,y,r:radius}:null;
+  if(moon)drawMoon(x,y,radius);
   const haze=bg.createLinearGradient(0,h*.48,0,horizon);
   haze.addColorStop(0,"#ff899200");haze.addColorStop(.82,"#ff947048");haze.addColorStop(1,"#ffbf7666");
   bg.fillStyle=haze;bg.fillRect(0,h*.48,w,horizon-h*.48);
@@ -199,7 +200,8 @@ function atmosphere(time){
 // On phones the compositor moves small luminous layers, leaving the full sky untouched.
 const lights=$("#lights");
 const surprises=createSurprises(lights,()=>card?.name,burst,playEffect);
-const art=createNightArt(sky,lights,surprises,playEffect);
+const secrets=createSecrets(lights,$("section p"),playEffect);
+const art=createNightArt(sky,lights,surprises,playEffect,secrets.flower);
 const shells=[];
 // Keep the regular layered renderer until the worker has its own working canvas.
 let fireworks,workerReady=false;
@@ -273,7 +275,7 @@ function startFireworks(){
     canvas.width=Math.round(w*density);canvas.height=Math.round(h*density);
     canvas.style.cssText="inset:0;width:100%;height:100%";
     const surface=canvas.transferControlToOffscreen();
-    const worker=fireworks=new Worker("fireworks-worker.js?v=25");
+    const worker=fireworks=new Worker("fireworks-worker.js?v=26");
     worker.onmessage=event=>{
       if(worker!==fireworks)return;
       if(event.data!=="ready"){stopFireworks();return;}
@@ -282,6 +284,9 @@ function startFireworks(){
       sprites.add("charge");sprites.add("cancelCharge");sprites.add("trail");
       prepareSprite(worker,"koi",surprises.fish);
       prepareSky(worker);
+      secrets.attach((key,canvas)=>{
+        if(!sprites.has(key))prepareSprite(worker,key,()=>canvas);
+      });
     };
     worker.onerror=()=>{if(worker===fireworks)stopFireworks(true);};
     worker.postMessage({canvas:surface,width:w,height:h,horizon},[surface]);
@@ -423,6 +428,7 @@ function resize(){
   clearTimeout(launchTimer);
   cancelAnimationFrame(raf);
   stopFireworks();
+  secrets.reset();
   art.reset();
   for(const shell of shells)for(const animation of shell.animations)animation.cancel();
   lights.replaceChildren();shells.length=0;
@@ -438,6 +444,7 @@ function resize(){
   sky.width=layered?1:w*d;sky.height=layered?1:h*d;ctx.scale(d,d);
   background.width=w;background.height=h;
   nightLights();
+  if(!still)secrets.start(w,h,moon,scene==="show");
   art.decorate(bg,w,h,horizon,{lean,still,show:scene==="show"});
   if(layered){
     floatLights();
@@ -504,6 +511,7 @@ function burst(x,y,initial=false,scale=1,group=1,index=0,shape="round"){
   }
   const color=shape==="heart"?"#ff90cf":colors[Math.floor(rand()*colors.length)];
   const count=special?100:scene==="show"?Math.round((compact?88:138)*scale):compact?64:108;
+  const points=workerReady?new Array(count):null;
   const limit=compact?360:1800;
   if(particles.length+count>limit)particles.splice(0,particles.length+count-limit);
   for(let i=0;i<count;i++){
@@ -522,12 +530,11 @@ function burst(x,y,initial=false,scale=1,group=1,index=0,shape="round"){
       [vx,vy,tint]=art.point(shape,i);
       reach=1;
     }
-    particles.push({x,y,vx:vx*reach*size,vy:vy*reach*size,age,
+    if(points)points[i]=[vx*reach,vy*reach,tint];
+    else particles.push({x,y,vx:vx*reach*size,vy:vy*reach*size,age,
       life:1.25+rand()*1.15,color:tint,sprite:glows.get(tint),reflect:i%3===0});
   }
   if(workerReady){
-    const points=particles.map(p=>[p.vx/size,p.vy/size,p.color]);
-    particles.length=0;
     sentArtwork.add(key);
     fireworks.postMessage({key,x,y,size,age,points});
   }else if(layered)playShell(makeShell(shape,size),x,y,size,age);
@@ -658,6 +665,7 @@ let tap=0;
 function tapSky(e){
   if(scene==="letter" || (still && scene==="home"))return;
   if(art.finishStroke())return;
+  if(!still && secrets.tap(e.clientX,e.clientY,e.clientY>=horizon))return;
   if(!still && e.clientY>=horizon){
     art.release(e.clientX,e.clientY);
     return;
