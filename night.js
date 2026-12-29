@@ -198,6 +198,7 @@ function atmosphere(time){
 }
 // On phones the compositor moves small luminous layers, leaving the full sky untouched.
 const lights=$("#lights");
+const art=createNightArt(sky,lights);
 const shells=[];
 // Keep the regular layered renderer until the worker has its own working canvas.
 let fireworks,workerReady=false;
@@ -357,12 +358,14 @@ function resize(){
   clearTimeout(launchTimer);
   cancelAnimationFrame(raf);
   stopFireworks();
+  art.reset();
   for(const shell of shells)for(const animation of shell.animations)animation.cancel();
   lights.replaceChildren();shells.length=0;
   if(scene==="letter")return;
   compact=mobile.matches;
   layered=compact && !still && !!lights.animate;
   lean=layered && leanEffects;
+  $("section p").textContent=still?"Chạm để chọn vị trí pháo hoa":"Chạm để bắn pháo hoa · Kéo để vẽ chòm sao";
   document.documentElement.toggleAttribute("data-lean",lean);
   w=innerWidth;h=innerHeight;horizon=Math.floor(.844*h);
   headingTop=$(".year").getBoundingClientRect().top;
@@ -370,6 +373,7 @@ function resize(){
   sky.width=layered?1:w*d;sky.height=layered?1:h*d;ctx.scale(d,d);
   background.width=w;background.height=h;
   nightLights();
+  art.decorate(bg,w,h,horizon,{lean,still,show:scene==="show"});
   if(layered){floatLights();startFireworks();}
   for(let i=0;i<w*h/1800;i++){
     bg.fillStyle="rgba(255,230,220,"+(rand()*.8+.15)+")";
@@ -410,7 +414,8 @@ function burst(x,y,initial=false,scale=1,group=1,index=0,shape="round"){
   if(!initial)playPop(scale,group,index);
   const size=Math.min(w*.32,h*.27)*scale*(scene==="show"?1:w<700?.58:.78);
   const age=initial && (still || scene==="home") ? (layered?.32:.58) : 0;
-  const key=workerReady ? shape+(shape==="heart"?0:Math.floor(rand()*3)) : null;
+  const special=shape!=="round" && shape!=="bloom";
+  const key=workerReady ? shape+(special?0:Math.floor(rand()*3)) : null;
   if(workerReady && sentArtwork.has(key)){
     fireworks.postMessage({key,x,y,size,age});
     return;
@@ -418,7 +423,7 @@ function burst(x,y,initial=false,scale=1,group=1,index=0,shape="round"){
   if(layered && !workerReady){
     const variants=shells.filter(s=>s.shape===shape);
     const first=variants[0];
-    const maxCopies=lean?(shape==="round"?3:2):shape==="round"?4:shape==="bloom"?3:2;
+    const maxCopies=special?2:shape==="round"?(lean?3:4):(lean?2:3);
     if(first && (variants.length>=maxCopies || first.animations.at(-1).playState==="finished")){
       shells.splice(shells.indexOf(first),1);
       playShell(first,x,y,size,age);
@@ -426,7 +431,7 @@ function burst(x,y,initial=false,scale=1,group=1,index=0,shape="round"){
     }
   }
   const color=shape==="heart"?"#ff90cf":colors[Math.floor(rand()*colors.length)];
-  const count=scene==="show"?Math.round((compact?88:138)*scale):compact?64:108;
+  const count=special?100:scene==="show"?Math.round((compact?88:138)*scale):compact?64:108;
   const limit=compact?360:1800;
   if(particles.length+count>limit)particles.splice(0,particles.length+count-limit);
   for(let i=0;i<count;i++){
@@ -440,7 +445,11 @@ function burst(x,y,initial=false,scale=1,group=1,index=0,shape="round"){
     }else if(shape==="bloom"){
       reach=inner?.3:.48+.57*Math.abs(Math.sin(2.5*a));
     }
-    const tint=inner || i%7===0?"#fff2c9":color;
+    let tint=inner || i%7===0?"#fff2c9":color;
+    if(special && shape!=="heart"){
+      [vx,vy,tint]=art.point(shape,i);
+      reach=1;
+    }
     particles.push({x,y,vx:vx*reach*size,vy:vy*reach*size,age,
       life:1.25+rand()*1.15,color:tint,sprite:glows.get(tint),reflect:i%3===0});
   }
@@ -465,7 +474,7 @@ function salvo(index,time,elapsed){
     const size=accent && i===1?1.24:count>1?.76:chorus?.68:.94;
     if(elapsed>=0){
       if(lastCue<time && elapsed<.16){
-        const shape=accent && i===1 ? (index%8===0?"heart":"bloom") : "round";
+        const shape=accent && i===1 ? art.finale(index/4) : "round";
         burst(x,y,false,size,count,i,shape);
       }
     }else{
@@ -510,7 +519,7 @@ function scheduleSky(){
     const x=w*(scene==="show"?.09+rand()*.82:rand()<.5?.13:.87);
     const y=launchHeight(.13+rand()*.32);
     launchTrail(x,y,(horizon-y)*1000/(h*.92),()=>{
-      if(scene==="home" || music.paused)burst(x,y,false,1,1,0,rand()<.4?"bloom":"round");
+      if(scene==="home" || music.paused)burst(x,y,false,1,1,0,art.randomShape());
     });
     delay=scene==="show"?360+rand()*510:2100;
   }
@@ -545,7 +554,7 @@ function render(now){
   for(const r of rockets){
     r.y-=dt*h*.92;
     ctx.fillStyle="#ffd793";ctx.fillRect(r.x,r.y,2,12);
-    if(r.y<=r.end)burst(r.x,r.end,false,1,1,0,rand()<.4?"bloom":"round");
+    if(r.y<=r.end)burst(r.x,r.end,false,1,1,0,art.randomShape());
   }
   rockets=rockets.filter(r=>r.y>r.end);
   ctx.lineWidth=1.6;ctx.lineCap="round";
@@ -576,7 +585,12 @@ function render(now){
 let tap=0;
 sky.onclick=e=>{
   if(scene==="letter" || (still && scene==="home"))return;
-  const shape=["heart","bloom","round"][tap++%3];
+  if(art.finishStroke())return;
+  if(!still && e.clientY>=horizon){
+    art.release(e.clientX,e.clientY);
+    return;
+  }
+  const shape=art.finale(tap++);
   if(still)particles=[];
   burst(e.clientX,e.clientY,still,scene==="home"?.75:1,1,0,shape);
   if(still){last=0;render(performance.now());}

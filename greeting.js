@@ -67,6 +67,9 @@ nav{position:absolute;bottom:max(5%,env(safe-area-inset-bottom));display:flex;ga
 #mail{background:none;border:0;padding:0;border-radius:8px;position:relative;animation:arrive .65s both}
 #mail svg{width:min(60vw,315px,58vh);display:block;overflow:visible;filter:drop-shadow(0 0 28px #fc51953d);animation:float 3s ease-in-out infinite}
 #mail span{display:block;margin-top:18px;letter-spacing:.04em}
+.halo{position:absolute;width:min(93vw,530px,85vh);pointer-events:none;animation:orbit 48s linear infinite}
+.halo[hidden]{display:none}
+.opening .halo{opacity:0;transition:opacity .28s}
 #flap,#lining{transform-origin:150px 66px}
 #lining{transform:scaleY(0)}
 #seal{transform-origin:150px 151px;animation:heartbeat 2.2s ease-in-out infinite}
@@ -100,7 +103,22 @@ article:after{background:#fff6f6;transform:rotate(3deg)}
 section{position:relative;display:flex;align-items:center;background:linear-gradient(115deg,#fff,#fff7f5);border-radius:16px;box-shadow:0 12px 42px #4c0d2529;outline:1px dashed #d5869299;outline-offset:-13px;padding:32px 5% 32px 2%;min-height:min(48vh,435px);color:#502335;text-align:center}
 .corner{position:absolute;top:0;right:0;width:40px!important;height:40px!important}
 .corner.bottom{inset:auto auto 0 0;transform:rotate(180deg)}
-section svg{width:29%;flex:none}
+#gift{position:relative;display:block;width:29%;flex:none;padding:0;border:0;background:transparent;color:#a21c40;border-radius:16px}
+#gift>svg{width:100%;display:block;overflow:visible}
+#gift:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+#gift .glints{transform-origin:112px 185px;animation:sparkle 2.4s ease-in-out infinite}
+#gift:hover .glints{animation-duration:1s}
+#fortune{position:absolute;bottom:3%;left:50%;transform:translateX(-50%);white-space:nowrap;
+  padding:6px 15px;border:1px solid #ffc76f;border-radius:24px;color:#ffefb8;background:#aa1d3e;
+  font:600 clamp(14px,1.3vw,18px) Lora,serif;box-shadow:0 3px 14px #9a1f4638}
+#gift .wish-heart{position:absolute;pointer-events:none;left:47%;bottom:22%;width:14px;height:14px;
+  background:#ec3c64;clip-path:path("M7 14C-8 3 5 -4 7 3C10 -4 22 3 7 14Z");animation:heartLift 1.15s ease-out both}
+@keyframes sparkle{50%{opacity:.32;transform:scale(.88) rotate(5deg)}}
+@keyframes heartLift{
+  0%{opacity:0;transform:scale(.3)}
+  25%{opacity:1}
+  100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(var(--angle)) scale(1.3)}
+}
 main{width:71%;max-height:54dvh;overflow:auto;scrollbar-width:thin;overflow-wrap:anywhere;padding:0 2%}
 h1{font:italic 600 clamp(25px,4vw,44px)/1.25 Lora,serif;margin:0;color:#b62347}
 h2{font:600 1.08em Lora,serif;margin:15px 0 8px}
@@ -111,10 +129,10 @@ p{font:clamp(16px,1.5vw,19px)/1.6 Lora,serif;white-space:pre-line;margin:0}
 @keyframes arrive{from{transform:translateY(30px) scale(.55) rotate(-6deg);opacity:0}to{transform:none;opacity:1}}
 @keyframes float{50%{transform:translateY(-9px)}}
 @media(max-width:650px) and (orientation:portrait){
- article{width:87vw} section{display:block;padding:24px 8% 30px} section svg{width:auto;height:15dvh} main{width:100%;max-height:42dvh} h2{margin:10px 0 6px} nav{bottom:3%} button{font-size:14px;padding:10px 14px}
+ article{width:87vw} section{display:block;padding:24px 8% 30px} #gift{width:min(100%,12.35dvh);margin:auto} main{width:100%;max-height:42dvh} h2{margin:10px 0 6px} nav{bottom:3%} button{font-size:14px;padding:10px 14px}
 }
 @media(max-height:540px){
- article{width:min(74vw,640px);margin-bottom:5vh} section{padding:20px 5% 20px 2%} section svg{max-height:48dvh} main{max-height:51dvh} nav{bottom:2%} button{font-size:13px;padding:7px 13px} h1{font-size:23px} p{font-size:15px}
+ article{width:min(74vw,640px);margin-bottom:5vh} section{padding:20px 5% 20px 2%} #gift>svg{max-height:48dvh} main{max-height:51dvh} nav{bottom:2%} button{font-size:13px;padding:7px 13px} h1{font-size:23px} p{font-size:15px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .still *{animation:none!important;transition:none!important}
@@ -154,6 +172,21 @@ p{font:clamp(16px,1.5vw,19px)/1.6 Lora,serif;white-space:pre-line;margin:0}
 <div class="letters" aria-hidden="true"></div>
 <div class="petals" aria-hidden="true"></div>
 <div class="confetti" aria-hidden="true"></div>
+<svg class="halo" hidden viewBox="-200 -200 400 400" aria-hidden="true">
+  <circle r="162" fill="none" stroke="#ffce813d" stroke-dasharray="1 6" stroke-width="2"/>
+  <g fill="none" stroke="#ffce8173">
+    <path d="M-154 0a154 154 0 0 1 98-143M154 0a154 154 0 0 1-98 143"/>
+    <path d="M-170 0a170 170 0 0 0 60 130M170 0a170 170 0 0 0-60-130"/>
+  </g>
+  <g id="crown">
+    <use href="#spark" transform="translate(0 -162) scale(.63)"/>
+    <use href="#spark" transform="translate(38 -157) scale(.26)"/>
+    <use href="#spark" transform="translate(-38 -157) scale(.26)"/>
+    <use href="#pink" transform="translate(120 -108) scale(.39)"/>
+    <use href="#yellow" transform="translate(-120 -108) scale(.34)"/>
+  </g>
+  <use href="#crown" transform="rotate(180)"/>
+</svg>
 <button id="exit" aria-label="Đóng">×</button>
 <button id="mail" hidden>
 <svg viewBox="0 0 300 230" aria-hidden="true">
@@ -175,6 +208,7 @@ p{font:clamp(16px,1.5vw,19px)/1.6 Lora,serif;white-space:pre-line;margin:0}
 </svg>
 <span>Chạm để mở thiệp</span></button>
 <article hidden><section>
+<button id="gift" aria-label="Mở quà đầu năm" title="Mở quà đầu năm">
 <svg viewBox="-30 0 280 340" aria-hidden="true">
 <defs><linearGradient id="red" x2="1" y2=".6"><stop stop-color="#ff9092"/><stop offset=".54" stop-color="#f54755"/><stop offset="1" stop-color="#c81742"/></linearGradient></defs>
 <g class="balloons">
@@ -198,7 +232,16 @@ p{font:clamp(16px,1.5vw,19px)/1.6 Lora,serif;white-space:pre-line;margin:0}
   <use href="#yellow" transform="translate(0 4) scale(.62)"/>
   <path d="M-14 29H14" stroke="#ffcb61" stroke-width="2"/>
 </g>
+<g class="glints" fill="#ec902f">
+  <defs><path id="glint" d="M0-15Q2-2 12 0Q2 2 0 15Q-2 2-12 0Q-2-2 0-15"/></defs>
+  <use href="#glint" transform="translate(32 174) scale(.72)"/>
+  <use href="#glint" transform="translate(202 148)"/>
+  <use href="#glint" transform="translate(180 178) scale(.47)"/>
+  <use href="#glint" transform="translate(57 290) scale(.58)"/>
+</g>
 </svg>
+<span id="fortune" hidden role="status"></span>
+</button>
 <svg class="corner" viewBox="0 0 40 40" aria-hidden="true"><use href="#pink" transform="translate(24 16) scale(.62)"/></svg>
 <svg class="corner bottom" viewBox="0 0 40 40" aria-hidden="true"><use href="#yellow" transform="translate(24 16) scale(.62)"/></svg>
 <main tabindex="0"><h1>Happy New Year</h1><h2></h2><p><span id="ink"></span><span id="rest" aria-hidden="true"></span></p></main>
@@ -207,6 +250,37 @@ p{font:clamp(16px,1.5vw,19px)/1.6 Lora,serif;white-space:pre-line;margin:0}
 </dialog>`;
   document.body.append(host);
   const get = s => root.querySelector(s);
+  const gift=get("#gift"),fortune=get("#fortune"),halo=get(".halo");
+  const blessingsInBox=["Bình an","Như ý","May mắn","An khang","Hạnh phúc","Vạn sự tốt lành"];
+  let blessing=Math.floor(Math.random()*blessingsInBox.length),giftTimer;
+  function resetGift(){
+    clearTimeout(giftTimer);
+    fortune.hidden=true;
+    for(const heart of gift.querySelectorAll(".wish-heart"))heart.remove();
+  }
+  gift.onclick=()=>{
+    resetGift();
+    fortune.textContent=blessingsInBox[blessing++%blessingsInBox.length];
+    fortune.hidden=false;
+    if(!still && !reducedMotion.matches && gift.animate){
+      fortune.animate([{opacity:0,transform:"translate(-50%,8px) scale(.8)"},
+        {opacity:1,transform:"translate(-50%,0) scale(1)"}],{duration:260,easing:"ease-out"});
+      const count=lean?6:10;
+      for(let i=0;i<count;i++){
+        const heart=document.createElement("i");
+        heart.className="wish-heart";
+        const angle=Math.PI*(.17+.66*i/(count-1));
+        const r=Math.min(w*.24,135)*(1+Math.random()*.42);
+        heart.style.setProperty("--dx",Math.cos(angle)*r+"px");
+        heart.style.setProperty("--dy",-Math.sin(angle)*r+"px");
+        heart.style.setProperty("--angle",(i%2?32:-32)+"deg");
+        heart.style.animationDelay=(i%3)*55+"ms";
+        heart.style.backgroundColor=["#f6537c","#ecac37","#d32d5c"][i%3];
+        gift.append(heart);
+      }
+    }
+    giftTimer=setTimeout(resetGift,2700);
+  };
   // A separate layer behind the opaque paper keeps the wish clear at every size.
   const petals=get(".petals");
   const confetti=get(".confetti");
@@ -466,6 +540,7 @@ p{font:clamp(16px,1.5vw,19px)/1.6 Lora,serif;white-space:pre-line;margin:0}
   }
   function showMail(){
     phase="mail";mail.hidden=false;skip.hidden=true;sky.style.opacity=.5;
+    halo.removeAttribute("hidden");
     clearLetters();
     ctx.clearRect(0,0,w,h);
     mail.focus();
@@ -543,6 +618,7 @@ p{font:clamp(16px,1.5vw,19px)/1.6 Lora,serif;white-space:pre-line;margin:0}
   }
   function showLetter(instant){
     phase="typing"; t0=performance.now();
+    halo.setAttribute("hidden","");
     scatterPetals();
     box.classList.remove("opening");
     mail.hidden=true;paper.hidden=false;sky.style.opacity=.35;
@@ -574,6 +650,7 @@ p{font:clamp(16px,1.5vw,19px)/1.6 Lora,serif;white-space:pre-line;margin:0}
   let startTime;
   function start(){
     cancelAnimationFrame(frame);
+    resetGift();halo.setAttribute("hidden","");
     phase="intro";last=0;startTime=t0=performance.now();
     const instant=still || reducedMotion.matches;
     box.className=instant?"still":"";
@@ -599,6 +676,7 @@ p{font:clamp(16px,1.5vw,19px)/1.6 Lora,serif;white-space:pre-line;margin:0}
   const stop=()=>box.close();
   box.onclose=()=>{
     cancelAnimationFrame(frame);
+    resetGift();
     clearLetters();
     clearTimeout(resizeTimer);
     window.removeEventListener("resize",scheduleResize);

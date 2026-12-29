@@ -1,0 +1,177 @@
+"use strict";
+
+function createNightArt(sky,lights){
+  const patterns=["heart","star","butterfly","planet","bloom","round"];
+  const tau=Math.PI*2;
+  const gold="#fff2c9",pink="#ff90cf",blue="#90e8ff";
+  let w,h,water,lean,show,stroke,dragged=false;
+
+  // Exactly 100 samples per silhouette, shared by all three firework renderers.
+  function point(shape,i){
+    if(shape==="star"){
+      const k=i%10/10,n=Math.floor(i/10);
+      const a=n*tau/10-Math.PI/2,b=a+tau/10;
+      const r=n%2?.46:1,s=n%2?1:.46;
+      return [(1-k)*r*Math.cos(a)+k*s*Math.cos(b),
+        (1-k)*r*Math.sin(a)+k*s*Math.sin(b),i%5?"#ffd48d":gold];
+    }
+    if(shape==="planet"){
+      if(i<52){
+        const a=tau*i/52;
+        return [.59*Math.cos(a),.59*Math.sin(a),i%4?blue:gold];
+      }
+      const a=tau*(i-52)/48, x=1.09*Math.cos(a),y=.2*Math.sin(a);
+      return [.94*x+.34*y,-.34*x+.94*y,i%3?"#f5bdff":gold];
+    }
+    const side=i<50?-1:1, j=i%50;
+    if(j>=44)return [side*(j-44)*.043,-.19-(j-44)*.069,gold];
+    const upper=j<24, t=Math.PI*(upper?j/24:(j-24)/20);
+    const radius=Math.sin(t);
+    const x=radius*(upper?.82:.61), y=radius*(upper?-.61:.55)+.35*Math.sin(2*t);
+    return [side*x,y,j%6===0?gold:upper?pink:"#f5bdff"];
+  }
+
+  // Paint narrow strands of light once. On slower devices they become part
+  // of the skyline rather than a separate full-width animated surface.
+  function aurora(bg,still){
+    const ribbon=document.createElement("canvas");
+    ribbon.width=540;ribbon.height=196;
+    const pen=ribbon.getContext("2d");
+    for(let i=0;i<540;i++){
+      const t=i/540;
+      const wave=Math.sin(t*8+.4)*32+Math.sin(t*17)*11;
+      const y=108+wave;
+      const tint=t<.55?"#66dcec":"#fa88c9";
+      const fade=pen.createLinearGradient(0,y-105,0,y+20);
+      fade.addColorStop(0,"#a388ff00");
+      fade.addColorStop(.58,"#a388ff40");
+      fade.addColorStop(.81,tint+"92");
+      fade.addColorStop(.85,tint+"b2");
+      fade.addColorStop(1,tint+"00");
+      pen.globalAlpha=(.42+.12*Math.sin(i*.27)+.14*Math.random())*Math.min(1,Math.abs(t-.55)*7);
+      pen.fillStyle=fade;
+      pen.fillRect(i,y-105,1,125);
+    }
+    if(lean || still){
+      bg.save();bg.globalAlpha=.72;
+      bg.drawImage(ribbon,-.1*w,0,w*1.2,h*.52);bg.restore();
+    }else{
+      ribbon.className="aurora";
+      lights.append(ribbon);
+    }
+  }
+
+  // A small floating lotus with a candle, folded paper petals and broken light on the water.
+  const lotus=document.createElementNS("http://www.w3.org/2000/svg","svg");
+  lotus.setAttribute("viewBox","0 0 100 90");
+  lotus.innerHTML=`
+    <ellipse cx="50" cy="58" rx="47" ry="6" fill="none" stroke="#ffd296" stroke-opacity=".45"/>
+    <g fill="#ffb658" opacity=".58">
+      <path d="M25 62h50l-15 3H39zm6 6h34l-6 2H42zm12 6h18l-3 2H47zm0 6h11l-2 2h-6z"/>
+    </g>
+    <circle cx="50" cy="32" r="30" fill="#ff8f36" opacity=".10"/>
+    <circle cx="50" cy="32" r="19" fill="#ffac46" opacity=".14"/>
+    <path d="M50 54Q26 51 24 24Q44 26 50 42Q56 26 76 24Q74 51 50 54" fill="#ff876e"/>
+    <path class="flame" d="M50 38Q38 35 50 10Q62 32 50 38" fill="#ffdb6b"/>
+    <path d="M50 38Q44 34 50 22Q56 34 50 38" fill="#fffadc"/>
+    <path d="M13 38Q32 37 50 51Q68 37 87 38L72 55Q50 64 28 55Z" fill="#ee4664" stroke="#ffb280"/>
+    <path d="M50 59Q37 50 33 37L50 42L67 37Q63 50 50 59" fill="#ffb456"/>
+    <path d="M50 58L39 49L50 36L61 49Z" fill="#ffeb9e"/>
+  `;
+  function floatLotus(x,y,size,delay,temporary){
+    const flower=lotus.cloneNode(true);
+    flower.classList.add("lotus");
+    if(!lean)flower.classList.add("flame-lit");
+    flower.style.cssText=`width:${size}px;left:${x-size/2}px;top:${y-size*.58}px`;
+    lights.append(flower);
+    const dx=Math.min(36,w*.05)*(x<w/2?1:-1);
+    const frames=[0,.25,.5,.75,1].map(t=>({
+      transform:`translate(${dx*t}px,${3*Math.sin(t*3*Math.PI)}px) rotate(${3*Math.sin(t*tau)}deg)`,
+      opacity:temporary?Math.min(1,4*t,4*(1-t)):.9
+    }));
+    const drift=flower.animate(frames,{duration:temporary?4600:7500,delay,
+      iterations:temporary?1:Infinity,direction:"alternate",easing:"ease-in-out"});
+    if(temporary)drift.onfinish=()=>flower.remove();
+  }
+  function release(x,y){
+    if(!sky.animate || lights.querySelectorAll(".lotus").length>=7)return;
+    const surface=Math.max(show && w<640?h*.968:water+8,Math.min(h-12,y));
+    const ring=document.createElement("span");
+    ring.style.cssText=`position:absolute;left:${x-50}px;top:${surface-9}px;width:100px;height:18px;border:1px solid #ffdc93;border-radius:50%`;
+    lights.append(ring);
+    ring.animate([{transform:"scale(.15)",opacity:1},{transform:"scale(1.7)",opacity:0}],
+      {duration:1050,easing:"ease-out"}).onfinish=()=>ring.remove();
+    floatLotus(x,surface,Math.min(68,w*.14),0,true);
+  }
+
+  // Only allocate the drawing surface during a gesture. Draw each segment
+  // once and let the compositor fade the completed constellation.
+  function begin(e){
+    dragged=false;
+    if(!show || !e.isPrimary || e.button!==0 || e.clientY>=water)return;
+    stroke={id:e.pointerId,x:e.clientX,y:e.clientY};
+    sky.setPointerCapture(e.pointerId);
+  }
+  function drawStar(pen,x,y){
+    pen.fillStyle="#fff6c9";
+    pen.beginPath();
+    for(let k=0;k<8;k++){
+      const a=k*tau/8, r=k%2?1.9:6;
+      pen.lineTo(x+r*Math.cos(a),y+r*Math.sin(a));
+    }
+    pen.fill();
+    pen.fillStyle="#ffd988";
+    pen.fillRect(x-8,y+5,2,2);
+  }
+  function move(e){
+    if(!stroke || stroke.id!==e.pointerId)return;
+    const x=e.clientX,y=Math.min(e.clientY,water);
+    if(Math.hypot(x-stroke.x,y-stroke.y)<(lean?29:22))return;
+    if(!stroke.pen){
+      lights.querySelector(".constellation")?.remove();
+      const canvas=document.createElement("canvas");
+      canvas.className="constellation";canvas.width=w;canvas.height=water;
+      canvas.style.cssText="left:0;top:0";lights.append(canvas);
+      stroke.pen=canvas.getContext("2d");
+      stroke.pen.strokeStyle="#ffe5aecc";
+      stroke.pen.shadowColor="#ffba52";stroke.pen.shadowBlur=6;
+      drawStar(stroke.pen,stroke.x,stroke.y);
+    }
+    const pen=stroke.pen;
+    pen.beginPath();pen.moveTo(stroke.x,stroke.y);pen.lineTo(x,y);pen.stroke();
+    drawStar(pen,x,y);
+    stroke.x=x;stroke.y=y;dragged=true;
+  }
+  function end(e){
+    if(!stroke || e.pointerId!==stroke.id)return;
+    const canvas=stroke.pen?.canvas;
+    stroke=null;
+    if(canvas)canvas.animate([{opacity:1},{opacity:1,offset:.46},{opacity:0}],
+      {duration:1750}).onfinish=()=>canvas.remove();
+  }
+  sky.addEventListener("pointerdown",begin);
+  sky.addEventListener("pointermove",move);
+  sky.addEventListener("pointerup",end);
+  sky.addEventListener("pointercancel",end);
+  sky.addEventListener("lostpointercapture",end);
+  return {
+    point,release,
+    finale:i=>patterns[Math.abs(i)%patterns.length],
+    randomShape:()=>Math.random()<.54?"round":patterns[Math.floor(Math.random()*patterns.length)],
+    finishStroke(){const result=dragged;dragged=false;return result;},
+    reset(){
+      if(stroke && sky.hasPointerCapture(stroke.id))sky.releasePointerCapture(stroke.id);
+      stroke=null;dragged=false;show=false;sky.classList.remove("drawing");
+    },
+    decorate(bg,width,height,horizon,options){
+      w=width;h=height;water=horizon;lean=options.lean;
+      show=options.show && !options.still && !!sky.animate;
+      sky.classList.toggle("drawing",show && document.documentElement.scrollHeight<=h);
+      aurora(bg,options.still || !sky.animate);
+      if(options.still || !sky.animate || h<480)return;
+      const size=Math.min(68,w*.13);
+      const positions=show || w<700?[.085,.915]:[.06,.22,.75,.91];
+      positions.forEach((v,i)=>floatLotus(v*w,h*(show && w<640?.94:i%2?.94:.89),size*(i%2?1:.75),-i*1570,false));
+    }
+  };
+}
