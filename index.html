@@ -9,11 +9,11 @@
 function openLegacy(){if (/(?:^#|&)(?:gui|mau)=/.test(location.hash)) location.replace("tao-thiep.html"+location.hash);}
 openLegacy();addEventListener("hashchange",openLegacy);
 </script>
-<link rel="stylesheet" href="night.css?v=17">
+<link rel="stylesheet" href="night.css?v=19">
 <script defer src="playlist.js?v=18"></script>
-<script defer src="greeting.js?v=17"></script>
+<script defer src="greeting.js?v=19"></script>
 <script defer src="wishes.js?v=1"></script>
-<script defer src="night.js?v=17"></script>
+<script defer src="night.js?v=19"></script>
 </head>
 <body>
 <canvas aria-hidden="true"></canvas>
@@ -49,15 +49,25 @@ openLegacy();addEventListener("hashchange",openLegacy);
       <path stroke="#ffd36e" stroke-width="4" d="M50 155h12"/>
     </g>
   </svg>
-  <button id="music" aria-pressed="false">♫ &nbsp; Bật nhạc</button></header>
+  <button id="motion" aria-pressed="true" aria-label="Hiệu ứng chuyển động" title="Tắt hiệu ứng">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true">
+      <path d="M10 4Q11 12 18 13Q11 14 10 22Q9 14 2 13Q9 12 10 4Z"/>
+      <path d="M18 1V9M14 5H22M18 17V23M15 20H21"/>
+    </svg>
+  </button>
+  <button id="music" aria-pressed="false">
+    <span class="meter" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    <span id="music-label">Bật nhạc</span>
+  </button>
+</header>
 <main>
-<div class="year">✦ &nbsp; 2 0 2 7 &nbsp; ✦</div>
+<div class="year"><span aria-hidden="true">✦</span> 2 0 2 7 <span aria-hidden="true">✦</span></div>
 <h1>Hẹn nhau<br><em>đêm giao thừa</em></h1>
 <p>Có một lá thư năm mới dành riêng cho bạn.</p>
 <form autocomplete="off">
 <label>Tên của bạn<input required maxlength="36" placeholder="Nhập tên hoặc biệt danh" pattern=".*\S.*"></label>
 <label>Tuổi<select required><option value="">Chọn tuổi</option></select></label>
-<button class="primary">Nhận lời chúc &nbsp; →</button>
+<button class="primary">Nhận lời chúc <span aria-hidden="true">→</span></button>
 </form>
 <small></small>
 </main>

@@ -1,6 +1,6 @@
 "use strict";
 // A self-contained presentation shared by the standalone card and the editor.
-function playGreeting({name, text, music}, finish, action) {
+function playGreeting({name, text, music, still=false}, finish, action) {
   const host = document.createElement("div");
   const root = host.attachShadow({mode:"open"});
   root.innerHTML = `
@@ -35,11 +35,35 @@ button:focus:not(:focus-visible){outline:none} button:hover,button:focus-visible
 nav{position:absolute;bottom:max(5%,env(safe-area-inset-bottom));display:flex;gap:12px}
 #more{background:#ffc3da;color:#52122e;font-weight:650}
 #mail{background:none;border:0;padding:0;border-radius:8px;position:relative;animation:arrive .65s both}
-#mail svg{width:min(60vw,315px,58vh);display:block;filter:drop-shadow(0 0 28px #fc51953d);animation:float 3s ease-in-out infinite}
+#mail svg{width:min(60vw,315px,58vh);display:block;overflow:visible;filter:drop-shadow(0 0 28px #fc51953d);animation:float 3s ease-in-out infinite}
 #mail span{display:block;margin-top:18px;letter-spacing:.04em}
-#flap{transform-origin:150px 66px;transition:transform .4s}
-.opening #flap{transform:scaleY(-1)}
-.opening #mail{opacity:0;transition:opacity .25s .3s;animation:none;pointer-events:none}
+#flap,#lining{transform-origin:150px 66px}
+#lining{transform:scaleY(0)}
+#seal{transform-origin:150px 151px;animation:heartbeat 2.2s ease-in-out infinite}
+#mail:hover #seal,#mail:focus-visible #seal{filter:drop-shadow(0 0 8px #fff3a5)}
+.opening #seal{animation:none}
+.opening #flap{transform:scaleY(0);transition:transform .18s ease-in}
+.opening #lining{transform:scaleY(-.83);transition:transform .18s .18s ease-out}
+.opening #insert{transform:translateY(-46px);transition:transform .24s .25s ease-out}
+.opening #mail{animation:vanish .18s .39s both;pointer-events:none;outline:none}
+.opening #mail span{opacity:0;transition:opacity .15s}
+@keyframes vanish{from{opacity:1}to{opacity:0;transform:translateY(8px)}}
+.confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.confetti svg{position:absolute;left:50%;top:50%;width:var(--size);overflow:visible;animation:scatter 1.15s ease-out both}
+.balloons{transform-origin:114px 255px;animation:rock 3.8s ease-in-out infinite alternate}
+.corner use{transform-origin:24px 16px;animation:blossom .3s .3s backwards}
+button:active:not(#mail){transform:scale(.97)}
+#more:not([hidden]),#again:not([hidden]){animation:appear .24s ease-out both}
+@keyframes appear{from{opacity:0;transform:translateY(6px)}}
+@keyframes blossom{from{opacity:0;scale:.35;rotate:-45deg}}
+@keyframes rock{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+@keyframes heartbeat{0%,30%,100%{transform:scale(1)}9%,21%{transform:scale(1.16)}15%{transform:scale(1.03)}}
+@keyframes scatter{
+  0%{opacity:0;transform:scale(.2)}
+  16%{opacity:1}
+  60%{opacity:1;transform:translate(var(--x),var(--y)) rotate(var(--turn))}
+  100%{opacity:0;transform:translate(calc(1.08 * var(--x)),calc(var(--y) + 52px)) rotate(220deg) scale(.5)}
+}
 article{width:min(82vw,820px);position:relative;animation:arrive .7s both;isolation:isolate}
 article:before,article:after{content:"";position:absolute;inset:0;background:#ffe7ec;border-radius:16px;transform:rotate(-6deg);z-index:-1;box-shadow:0 10px 32px #0003}
 article:after{background:#fff6f6;transform:rotate(3deg)}
@@ -63,6 +87,7 @@ p{font:clamp(16px,1.5vw,19px)/1.6 Lora,serif;white-space:pre-line;margin:0}
  article{width:min(74vw,640px);margin-bottom:5vh} section{padding:20px 5% 20px 2%} section svg{max-height:48dvh} main{max-height:51dvh} nav{bottom:2%} button{font-size:13px;padding:7px 13px} h1{font-size:23px} p{font-size:15px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.still *{animation:none!important;transition:none!important}
 </style>
 <dialog aria-label="Chúc mừng năm mới 2027">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -90,20 +115,24 @@ p{font:clamp(16px,1.5vw,19px)/1.6 Lora,serif;white-space:pre-line;margin:0}
   </g>
   <g id="yellow"><use href="#bloom" fill="url(#mai)" stroke="#ee9514"/></g>
   <g id="pink"><use href="#bloom" fill="url(#dao)" stroke="#ed5470"/></g>
+  <path id="spark" fill="#ffedac" d="M0-24Q2-2 19 0Q2 2 0 24Q-2 2-19 0Q-2-2 0-24"/>
   <path id="leaf" d="M0 0Q-7-25 27-33Q25-4 0 0" fill="#75965f"/>
 </defs></svg>
 <canvas aria-hidden="true"></canvas>
 <div class="petals" aria-hidden="true"></div>
+<div class="confetti" aria-hidden="true"></div>
 <button id="exit" aria-label="Đóng">×</button>
 <button id="mail" hidden>
 <svg viewBox="0 0 300 230" aria-hidden="true">
 <rect x="10" y="66" width="280" height="158" rx="10" fill="#b13a63"/>
-<rect x="23" y="71" width="254" height="147" rx="6" fill="#fff6ef"/>
+<use id="lining" href="#lid" fill="#e987a9"/>
+<g id="insert"><rect x="23" y="71" width="254" height="147" rx="6" fill="#fff6ef"/>
 <text x="150" y="112" text-anchor="middle" font-family="Lora" font-style="italic" fill="#ba4762">Happy New Year</text>
+</g>
 <path fill="#ffadc1" d="M10 74L150 157 290 74V215Q290 224 280 224H20Q10 224 10 215Z"/>
 <path fill="#ff96ae" d="M13 222L150 132 287 222Z"/>
-<g id="flap"><path fill="#ffcad7" d="M10 72Q10 66 20 66H280Q290 66 290 72L158 158Q150 164 142 158Z"/>
-<path fill="#da2b54" d="M150 171C94 132 136 118 150 140C164 118 206 132 150 171"/>
+<g id="flap" fill="#ffcad7"><path id="lid" d="M10 72Q10 66 20 66H280Q290 66 290 72L158 158Q150 164 142 158Z"/>
+<path id="seal" fill="#da2b54" d="M150 171C94 132 136 118 150 140C164 118 206 132 150 171"/>
 </g>
 <path d="M13 217Q42 213 78 173M46 201L40 177M58 190L88 190" stroke="#963642" fill="none" stroke-width="2"/>
 <use href="#leaf" transform="translate(33 208) rotate(-78) scale(.56)"/>
@@ -115,12 +144,14 @@ p{font:clamp(16px,1.5vw,19px)/1.6 Lora,serif;white-space:pre-line;margin:0}
 <article hidden><section>
 <svg viewBox="-30 0 280 340" aria-hidden="true">
 <defs><linearGradient id="red" x2="1" y2=".6"><stop stop-color="#ff9092"/><stop offset=".54" stop-color="#f54755"/><stop offset="1" stop-color="#c81742"/></linearGradient></defs>
+<g class="balloons">
 <g fill="none" stroke="#a34a58" stroke-width="1.5"><path d="M64 155Q78 222 114 255L158 130M115 188L114 255"/></g>
 <path id="heart" fill="url(#red)" d="M110 178C-35 77 60 0 110 60C160 0 255 77 110 178"/>
 <use href="#heart" transform="translate(58 -7) scale(.88) rotate(13 110 178)"/>
 <use href="#heart" transform="translate(-13 31) scale(.72) rotate(-16 110 178)"/>
 <use href="#heart" transform="translate(27 61) scale(.77)"/>
 <path fill="#fff" opacity=".55" d="M66 122Q72 92 98 99Q76 102 66 122"/>
+</g>
 <g transform="rotate(-9 112 275)">
 <rect x="68" y="258" width="90" height="62" rx="3" fill="#ffdae0"/><path fill="#f6aabd" d="M68 258H158V272H68Z"/>
 <rect x="63" y="246" width="100" height="19" rx="3" fill="#fff0ed" stroke="#ed9fac"/>
@@ -145,8 +176,29 @@ p{font:clamp(16px,1.5vw,19px)/1.6 Lora,serif;white-space:pre-line;margin:0}
   const get = s => root.querySelector(s);
   // A separate layer behind the opaque paper keeps the wish clear at every size.
   const petals=get(".petals");
+  const confetti=get(".confetti");
+  function unseal(){
+    if(phase!=="mail")return;
+    phase="opening";t0=performance.now();
+    box.classList.add("opening");
+    scatterPetals();
+    const reach=Math.min(w*.46,h*.42,360);
+    for(let i=0;i<32;i++){
+      const piece=document.createElementNS("http://www.w3.org/2000/svg","svg");
+      const shape=document.createElementNS(piece.namespaceURI,"use");
+      shape.setAttribute("href",["#pink","#spark","#yellow","#spark"][i%4]);
+      piece.setAttribute("viewBox","-24 -24 48 48");
+      const angle=Math.PI*2*i/32, r=reach*(.68+Math.random()*.42);
+      piece.style.setProperty("--x",Math.cos(angle)*r+"px");
+      piece.style.setProperty("--y",Math.sin(angle)*r-36+"px");
+      piece.style.setProperty("--turn",Math.random()*180+"deg");
+      piece.style.setProperty("--size",9+Math.random()*13+"px");
+      piece.append(shape);confetti.append(piece);
+      piece.onanimationend=()=>piece.remove();
+    }
+  }
   function scatterPetals(){
-    if(petals.childElementCount || reducedMotion.matches)return;
+    if(petals.childElementCount || still || reducedMotion.matches)return;
     const count=Math.max(16,Math.min(36,Math.round(box.clientWidth/34)));
     for(let i=0;i<count;i++){
       const petal=document.createElementNS("http://www.w3.org/2000/svg","svg");
@@ -194,12 +246,14 @@ p{font:clamp(16px,1.5vw,19px)/1.6 Lora,serif;white-space:pre-line;margin:0}
     Array.from(new Intl.Segmenter("vi").segment(text), x=>x.segment) : Array.from(text);
   const sequence=[[1300,"3"],[2300,"2"],[3300,"1"],[4300,"HAPPY"],[5800,"NEW YEAR"],[7300,"2027"],[8800,(name || "Gửi cậu").toUpperCase()]];
   const blessings=["TẾT ✦ 2027 ","AN KHANG ✦ ","BÌNH AN ✦ ","VẠN SỰ NHƯ Ý ✦ ","XUÂN 2027 ✦ "];
-  let w,h,streams,dots,word,frame,t0,last,phase,typed;
+  let w,h,streams,dots,word,frame,t0,last,phase,typed,light;
   function resize(){
     const scale=Math.min(devicePixelRatio,2);
     w=box.clientWidth; h=box.clientHeight;
     sky.width=w*scale; sky.height=h*scale;
     ctx.scale(scale,scale);
+    light=ctx.createLinearGradient(0,h*.31,0,h*.69);
+    light.addColorStop(0,"#ffe5a0");light.addColorStop(.45,"#ffd9df");light.addColorStop(1,"#ff6ba7");
     streams=Array.from({length:Math.ceil(w/17)},(_,i)=>({
       text:blessings[i%blessings.length], x:i*17+5, speed:85+Math.random()*85, offset:Math.random()*h, length:12+Math.random()*30
     }));
@@ -236,7 +290,7 @@ p{font:clamp(16px,1.5vw,19px)/1.6 Lora,serif;white-space:pre-line;margin:0}
     const descent=Math.max(15,...metrics.map(m=>m.actualBoundingBoxDescent || 0));
     const pitch=ascent+descent+18;
     const width=Math.max(...metrics.map(m=>m.width))+16;
-    const scale=Math.min(w*.87/width,h*.56/(rows.length*pitch),label.length===1?5:2.7);
+    const scale=Math.min(w*.87/width,h*.56/(rows.length*pitch),label.length===1?dialRadius()/68:2.7);
     const unit=Math.min(4,Math.max(Math.min(1.7,scale*3),scale*1.85));
     mask.width=Math.ceil(width*scale/unit);mask.height=Math.ceil(rows.length*pitch*scale/unit);
     brush.scale(scale/unit,scale/unit);
@@ -252,6 +306,27 @@ p{font:clamp(16px,1.5vw,19px)/1.6 Lora,serif;white-space:pre-line;margin:0}
     }
     word=label;
   }
+  function dialRadius(){return Math.min(w*.38,h*.32,205);}
+  function countdown(progress){
+    const r=dialRadius();
+    const angle=Math.PI*2*progress-Math.PI/2;
+    ctx.save();ctx.translate(w/2,h/2);
+    ctx.lineWidth=1.5;
+    ctx.strokeStyle="#ffe6a14d";
+    ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.stroke();
+    ctx.strokeStyle="#ffdda1";ctx.fillStyle="#fff3ce";
+    ctx.beginPath();ctx.arc(0,0,r,-Math.PI/2,angle);ctx.stroke();
+    for(let i=0;i<60;i++){
+      const length=i%5?3:8;
+      ctx.globalAlpha=i/60<progress?.85:.26;
+      ctx.fillRect(-.7,-r-6-length,1.4,length);
+      ctx.rotate(Math.PI/30);
+    }
+    ctx.globalAlpha=1;
+    ctx.shadowColor="#ffba62";ctx.shadowBlur=12;
+    ctx.beginPath();ctx.arc(Math.cos(angle)*r,Math.sin(angle)*r,4,0,Math.PI*2);ctx.fill();
+    ctx.restore();
+  }
   function paint(ms){
     ctx.clearRect(0,0,w,h);
     ctx.font="bold 13px monospace";ctx.fillStyle="#ff629f";
@@ -260,7 +335,7 @@ p{font:clamp(16px,1.5vw,19px)/1.6 Lora,serif;white-space:pre-line;margin:0}
       for(let j=0;j<col.length;j++){
         const y=head-j*17;
         if(y<0 || y>h || y>ms*.001*h*col.speed/128)continue;
-        ctx.globalAlpha=(1-j/col.length)*.55;
+        ctx.globalAlpha=(1-j/col.length)*(phase==="intro" && ms>1200?.32:.55);
         ctx.fillText(col.text[col.text.length-1-j%col.text.length],col.x,y);
       }
     }
@@ -273,8 +348,9 @@ p{font:clamp(16px,1.5vw,19px)/1.6 Lora,serif;white-space:pre-line;margin:0}
     if(word!==label)targets(label);
     const end=sequence[index+1]?.[0] || 10600;
     const spread=Math.max(0,1-(ms-start)/330,1-(end-ms)/245)**2;
+    if(index<3)countdown((ms-start)/(end-start));
     ctx.globalAlpha=1-spread;
-    ctx.fillStyle="#ff82c6";
+    ctx.fillStyle=light;
     for(const [x,y,dx,dy,size] of dots)ctx.fillRect(x+dx*spread,y+dy*spread,size,size);
     ctx.globalAlpha=1;
   }
@@ -291,7 +367,7 @@ p{font:clamp(16px,1.5vw,19px)/1.6 Lora,serif;white-space:pre-line;margin:0}
     }
     if(count===chars.length){
       phase="done";box.classList.remove("typing");
-      skip.hidden=true;get("#again").hidden=reducedMotion.matches;
+      skip.hidden=true;get("#again").hidden=still || reducedMotion.matches;
       get("#more").hidden=false;
       get("#more").focus({preventScroll:true});
     }
@@ -314,21 +390,24 @@ p{font:clamp(16px,1.5vw,19px)/1.6 Lora,serif;white-space:pre-line;margin:0}
     last=now;
     const elapsed=now-t0;
     paint(now-startTime);
-    if(phase==="opening" && elapsed>570)showLetter(false);
+    if(phase==="opening" && elapsed>570){showLetter(false);return;}
     if(phase==="typing")type(Math.min(chars.length,Math.max(0,Math.floor((elapsed-420)/52))));
   }
   let startTime;
   function start(){
     cancelAnimationFrame(frame);
     phase="intro";last=0;startTime=t0=performance.now();
-    box.className="";sky.style.opacity=1;
-    petals.replaceChildren();
+    const instant=still || reducedMotion.matches;
+    box.className=instant?"still":"";
+    sky.style.opacity=1;
+    petals.replaceChildren();confetti.replaceChildren();
+    ctx.clearRect(0,0,w,h);
     paper.hidden=mail.hidden=get("#again").hidden=get("#more").hidden=true;
     skip.hidden=false;skip.textContent="Bỏ qua";skip.focus();
-    if(reducedMotion.matches)showLetter(true);
+    if(instant)showLetter(true);
     else frame=requestAnimationFrame(tick);
   }
-  mail.onclick=()=>{scatterPetals();phase="opening";t0=performance.now();box.classList.add("opening")};
+  mail.onclick=unseal;
   skip.onclick=()=>{if(phase==="typing"){type(chars.length);main.scrollTop=0;}else showLetter(false);};
   get("#again").onclick=start;
   get("#more").onclick=()=>box.close("continue");
