@@ -136,7 +136,7 @@ function createFestival(viewer, title) {
   function draw(now) {
     frame=0;
     if(!active() || !viewer.open) {clear();return;}
-    if(now-lastPaint<24){frame=requestAnimationFrame(draw);return;}
+    if(now-lastPaint<15){frame=requestAnimationFrame(draw);return;}
     lastPaint=now;
     ctx.clearRect(0,0,innerWidth,innerHeight);
     bursts=bursts.filter(b=>now<b.start+b.duration);

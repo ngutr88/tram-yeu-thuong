@@ -101,7 +101,7 @@ $("#back").onclick=()=>{setScene("home");$("input").select();};
 // Draw the skyline once per resize and reflect the fireworks in the water.
 const background=$(".skyline"), bg=background.getContext("2d");
 const mobile=matchMedia("(pointer:coarse), (max-width:700px)");
-let compact,lightweight=false,slowFrames=0,resizeTimer;
+let compact,layered,resizeTimer;
 function glow(color){
   const sprite=document.createElement("canvas");
   sprite.width=sprite.height=24;
@@ -195,17 +195,130 @@ function atmosphere(time){
   }
   ctx.globalAlpha=1;
 }
+// On phones the compositor moves small luminous layers, leaving the full sky untouched.
+const lights=$("#lights");
+const shells=[];
+function layer(x,y,width,height=width,ratio=1){
+  const image=document.createElement("canvas");
+  image.width=Math.ceil(width*ratio);image.height=Math.ceil(height*ratio);
+  image.style.cssText=`left:${x-width/2}px;top:${y-height/2}px;width:${width}px;height:${height}px`;
+  lights.append(image);
+  const pen=image.getContext("2d");
+  pen.scale(ratio,ratio);
+  return pen;
+}
+function floatLights(){
+  for(const s of stars){
+    const pen=layer(s.x,s.y,s.size);
+    pen.drawImage(glows.get("#fff2c9"),0,0,s.size,s.size);
+    pen.canvas.animate([{opacity:.12},{opacity:.96}],{
+      duration:1850,delay:-s.phase*590,direction:"alternate",iterations:Infinity,easing:"ease-in-out"
+    });
+  }
+  for(const l of lanterns){
+    const pen=layer(l.x*w,.75*h,l.size,l.size,1.5);
+    pen.drawImage(lantern,0,0,l.size,l.size);
+    const frames=Array.from({length:41},(_,i)=>{
+      const t=i/40, wave=Math.sin(t*.67/l.speed+l.offset*18);
+      const rise=t*.78*h;
+      const brightness=scene==="show"?.55:Math.min(1,Math.max(.22,(headingTop-.75*h+rise)/48));
+      return {opacity:brightness*Math.min(1,t*8,(1-t)*8),
+        transform:`translate(${wave*Math.min(20,w*.03)}px,${-rise}px) rotate(${wave*.16}rad)`};
+    });
+    pen.canvas.animate(frames,{duration:1000/l.speed,delay:-1000*l.offset/l.speed,iterations:Infinity});
+  }
+  const comet=layer(.8*w+55,.055*h-25,138,78);
+  const trail=comet.createLinearGradient(14,64,124,14);
+  trail.addColorStop(0,"#fff8df");trail.addColorStop(1,"#ffd1f000");
+  comet.strokeStyle=trail;comet.lineWidth=1.6;
+  comet.beginPath();comet.moveTo(14,64);comet.lineTo(124,14);comet.stroke();
+  comet.drawImage(glows.get("#fff2c9"),0,50,28,28);
+  const flight=`translate(${-Math.min(w*.6,580)}px,${Math.min(h*.26,205)}px)`;
+  comet.canvas.animate([{opacity:0,transform:"translate(0,0)"},{opacity:1,offset:.08},
+    {opacity:0,transform:flight,offset:.17},{opacity:0,transform:flight}],{duration:7500,iterations:Infinity});
+}
+function launchTrail(x,y,duration){
+  const trail=document.createElement("i");
+  trail.style.cssText=`left:${x}px;top:${y}px`;
+  lights.append(trail);
+  const fly=trail.animate([{transform:`translateY(${horizon-y}px)`},{transform:"translateY(0)"}],
+    {duration,easing:"cubic-bezier(.3,.5,.75,1)"});
+  fly.onfinish=()=>trail.remove();
+}
+// Group sparks by drag and lifetime. Keep separate paths for the bright trails,
+// lingering embers and their compressed, inverted reflection on the river.
+function makeShell(shape,size){
+  const span=Math.ceil(size*2.35+26);
+  const ratio=Math.min(1.45,440/span);
+  const rays=layer(0,0,span,span,ratio), embers=layer(0,0,span,span,ratio);
+  const water=layer(0,0,span,span*.16);
+  for(const pen of [rays,embers,water])pen.translate(span/2,pen===water?span*.08:span/2);
+  rays.lineCap="round";rays.lineWidth=1.65;
+  for(const p of particles){
+    const dx=p.vx,dy=p.vy;
+    rays.strokeStyle=p.color;rays.beginPath();
+    rays.moveTo(dx*.88,dy*.88);rays.lineTo(dx,dy);rays.stroke();
+    rays.drawImage(p.sprite,dx-10,dy-10,20,20);
+    embers.globalAlpha=.5+rand()*.5;
+    embers.drawImage(p.sprite,dx-8,dy-8,16,16);
+    if(p.reflect){
+      water.fillStyle=p.color;
+      water.fillRect(dx,-dy*.16,6+rand()*7,1.3);
+      water.fillRect(dx-4,-dy*.16+3,4,1);
+    }
+  }
+  particles.length=0;
+  const group=document.createElement("div");
+  group.style.cssText="position:absolute;left:0;top:0;width:0;height:0";
+  group.append(rays.canvas,embers.canvas);
+  lights.append(group);
+  const reflection=group.cloneNode();
+  reflection.append(water.canvas);
+  lights.append(reflection);
+  function fly(pen,life,drag,strength){
+    const frames=Array.from({length:21},(_,i)=>{
+      const t=life*i/20;
+      const fall=24*t*t, expansion=1-Math.exp(-drag*t);
+      const shimmer=pen===rays?1:.8+.2*Math.cos(i*2.1);
+      return {transform:`translateY(${pen===water?-.16*fall:fall}px) scale(${expansion})`,
+        opacity:strength*shimmer*(1-i/20)};
+    });
+    return pen.canvas.animate(frames,{duration:life*1000,fill:"forwards"});
+  }
+  const animations=[fly(rays,1.15,2.65,1),fly(water,1.7,2.5,.5),fly(embers,1.95,2.25,1)];
+  return {shape,group,reflection,animations,size};
+}
+// Reuse the artwork and timelines. A repeated tap changes only placement and playback.
+function playShell(shell,x,y,size,age){
+  shells.push(shell);
+  // Retire only the oldest bloom when many bursts overlap.
+  const oldest=shells.at(-6);
+  if(oldest)for(const animation of oldest.animations){
+    if(animation.playState!=="finished")animation.finish();
+  }
+  const scale=size/shell.size;
+  shell.group.style.transform=`translate(${x}px,${y}px) scale(${scale})`;
+  shell.reflection.style.transform=`translate(${x}px,${horizon+(horizon-y)*.16}px) scale(${scale})`;
+  for(const animation of shell.animations){
+    animation.currentTime=age*1000;
+    animation.play();
+  }
+}
 function resize(){
   clearTimeout(resizeTimer);
   cancelAnimationFrame(raf);
+  for(const shell of shells)for(const animation of shell.animations)animation.cancel();
+  lights.replaceChildren();shells.length=0;
   if(scene==="letter")return;
   compact=mobile.matches;
+  layered=compact && !still && !!lights.animate;
   w=innerWidth;h=innerHeight;horizon=Math.floor(.844*h);
   headingTop=$(".year").getBoundingClientRect().top;
   const d=Math.min(devicePixelRatio,compact?1.25:2);
-  sky.width=w*d;sky.height=h*d;ctx.scale(d,d);
+  sky.width=layered?1:w*d;sky.height=layered?1:h*d;ctx.scale(d,d);
   background.width=w;background.height=h;
   nightLights();
+  if(layered)floatLights();
   for(let i=0;i<w*h/1800;i++){
     bg.fillStyle="rgba(255,230,220,"+(rand()*.8+.15)+")";
     const x=rand()*w,y=rand()*horizon;
@@ -243,12 +356,21 @@ function launchHeight(ratio){
 }
 function burst(x,y,initial=false,scale=1,group=1,index=0,shape="round"){
   if(!initial)playPop(scale,group,index);
-  const color=shape==="heart"?"#ff90cf":colors[Math.floor(rand()*colors.length)];
   const size=Math.min(w*.32,h*.27)*scale*(scene==="show"?1:w<700?.58:.78);
-  const density=compact?(lightweight?48:72):138;
-  const count=scene==="show"?Math.round(density*scale):compact?(lightweight?36:56):108;
-  const age=initial && (still || scene==="home") ? .58 : 0;
-  const limit=compact?(lightweight?180:360):1800;
+  const age=initial && (still || scene==="home") ? (layered?.32:.58) : 0;
+  if(layered){
+    const variants=shells.filter(s=>s.shape===shape);
+    const first=variants[0];
+    const maxCopies=shape==="round"?4:shape==="bloom"?3:2;
+    if(first && (variants.length>=maxCopies || first.animations[2].playState==="finished")){
+      shells.splice(shells.indexOf(first),1);
+      playShell(first,x,y,size,age);
+      return;
+    }
+  }
+  const color=shape==="heart"?"#ff90cf":colors[Math.floor(rand()*colors.length)];
+  const count=scene==="show"?Math.round((compact?88:138)*scale):compact?64:108;
+  const limit=compact?360:1800;
   if(particles.length+count>limit)particles.splice(0,particles.length+count-limit);
   for(let i=0;i<count;i++){
     const a=i*2*Math.PI/count, inner=i%4===0;
@@ -265,6 +387,7 @@ function burst(x,y,initial=false,scale=1,group=1,index=0,shape="round"){
     particles.push({x,y,vx:vx*reach*size,vy:vy*reach*size,age,
       life:1.25+rand()*1.15,color:tint,sprite:glows.get(tint),reflect:i%3===0});
   }
+  if(layered)playShell(makeShell(shape,size),x,y,size,age);
 }
 // Anchor each launch to the active recording, including after track changes.
 let lastCue=null;
@@ -286,6 +409,10 @@ function salvo(index,time,elapsed){
     }else{
       const t=1+elapsed/.62;
       if(t<0)continue;
+      if(layered){
+        if(lastCue<=time-.62)launchTrail(x,y,-elapsed*1000);
+        continue;
+      }
       const py=y+(horizon-y)*(1-t)**1.6;
       ctx.fillStyle="#ffca87";
       ctx.fillRect(x,py,2,12);
@@ -309,15 +436,12 @@ function render(now){
   if(document.hidden)return;
   if(!still)raf=requestAnimationFrame(render);
   const elapsed=last?now-last:0;
-  if(last && elapsed<(compact && !lightweight?15:32))return;
-  // Keep the cheaper tier for this visit once sustained frame drops are observed.
-  if(compact && !lightweight){
-    slowFrames=elapsed>38?slowFrames+1:Math.max(0,slowFrames-1);
-    if(slowFrames>=5)lightweight=true;
-  }
+  if(last && elapsed<(compact?15:32))return;
   const dt=Math.min(.1,elapsed/1000);last=now;
-  ctx.clearRect(0,0,w,h);
-  atmosphere(still?0:now/1000);
+  if(!layered){
+    ctx.clearRect(0,0,w,h);
+    atmosphere(still?0:now/1000);
+  }
   const synced=scene==="show" && !music.paused && !still;
   if(synced){
     rockets.length=0;
@@ -325,16 +449,19 @@ function render(now){
   }else lastCue=null;
   if(!synced && now>next&&!still){
     const x=scene==="show"?.09+rand()*.82:rand()<.5?.13:.87;
-    rockets.push({x:x*w,y:horizon,end:launchHeight(.13+rand()*.32)});
+    const end=launchHeight(.13+rand()*.32);
+    rockets.push({x:x*w,y:horizon,end});
+    if(layered)launchTrail(x*w,end,(horizon-end)*1000/(h*.92));
     next=now+(scene==="show"?360+rand()*510:2100);
   }
   if(!compact)ctx.globalCompositeOperation="lighter";
   for(const r of rockets){
     r.y-=dt*h*.92;
-    ctx.fillStyle="#ffd793";ctx.fillRect(r.x,r.y,2,12);
+    if(!layered){ctx.fillStyle="#ffd793";ctx.fillRect(r.x,r.y,2,12);}
     if(r.y<=r.end)burst(r.x,r.end,false,1,1,0,rand()<.4?"bloom":"round");
   }
   rockets=rockets.filter(r=>r.y>r.end);
+  if(layered)return;
   ctx.lineWidth=1.6;ctx.lineCap="round";
   let alive=0;
   for(const p of particles){
@@ -345,7 +472,7 @@ function render(now){
     const x=p.x+p.vx*a, y=p.y+p.vy*a+24*t*t;
     if(x < -12 || x>w+12 || y < -12 || y>h+12)continue;
     ctx.globalAlpha=Math.max(0,1-t/p.life)*(scene==="show"?1:.72)*(.85+.15*Math.cos(21*t+p.vx));
-    if(!compact || (t<.85 && (!lightweight || p.reflect))){
+    if(!compact || t<.85){
       const b=1-Math.exp(-1.8*t);
       ctx.strokeStyle=p.color;
       ctx.beginPath();ctx.moveTo(p.x+p.vx*b,p.y+p.vy*b+17*t*t);ctx.lineTo(x,y);ctx.stroke();

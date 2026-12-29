@@ -9,7 +9,25 @@ function playGreeting({name, text, music, still=false}, finish, action) {
 dialog{width:100%;height:100%;max-width:none;max-height:none;padding:0;border:0;margin:0;overflow:hidden;background:radial-gradient(ellipse,#300c24,#0b0410 62%,#050208);color:#fff0f6;font:15px system-ui}
 dialog[open]{display:grid;place-items:center}
 dialog::backdrop{background:#09030a}
-canvas{position:absolute;inset:0;width:100%;height:100%;transition:opacity .65s}
+dialog>canvas,.rain{position:absolute;inset:0;width:100%;height:100%;transition:opacity .65s}
+.rain{pointer-events:none;overflow:hidden;opacity:.32;contain:strict}
+.rain canvas{position:absolute;top:0}
+.letters{position:absolute;inset:0;pointer-events:none}
+.letters canvas{position:absolute}
+.dial{position:absolute;pointer-events:none;border:1.5px solid #ffe6a14d;border-radius:50%}
+.dial canvas{position:absolute;inset:-15px}
+.dial i{position:absolute;inset:-1.5px;border-radius:50%;animation:orbit 1s linear infinite}
+.dial i:before{content:"";position:absolute;left:calc(50% - 4px);top:-3px;width:8px;height:8px;border-radius:50%;background:#fff3ce;box-shadow:0 0 12px #ffba62}
+.dial div{position:absolute;inset:-1.5px;overflow:hidden;border-radius:50%}
+.dial div:before{content:"";position:absolute;inset:0;border:1.5px solid #ffdda1;border-radius:50%;animation:orbit 1s linear infinite}
+.dial .right{clip-path:inset(0 0 0 50%)}
+.dial .left{clip-path:inset(0 50% 0 0)}
+.dial .right:before,.dial .left:before{clip-path:inset(0 50% 0 0)}
+.dial .right:before{animation-name:firstHalf}
+.dial .left:before{animation-name:secondHalf}
+@keyframes orbit{to{transform:rotate(360deg)}}
+@keyframes firstHalf{50%,100%{transform:rotate(180deg)}}
+@keyframes secondHalf{0%,50%{transform:rotate(180deg)}100%{transform:rotate(360deg)}}
 .music-tools{position:absolute;left:16px;top:max(16px,env(safe-area-inset-top));z-index:5;display:flex;align-items:center;gap:8px}
 .petals{position:absolute;inset:0;overflow:hidden;pointer-events:none;opacity:0;transition:opacity .85s ease}
 .petals svg{position:absolute;top:-24px;overflow:visible;animation:fall linear infinite;animation-duration:var(--duration);animation-delay:var(--delay)}
@@ -118,7 +136,10 @@ p{font:clamp(16px,1.5vw,19px)/1.6 Lora,serif;white-space:pre-line;margin:0}
   <path id="spark" fill="#ffedac" d="M0-24Q2-2 19 0Q2 2 0 24Q-2 2-19 0Q-2-2 0-24"/>
   <path id="leaf" d="M0 0Q-7-25 27-33Q25-4 0 0" fill="#75965f"/>
 </defs></svg>
+<div class="rain" aria-hidden="true"></div>
 <canvas aria-hidden="true"></canvas>
+<div class="dial" hidden aria-hidden="true"><canvas></canvas><div class="right"></div><div class="left"></div><i></i></div>
+<div class="letters" aria-hidden="true"></div>
 <div class="petals" aria-hidden="true"></div>
 <div class="confetti" aria-hidden="true"></div>
 <button id="exit" aria-label="Đóng">×</button>
@@ -242,6 +263,8 @@ p{font:clamp(16px,1.5vw,19px)/1.6 Lora,serif;white-space:pre-line;margin:0}
   const mail=get("#mail"), paper=get("article"), skip=get("#skip"), main=get("main");
   const reducedMotion=matchMedia("(prefers-reduced-motion: reduce)");
   const compact=matchMedia("(pointer:coarse), (max-width:700px)").matches;
+  const rain=get(".rain"), layered=compact && !!rain.animate;
+  const dial=get(".dial"), letters=get(".letters");
   get("h2").textContent="Gửi " + (name || "cậu") + ",";
   get("#more").textContent=action;
   const chars=typeof Intl.Segmenter==="function" ?
@@ -261,11 +284,25 @@ p{font:clamp(16px,1.5vw,19px)/1.6 Lora,serif;white-space:pre-line;margin:0}
     }
     return image;
   });
-  let w,h,streams,dots,word,frame,t0,last,phase,typed,light,resizeTimer,settled;
+  let w,h,streams,dots,word,frame,t0,last,phase,typed,light,resizeTimer,settled,shownIndex;
+  function startRain(){
+    rain.replaceChildren();
+    if(!layered || still || reducedMotion.matches)return;
+    for(const col of streams){
+      const strip=col.image.cloneNode();
+      strip.getContext("2d").drawImage(col.image,0,0);
+      strip.style.left=col.x+"px";
+      rain.append(strip);
+      const duration=1000*(h+strip.height)/col.speed;
+      const fall=strip.animate([{transform:`translateY(${-strip.height}px)`},{transform:`translateY(${h}px)`}],
+        {duration,delay:-1000*col.offset/col.speed,iterations:Infinity});
+      if(phase==="typing" || phase==="done")fall.pause();
+    }
+  }
   function resize(){
     const scale=Math.min(devicePixelRatio,compact?1.25:2);
     w=box.clientWidth; h=box.clientHeight;
-    sky.width=w*scale; sky.height=h*scale;
+    sky.width=layered?1:w*scale; sky.height=layered?1:h*scale;
     ctx.scale(scale,scale);
     light=ctx.createLinearGradient(0,h*.31,0,h*.69);
     light.addColorStop(0,"#ffe5a0");light.addColorStop(.45,"#ffd9df");light.addColorStop(1,"#ff6ba7");
@@ -273,8 +310,23 @@ p{font:clamp(16px,1.5vw,19px)/1.6 Lora,serif;white-space:pre-line;margin:0}
     streams=Array.from({length:Math.ceil(w/gap)},(_,i)=>({
       image:strips[i%strips.length], x:i*gap+3, speed:85+Math.random()*85, offset:Math.random()*h
     }));
-    word=null;
-    if(compact && (phase==="typing" || phase==="done") && !still && !reducedMotion.matches)paint(performance.now()-startTime);
+    word=null;shownIndex=-1;
+    if(layered){
+      const side=2*dialRadius(), size=side+30;
+      dial.style.width=dial.style.height=side+"px";
+      const face=get(".dial canvas"), pen=face.getContext("2d");
+      face.width=face.height=size*2;
+      face.style.width=face.style.height=size+"px";
+      pen.translate(size,size);pen.scale(2,2);
+      pen.fillStyle="#ffdda199";
+      for(let i=0;i<60;i++){
+        const length=i%5?3:8;
+        pen.fillRect(-.7,-side/2-5-length,1.4,length);
+        pen.rotate(Math.PI/30);
+      }
+    }
+    if(phase)startRain();
+    if(!layered && compact && (phase==="typing" || phase==="done") && !still && !reducedMotion.matches)paint(performance.now()-startTime);
   }
   function scheduleResize(){
     clearTimeout(resizeTimer);
@@ -329,6 +381,44 @@ p{font:clamp(16px,1.5vw,19px)/1.6 Lora,serif;white-space:pre-line;margin:0}
     word=label;
   }
   function dialRadius(){return Math.min(w*.38,h*.32,205);}
+  // Split the sampled strokes into sparse groups. Each canvas is only as large
+  // as the word. At rest the groups align exactly, including all tone marks.
+  function assemble(ms,start,end){
+    if(!dots.length){letters.replaceChildren();return;}
+    const groups=10;
+    let left=w,top=h,right=0,bottom=0;
+    for(const dot of dots){
+      left=Math.min(left,dot[0]);top=Math.min(top,dot[1]);
+      right=Math.max(right,dot[0]);bottom=Math.max(bottom,dot[1]);
+    }
+    left=Math.floor(left)-1;top=Math.floor(top)-1;
+    const width=Math.ceil(right-left)+6,height=Math.ceil(bottom-top)+6;
+    for(const anim of letters.getAnimations({subtree:true}))anim.cancel();
+    const duration=end-start;
+    for(let i=0;i<groups;i++){
+      const image=letters.children[i] || document.createElement("canvas");
+      image.width=width*1.5;image.height=height*1.5;
+      image.style.cssText=`left:${left}px;top:${top}px;width:${width}px;height:${height}px`;
+      const pen=image.getContext("2d");
+      pen.scale(1.5,1.5);pen.translate(-left,-top);
+      pen.fillStyle=light;
+      pen.beginPath();
+      for(let j=i;j<dots.length;j+=groups){
+        const dot=dots[j];
+        pen.rect(dot[0],dot[1],dot[4],dot[4]);
+      }
+      pen.fill();
+      if(!image.parentNode)letters.append(image);
+      const a=i*2*Math.PI/groups,dist=(.22+Math.random()*.24)*Math.min(w,h);
+      const away=`translate(${dist*Math.cos(a)}px,${dist*Math.sin(a)}px)`;
+      image.animate([
+        {transform:away,opacity:0,easing:"ease-out"},
+        {transform:"translate(0,0)",opacity:1,offset:330/duration},
+        {transform:"translate(0,0)",opacity:1,offset:1-245/duration,easing:"ease-in"},
+        {transform:away,opacity:0}
+      ],{duration,delay:start-ms,fill:"both"});
+    }
+  }
   function countdown(progress){
     const r=dialRadius();
     const angle=Math.PI*2*progress-Math.PI/2;
@@ -350,6 +440,23 @@ p{font:clamp(16px,1.5vw,19px)/1.6 Lora,serif;white-space:pre-line;margin:0}
     ctx.restore();
   }
   function paint(ms){
+    if(layered && phase!=="intro")return;
+    if(phase==="intro" && ms>=10600){
+      phase="mail";mail.hidden=false;skip.hidden=true;sky.style.opacity=.5;
+      letters.replaceChildren();dial.hidden=true;
+      ctx.clearRect(0,0,w,h);
+      mail.focus();return;
+    }
+    const index=sequence.findLastIndex(([start])=>ms>=start);
+    const start=sequence[index]?.[0],end=sequence[index+1]?.[0] || 10600;
+    if(layered){
+      if(index<0 || shownIndex===index)return;
+      shownIndex=index;
+      targets(sequence[index][1]);
+      dial.hidden=index>=3;
+      assemble(ms,start,end);
+      return;
+    }
     ctx.clearRect(0,0,w,h);
     ctx.globalAlpha=phase==="intro" && ms>1200?.32:.55;
     for(const col of streams){
@@ -360,14 +467,10 @@ p{font:clamp(16px,1.5vw,19px)/1.6 Lora,serif;white-space:pre-line;margin:0}
       if(visible>0)ctx.drawImage(col.image,0,0,17,visible,col.x,top,17,visible);
     }
     ctx.globalAlpha=1;
-    if(phase!=="intro")return;
-    if(ms>=10600){phase="mail";mail.hidden=false;skip.hidden=true;sky.style.opacity=.5;mail.focus();return;}
-    const index=sequence.findLastIndex(([start])=>ms>=start);
-    if(index<0)return;
-    const [start,label]=sequence[index];
-    if(word!==label)targets(label);
-    const end=sequence[index+1]?.[0] || 10600;
+    if(phase!=="intro" || index<0)return;
     const spread=Math.max(0,1-(ms-start)/330,1-(end-ms)/245)**2;
+    const label=sequence[index][1];
+    if(word!==label)targets(label);
     if(index<3)countdown((ms-start)/(end-start));
     ctx.globalAlpha=1-spread;
     ctx.fillStyle=light;
@@ -407,7 +510,11 @@ p{font:clamp(16px,1.5vw,19px)/1.6 Lora,serif;white-space:pre-line;margin:0}
     box.classList.remove("opening");
     mail.hidden=true;paper.hidden=false;sky.style.opacity=.35;
     // Keep a still backdrop behind the paper while the petals and balloons move.
-    if(compact && !instant)paint(performance.now()-startTime);
+    if(layered){
+      letters.replaceChildren();dial.hidden=true;
+      rain.style.opacity=.19;
+      for(const animation of rain.getAnimations({subtree:true}))animation.pause();
+    }else if(compact && !instant)paint(performance.now()-startTime);
     skip.hidden=false;skip.textContent="Đọc ngay";
     box.classList.add("typing");
     main.scrollTop=0;typed=-1;
@@ -417,7 +524,7 @@ p{font:clamp(16px,1.5vw,19px)/1.6 Lora,serif;white-space:pre-line;margin:0}
   function tick(now){
     if(!box.open || reducedMotion.matches)return;
     frame=requestAnimationFrame(tick);
-    if(now-last<32)return;
+    if(now-last<(compact?15:32))return;
     last=now;
     const elapsed=now-t0;
     if(!compact || phase!=="typing")paint(now-startTime);
@@ -431,6 +538,9 @@ p{font:clamp(16px,1.5vw,19px)/1.6 Lora,serif;white-space:pre-line;margin:0}
     const instant=still || reducedMotion.matches;
     box.className=instant?"still":"";
     sky.style.opacity=1;
+    rain.style.opacity=.32;
+    word=null;shownIndex=-1;letters.replaceChildren();dial.hidden=true;
+    startRain();
     petals.replaceChildren();confetti.replaceChildren();
     ctx.clearRect(0,0,w,h);
     paper.hidden=mail.hidden=get("#again").hidden=get("#more").hidden=true;
