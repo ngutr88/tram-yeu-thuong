@@ -51,7 +51,8 @@ option{background:#211638}
 small{display:block;margin-top:16px;color:#ffe5ed;text-shadow:0 1px 5px #140018}
 section{margin:auto auto 0;padding:0 12px 5vh;pointer-events:none;text-shadow:0 2px 9px #11031a}
 section button{pointer-events:auto}
-section p{font-size:clamp(13px,1.5vw,16px)}
+section p{display:grid;font-size:clamp(13px,1.5vw,16px)}
+section p span{grid-area:1/1;align-self:center}
 h2{font:600 clamp(24px,4vw,46px) Lora,serif;overflow-wrap:anywhere;margin:0}
 @media(max-width:500px){form{padding:18px;grid-template-columns:1fr 112px;gap:16px 9px}input,select{padding:9px}header button{padding:10px 12px}input::placeholder{font-size:14px}section p{margin-bottom:14px}}
 @media(max-width:365px){form{grid-template-columns:1fr}}
@@ -155,7 +156,7 @@ html[data-still] *,html[data-still] *:after{animation:none!important;transition:
 /* Let the entire lantern sway as one layer without repainting the SVG filter. */
 html[data-lean] .tassel{animation:none}
 html[data-lean] .lantern{will-change:transform}
-/* Keep native button geometry and hit targets while the worker animates the artwork. */
+/* Animate the cached lantern independently of the fireworks canvas. */
 .header-art{position:absolute;pointer-events:none;top:0;left:0}
 .painted .lantern,.painted #music[aria-pressed=true] .meter i{
   visibility:hidden;animation:none;will-change:auto

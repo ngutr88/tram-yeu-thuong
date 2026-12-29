@@ -273,10 +273,21 @@ function createSecrets(lights,hint,playEffect){
     }
     prepareTimer=setTimeout(warm,450);
     if(show){
+      // Size the instruction area once, including wrapping on narrow phones.
+      // Changing a hint should not move the controls while a gesture is active.
+      const labels=clues.map((text,i)=>{
+        const label=document.createElement("span");
+        label.textContent=text;
+        if(i)label.style.visibility="hidden";
+        return label;
+      });
+      hint.replaceChildren(...labels);
       let index=0;
       hintTimer=setInterval(()=>{
         if(document.hidden)return;
-        hint.textContent=clues[++index%clues.length];
+        labels[index].style.visibility="hidden";
+        index=(index+1)%labels.length;
+        labels[index].style.visibility="visible";
       },6100);
     }
   }

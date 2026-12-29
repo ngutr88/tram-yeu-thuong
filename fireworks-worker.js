@@ -51,20 +51,6 @@ function paintShell(points){
 // Each worker owns a surface and receives only the reusable bitmaps it draws.
 const sprites=new Map(), effects=[];
 let sky,paused=false;
-let header;
-function drawHeader(now){
-  const {silk,image,pad}=header;
-  const x=image.width/2,t=-Math.cos(now*Math.PI/4800)*Math.PI/36;
-  const c=Math.cos(t),s=Math.sin(t);
-  // Skip redundant copies when the moving tip covers the same subpixel.
-  if(header.angle===undefined || Math.abs(header.angle-t)*(image.height-2*pad)>.45){
-    header.angle=t;
-    silk.setTransform(1,0,0,1,0,0);
-    silk.clearRect(0,0,image.width,image.height);
-    silk.setTransform(c,s,-s,c,x,pad);
-    silk.drawImage(image,-x,-pad);
-  }
-}
 // Install each sprite's complete transform in one call. Keep the unrotated
 // scale for the fireworks and text, including non-integer pixel densities.
 function place(x,y,angle,dir=1){
@@ -255,7 +241,6 @@ function startEffect(data){
   if(!paused && !frame)frame=requestAnimationFrame(draw);
 }
 function draw(now){
-  if(header)drawHeader(now);
   ctx.clearRect(0,0,w,h);
   if(sky)drawSky(now);
   while(active.length && now-active[0].start>=1800)active.shift();
@@ -293,11 +278,6 @@ self.onmessage=({data})=>{
     return;
   }
   if(data.sprite){sprites.set(data.sprite,data.bitmap);return;}
-  if(data.header){
-    const {lamp,image,pad}=data.header;
-    header={silk:lamp.getContext("2d"),image,pad};
-    return;
-  }
   if(data.sky)sky=data.sky;
   if(data.paused!==undefined)paused=data.paused;
   if(data.sky || data.paused!==undefined){

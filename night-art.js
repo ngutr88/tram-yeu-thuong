@@ -1,10 +1,10 @@
 "use strict";
 
-function createNightArt(sky,lights,surprises,playEffect,bloom){
+function createNightArt(sky,lights,surprises,playEffect,bloom,tapSky){
   const patterns=["heart","star","butterfly","planet","bloom","round"];
   const tau=Math.PI*2;
   const gold="#fff2c9",pink="#ff90cf",blue="#90e8ff";
-  let w,h,water,lean,show,stroke,dragged=false;
+  let w,h,water,lean,show,stroke,pressed;
   const flowers=[];
 
   // Exactly 100 samples per silhouette, shared by all three firework renderers.
@@ -119,16 +119,15 @@ function createNightArt(sky,lights,surprises,playEffect,bloom){
   // Send short line segments to the illustration layer when available.
   // Keep the original in-page canvas for the single-thread fallback.
   function begin(e){
-    if(!e.isPrimary)return;
-    dragged=false;
-    if(!show || e.button!==0 || e.clientY>=water)return;
+    if(!e.isPrimary || e.button!==0)return;
+    pressed=e.pointerId;
+    if(!show || e.clientY>=water)return;
     const x=e.clientX,y=e.clientY;
     stroke={id:e.pointerId,x,y,x0:x,y0:y,left:x,right:x,top:y,bottom:y,area:0};
     surprises.charge(e.clientX,e.clientY,()=>{
-      dragged=true;
       stroke.granted=true;
     });
-    sky.setPointerCapture(e.pointerId);
+    if(!sky.hasPointerCapture(e.pointerId))sky.setPointerCapture(e.pointerId);
   }
   const sparkle=document.createElement("canvas");
   sparkle.width=sparkle.height=32;
@@ -172,14 +171,25 @@ function createNightArt(sky,lights,surprises,playEffect,bloom){
     stroke.area+=(stroke.x-stroke.x0)*(y-stroke.y0)-(stroke.y-stroke.y0)*(x-stroke.x0);
     stroke.left=Math.min(stroke.left,x);stroke.right=Math.max(stroke.right,x);
     stroke.top=Math.min(stroke.top,y);stroke.bottom=Math.max(stroke.bottom,y);
-    stroke.x=x;stroke.y=y;dragged=true;
+    stroke.x=x;stroke.y=y;
   }
   function end(e){
-    if(!stroke || e.pointerId!==stroke.id)return;
+    if(e.pointerId!==pressed)return;
+    pressed=null;
+    if(!stroke){
+      if(e.type==="pointerup")tapSky(e);
+      return;
+    }
     surprises.cancelCharge();
+    if(!stroke.pen && !stroke.remote){
+      const tap=!stroke.granted && e.type==="pointerup";
+      stroke=null;
+      if(tap)tapSky(e);
+      return;
+    }
     const canvas=stroke.pen?.canvas;
     let flowering=false;
-    if((canvas || stroke.remote) && e.type==="pointerup"){
+    if(e.type==="pointerup"){
       const {x0,y0,left,right,top,bottom,area}=stroke;
       const dx=right-left,dy=bottom-top;
       const closed=Math.hypot(e.clientX-x0,e.clientY-y0)<Math.max(46,Math.min(dx,dy)*.46);
@@ -194,23 +204,25 @@ function createNightArt(sky,lights,surprises,playEffect,bloom){
     if(canvas)canvas.animate([{opacity:1},{opacity:1,offset:.46},{opacity:0}],
       {duration}).onfinish=()=>canvas.remove();
   }
-  sky.addEventListener("pointerdown",begin);
-  sky.addEventListener("pointermove",move);
-  sky.addEventListener("pointerup",end);
-  sky.addEventListener("pointercancel",end);
-  sky.addEventListener("lostpointercapture",end);
+  // Resolve a tap, hold or drawing on the same release. Some browsers
+  // suppress the click after drawing, so only use it for non-pointer input.
+  sky.addEventListener("pointerdown",begin,{passive:true});
+  sky.addEventListener("pointermove",move,{passive:true});
+  for(const type of ["pointerup","pointercancel","lostpointercapture"]){
+    sky.addEventListener(type,end,{passive:true});
+  }
+  sky.onclick=e=>{if(!window.PointerEvent || e.detail===0)tapSky(e);};
   sky.addEventListener("contextmenu",e=>{if(show)e.preventDefault();});
   return {
     point,release,lotus,flowers,sparkle,
     finale:i=>patterns[Math.abs(i)%patterns.length],
     randomShape:()=>Math.random()<.54?"round":patterns[Math.floor(Math.random()*patterns.length)],
-    finishStroke(){const result=dragged;dragged=false;return result;},
     reset(){
       flowers.length=0;
       recentLotus=null;
       surprises.reset();
       if(stroke && sky.hasPointerCapture(stroke.id))sky.releasePointerCapture(stroke.id);
-      stroke=null;dragged=false;show=false;sky.classList.remove("drawing");
+      stroke=null;pressed=null;show=false;sky.classList.remove("drawing");
     },
     decorate(bg,width,height,horizon,options){
       w=width;h=height;water=horizon;lean=options.lean;

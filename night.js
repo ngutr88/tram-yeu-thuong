@@ -201,11 +201,11 @@ function atmosphere(time){
 const lights=$("#lights");
 const surprises=createSurprises(lights,()=>card?.name,burst,playEffect);
 const secrets=createSecrets(lights,$("section p"),playEffect);
-const art=createNightArt(sky,lights,surprises,playEffect,secrets.flower);
+const art=createNightArt(sky,lights,surprises,playEffect,secrets.flower,tapSky);
 const shells=[];
 // Keep the regular layered renderer until the worker has its own working canvas.
-let fireworks,illustrations,workerReady=false;
-const workerURL="fireworks-worker.js?v=28";
+let fireworks,illustrations,lanternWorker,workerReady=false;
+const workerURL="fireworks-worker.js?v=29";
 const foreground=new Set(["moon","flower","dragon","shower","stroke"]);
 function renderer(key){
   return illustrations && foreground.has(key)?illustrations:fireworks;
@@ -283,28 +283,36 @@ async function prepareSprite(worker,key,source){
     sprites.add(key);
   }catch{ /* This browser can still animate the original SVG or canvas. */ }
 }
+function stopHeader(){
+  lanternWorker?.terminate();
+  lanternWorker=null;
+  $("header").classList.remove("painted");
+  $("#lucky .header-art")?.remove();
+}
+// Give the small, high-DPI lamp its own presentation cycle. A delayed lamp
+// frame should never hold up the whole sky or require layout on every tick.
 async function prepareHeader(worker){
-  if(!window.createImageBitmap)return;
   try{
     const silk=$(".lantern"),d=Math.min(3,devicePixelRatio);
     const pad=Math.ceil(30*d);
     const buffer=await rasterSVG(silk,Math.round(silk.clientWidth*d),Math.round(silk.clientHeight*d),pad,d);
+    if(worker!==fireworks)return;
     const image=await createImageBitmap(buffer);
     if(worker!==fireworks){image.close();return;}
-    function layer(width,height,inset){
-      const el=document.createElement("canvas");
-      el.width=width;el.height=height;
-      el.className="header-art";
-      el.setAttribute("aria-hidden","true");
-      el.style.cssText="width:"+width/d+"px;height:"+height/d+"px;left:"+(-inset/d)+"px;top:"+(-inset/d)+"px";
-      return el;
-    }
-    const silkLayer=layer(buffer.width,buffer.height,pad);
-    const lamp=silkLayer.transferControlToOffscreen();
-    worker.postMessage({header:{lamp,image,pad}},[lamp,image]);
-    $("#lucky").append(silkLayer);
-    $("header").classList.add("painted");
-  }catch{ /* Keep the native SVG and meter on browsers without transferable graphics. */ }
+    const layer=buffer.cloneNode();
+    layer.className="header-art";
+    layer.setAttribute("aria-hidden","true");
+    layer.style.cssText=`width:${buffer.width/d}px;height:${buffer.height/d}px;left:${-pad/d}px;top:${-pad/d}px`;
+    const canvas=layer.transferControlToOffscreen();
+    const lamp=lanternWorker=new Worker("lantern-worker.js?v=29");
+    lamp.onerror=()=>{if(lamp===lanternWorker)stopHeader();};
+    lamp.onmessage=()=>{
+      if(lamp!==lanternWorker)return;
+      $("#lucky").append(layer);
+      $("header").classList.add("painted");
+    };
+    lamp.postMessage({canvas,image,pad,paused:document.hidden},[canvas,image]);
+  }catch{if(worker===fireworks)stopHeader();}
 }
 function stopFireworks(restore=false){
   if(restore && sprites.has("sky")){
@@ -312,8 +320,7 @@ function stopFireworks(restore=false){
     for(const animation of ambientAnimations)animation.play();
   }
   ambient=[];ambientAnimations=[];cometImage=null;
-  $("header").classList.remove("painted");
-  for(const canvas of document.querySelectorAll(".header-art"))canvas.remove();
+  stopHeader();
   stopIllustrations();
   fireworks?.terminate();
   fireworks=null;workerReady=false;sentArtwork.clear();sprites.clear();
@@ -759,7 +766,6 @@ function render(now){
 let tap=0;
 function tapSky(e){
   if(scene==="letter" || (still && scene==="home"))return;
-  if(art.finishStroke())return;
   if(!still && secrets.tap(e.clientX,e.clientY,e.clientY>=horizon))return;
   if(!still && e.clientY>=horizon){
     art.release(e.clientX,e.clientY);
@@ -770,22 +776,6 @@ function tapSky(e){
   burst(e.clientX,e.clientY,still,scene==="home"?.75:1,1,0,shape);
   if(still){last=0;render(performance.now());}
 }
-// A browser can suppress the click immediately after drawing a constellation.
-// Handle the original release once, retaining click for non-pointer activation.
-if(window.PointerEvent){
-  let pressed;
-  sky.addEventListener("pointerdown",e=>{
-    if(e.isPrimary && e.button===0)pressed=e.pointerId;
-  });
-  sky.addEventListener("pointercancel",()=>{pressed=null;});
-  sky.addEventListener("pointerup",e=>{
-    if(e.pointerId===pressed){
-      pressed=null;
-      tapSky(e);
-    }
-  });
-}
-sky.onclick=e=>{if(!window.PointerEvent || e.detail===0)tapSky(e);};
 const motion=$("#motion");
 function syncMotion(){
   still=!effects || reduced.matches;
@@ -804,6 +794,7 @@ addEventListener("resize",()=>{
 document.addEventListener("visibilitychange",()=>{
   if(workerReady)fireworks.postMessage({paused:document.hidden});
   illustrations?.postMessage({paused:document.hidden});
+  lanternWorker?.postMessage({paused:document.hidden});
   cancelAnimationFrame(raf);
   clearTimeout(launchTimer);
   if(document.hidden){quietPops();return;}
