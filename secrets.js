@@ -172,9 +172,6 @@ function createSecrets(lights,hint,playEffect){
   const playing=new Map();
   const pending=new Set();
   let sendSprite,nextEntrance=0;
-  // Long flights share the sky surface. The two anchored illustrations can
-  // stay cached by the compositor, especially while the moon is stationary.
-  const useWorker=key=>key==="shower" || key==="dragon";
   function play(key,width,x,y,duration,frames,warm=false){
     const sheet=prepare(key);
     const height=width*sheet.height/sheet.width;
@@ -195,7 +192,7 @@ function createSecrets(lights,hint,playEffect){
       pending.add(timer);
     }else reveal();
     function reveal(){
-      if(useWorker(key) && playEffect(key,{width,height,x,y,duration,frames}))return;
+      if(playEffect(key,{width,height,x,y,duration,frames}))return;
       animateSheet(key,sheet,width,height,x,y,duration,frames);
     }
   }
@@ -212,8 +209,14 @@ function createSecrets(lights,hint,playEffect){
     players.set(key,flight);
     if(warm){flight.pause();flight.currentTime=0;}
   }
+  function maxWidth(key){
+    if(key==="moon" && moon)return Math.min(w*.49,h*.29,235,show?235:Math.max(108,(moon.y-60)*2.1));
+    if(key==="shower")return Math.min(w*1.12,h*.95,760);
+    if(key==="dragon")return show?Math.min(w*.76,h*.5,424):Math.min(w*.54,h*.18,240);
+    if(key==="flower")return Math.min(w*.83,h*.48,360)*1.25;
+  }
   function moonrise(warm=false){
-    const width=Math.min(w*.49,h*.29,235,show?235:Math.max(108,(moon.y-60)*2.1));
+    const width=maxWidth("moon");
     const x=Math.max(width*.5,moon.x);
     const y=show?Math.max(moon.y,width*.44+60):moon.y;
     play("moon",width,x,y,4600,[
@@ -228,13 +231,13 @@ function createSecrets(lights,hint,playEffect){
     ],warm);
   }
   function shower(){
-    const width=Math.min(w*1.12,h*.95,760);
+    const width=maxWidth("shower");
     play("shower",width,w*.55,h*.29,2100,[0,.21,.66,1].map(t=>[
       t,t===0 || t===1?0:1,width*(.7-1.4*t),width*(-.44+.8*t),1,0
     ]));
   }
   function ascend(){
-    const width=show?Math.min(w*.76,h*.5,424):Math.min(w*.54,h*.18,240);
+    const width=maxWidth("dragon");
     const span=(w+width)*.5;
     const frames=Array.from({length:31},(_,i)=>{
       const t=i/30,a=t*tau*1.6;
@@ -263,7 +266,7 @@ function createSecrets(lights,hint,playEffect){
     const jobs=show?["shower","flower","dragon","moon"]:["moon","shower","dragon"];
     function warm(){
       const key=jobs.shift(),sheet=prepare(key);
-      if(useWorker(key))sendSprite?.(key,sheet);
+      if(sendSprite)sendSprite(key,sheet);
       else if(key==="moon" && moon)moonrise(true);
       else if(key==="flower")flower(w/2,h*.4,165,true);
       if(jobs.length)prepareTimer=setTimeout(warm,180);
@@ -292,8 +295,8 @@ function createSecrets(lights,hint,playEffect){
     }
     return false;
   }
-  return {start,reset,tap,flower,attach(send){
+  return {start,reset,tap,flower,maxWidth,attach(send){
     sendSprite=send;
-    for(const [key,sheet] of art)if(useWorker(key))send(key,sheet);
+    for(const [key,sheet] of art)send(key,sheet);
   }};
 }

@@ -206,6 +206,31 @@ const shells=[];
 // Keep the regular layered renderer until the worker has its own working canvas.
 let fireworks,workerReady=false;
 const sentArtwork=new Set();
+const silhouettes=["heart","star","butterfly","planet"];
+const samples=new Map();
+function silhouette(shape){
+  if(!samples.has(shape))samples.set(shape,Array.from({length:100},(_,i)=>art.point(shape,i)));
+  return samples.get(shape);
+}
+// Warm only reusable artwork, one silhouette per idle task. A tap can still
+// supply the same samples immediately if the idle callback hasn't run yet.
+function warmFireworks(worker){
+  let slot=0;
+  function prepare(){
+    if(worker!==fireworks || document.hidden)return;
+    const shape=silhouettes[slot++],key=shape+"0";
+    if(!sentArtwork.has(key)){
+      worker.postMessage({key,points:silhouette(shape),prepare:true});
+      sentArtwork.add(key);
+    }
+    if(slot<silhouettes.length)schedule();
+  }
+  function schedule(){
+    if(window.requestIdleCallback)requestIdleCallback(prepare,{timeout:350});
+    else setTimeout(prepare,80);
+  }
+  schedule();
+}
 const sprites=new Set();
 let ambient=[],ambientAnimations=[],cometImage;
 function playEffect(effect,params){
@@ -215,29 +240,66 @@ function playEffect(effect,params){
 }
 // Decode the original vector artwork once, not on the first tap. The normal
 // DOM renderers remain available while preparing or if bitmap transfer fails.
+async function rasterSVG(source,width,height,padding=0,ratio=1){
+  const svg=source.cloneNode(true);
+  svg.setAttribute("width",width);
+  svg.setAttribute("height",height);
+  const image=new Image();
+  image.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(new XMLSerializer().serializeToString(svg));
+  await image.decode();
+  const buffer=document.createElement("canvas");
+  buffer.width=width+padding*2;buffer.height=height+padding*2;
+  const pen=buffer.getContext("2d");
+  if(padding){
+    pen.shadowColor="#ff401b55";pen.shadowOffsetY=4*ratio;pen.shadowBlur=22*ratio;
+  }
+  pen.drawImage(image,padding,padding);
+  return buffer;
+}
 async function prepareSprite(worker,key,source){
   if(!window.createImageBitmap || worker!==fireworks)return;
   try{
     let image=source();
     if(image instanceof SVGElement){
-      const svg=image.cloneNode(true);
-      const box=svg.viewBox.baseVal;
+      const box=image.viewBox.baseVal;
       const width=key==="lotus"?Math.min(68,w*.14):Math.min(168,w*.27,h*.19);
-      svg.setAttribute("width",Math.ceil(width*2.5));
-      svg.setAttribute("height",Math.ceil(width*2.5*box.height/box.width));
-      image=new Image();
-      image.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(new XMLSerializer().serializeToString(svg));
-      await image.decode();
-      const buffer=document.createElement("canvas");
-      buffer.width=image.width;buffer.height=image.height;
-      buffer.getContext("2d").drawImage(image,0,0);
-      image=buffer;
+      image=await rasterSVG(image,Math.ceil(width*2.5),Math.ceil(width*2.5*box.height/box.width));
     }
-    const bitmap=await createImageBitmap(image);
+    // Sample the large illustrations once at their peak on-screen dimensions.
+    // Preserve the full resolution of artwork that still needs to grow.
+    const target=secrets.maxWidth(key);
+    const pixels=target && Math.ceil(target*lights.querySelector(".bursts").width/w);
+    const options=pixels && pixels<image.width ? {
+      resizeWidth:pixels,resizeHeight:Math.ceil(pixels*image.height/image.width),resizeQuality:"high"
+    }:undefined;
+    const bitmap=await createImageBitmap(image,options);
     if(worker!==fireworks){bitmap.close();return;}
     worker.postMessage({sprite:key,bitmap},[bitmap]);
     sprites.add(key);
   }catch{ /* This browser can still animate the original SVG or canvas. */ }
+}
+async function prepareHeader(worker){
+  if(!window.createImageBitmap)return;
+  try{
+    const silk=$(".lantern"),d=Math.min(3,devicePixelRatio);
+    const pad=Math.ceil(30*d);
+    const buffer=await rasterSVG(silk,Math.round(silk.clientWidth*d),Math.round(silk.clientHeight*d),pad,d);
+    const image=await createImageBitmap(buffer);
+    if(worker!==fireworks){image.close();return;}
+    function layer(width,height,inset){
+      const el=document.createElement("canvas");
+      el.width=width;el.height=height;
+      el.className="header-art";
+      el.setAttribute("aria-hidden","true");
+      el.style.cssText="width:"+width/d+"px;height:"+height/d+"px;left:"+(-inset/d)+"px;top:"+(-inset/d)+"px";
+      return el;
+    }
+    const silkLayer=layer(buffer.width,buffer.height,pad);
+    const lamp=silkLayer.transferControlToOffscreen();
+    worker.postMessage({header:{lamp,image,pad}},[lamp,image]);
+    $("#lucky").append(silkLayer);
+    $("header").classList.add("painted");
+  }catch{ /* Keep the native SVG and meter on browsers without transferable graphics. */ }
 }
 function stopFireworks(restore=false){
   if(restore && sprites.has("sky")){
@@ -245,6 +307,8 @@ function stopFireworks(restore=false){
     for(const animation of ambientAnimations)animation.play();
   }
   ambient=[];ambientAnimations=[];cometImage=null;
+  $("header").classList.remove("painted");
+  for(const canvas of document.querySelectorAll(".header-art"))canvas.remove();
   fireworks?.terminate();
   fireworks=null;workerReady=false;sentArtwork.clear();sprites.clear();
   lights.querySelector(".bursts")?.remove();
@@ -260,6 +324,7 @@ async function prepareSky(worker){
     flowers:art.flowers
   }});
   sprites.add("sky");
+  prepareHeader(worker);
   // Read animations before changing styles to avoid repeated synchronous layout.
   ambientAnimations=ambient.flatMap(node=>node.getAnimations());
   for(const animation of ambientAnimations)animation.pause();
@@ -275,7 +340,7 @@ function startFireworks(){
     canvas.width=Math.round(w*density);canvas.height=Math.round(h*density);
     canvas.style.cssText="inset:0;width:100%;height:100%";
     const surface=canvas.transferControlToOffscreen();
-    const worker=fireworks=new Worker("fireworks-worker.js?v=26");
+    const worker=fireworks=new Worker("fireworks-worker.js?v=27");
     worker.onmessage=event=>{
       if(worker!==fireworks)return;
       if(event.data!=="ready"){stopFireworks();return;}
@@ -284,6 +349,7 @@ function startFireworks(){
       sprites.add("charge");sprites.add("cancelCharge");sprites.add("trail");
       prepareSprite(worker,"koi",surprises.fish);
       prepareSky(worker);
+      if(scene==="show")warmFireworks(worker);
       secrets.attach((key,canvas)=>{
         if(!sprites.has(key))prepareSprite(worker,key,()=>canvas);
       });
@@ -495,8 +561,10 @@ function burst(x,y,initial=false,scale=1,group=1,index=0,shape="round"){
   const age=initial && (still || scene==="home") ? (layered?.32:.58) : 0;
   const special=shape!=="round" && shape!=="bloom";
   const key=workerReady ? shape+(special?0:Math.floor(rand()*3)) : null;
-  if(workerReady && sentArtwork.has(key)){
-    fireworks.postMessage({key,x,y,size,age});
+  if(workerReady && (special || sentArtwork.has(key))){
+    const points=sentArtwork.has(key)?undefined:silhouette(shape);
+    fireworks.postMessage({key,x,y,size,age,points});
+    sentArtwork.add(key);
     return;
   }
   if(layered && !workerReady){
@@ -518,16 +586,12 @@ function burst(x,y,initial=false,scale=1,group=1,index=0,shape="round"){
     const a=i*2*Math.PI/count, inner=i%4===0;
     let vx=Math.cos(a),vy=Math.sin(a);
     let reach=inner?.52:.83+rand()*.32;
-    if(shape==="heart"){
-      vx=Math.sin(a)**3;
-      vy=-(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a)+2)/16;
-      reach=inner?.64:1;
-    }else if(shape==="bloom"){
+    if(shape==="bloom"){
       reach=inner?.3:.48+.57*Math.abs(Math.sin(2.5*a));
     }
     let tint=inner || i%7===0?"#fff2c9":color;
-    if(special && shape!=="heart"){
-      [vx,vy,tint]=art.point(shape,i);
+    if(special){
+      [vx,vy,tint]=silhouette(shape)[i];
       reach=1;
     }
     if(points)points[i]=[vx*reach,vy*reach,tint];

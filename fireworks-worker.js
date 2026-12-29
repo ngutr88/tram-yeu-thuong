@@ -41,6 +41,20 @@ function paintShell(points){
 // original SVGs arrive as reusable transparent bitmaps.
 const sprites=new Map(), effects=[];
 let sky,paused=false;
+let header;
+function drawHeader(now){
+  const {silk,image,pad}=header;
+  const x=image.width/2,t=-Math.cos(now*Math.PI/4800)*Math.PI/36;
+  const c=Math.cos(t),s=Math.sin(t);
+  // Skip redundant copies when the moving tip covers the same subpixel.
+  if(header.angle===undefined || Math.abs(header.angle-t)*(image.height-2*pad)>.45){
+    header.angle=t;
+    silk.setTransform(1,0,0,1,0,0);
+    silk.clearRect(0,0,image.width,image.height);
+    silk.setTransform(c,s,-s,c,x,pad);
+    silk.drawImage(image,-x,-pad);
+  }
+}
 // Install each sprite's complete transform in one call. Keep the unrotated
 // scale for the fireworks and text, including non-integer pixel densities.
 function place(x,y,angle,dir=1){
@@ -136,9 +150,16 @@ function drawEffect(b,age){
     const a=b.frames[b.step],z=b.frames[b.step+1];
     const u=(t-a[0])/(z[0]-a[0]),v=1-u;
     const scale=v*a[4]+u*z[4],width=b.width*scale,height=b.height*scale;
-    place(b.x+v*a[2]+u*z[2],b.y+v*a[3]+u*z[3],(v*a[5]+u*z[5])*Math.PI/180);
     ctx.globalAlpha=v*a[1]+u*z[1];
-    ctx.drawImage(image,-width/2,-height/2,width,height);
+    const x=b.x+v*a[2]+u*z[2],y=b.y+v*a[3]+u*z[3];
+    if(b.effect==="moon" && b.step===2 && Math.abs(image.width-width*sx)<1){
+      // The rabbit rests on its cloud between the entrance and exit.
+      ctx.setTransform(1,0,0,1,0,0);
+      ctx.drawImage(image,Math.round((x-width/2)*sx),Math.round((y-height/2)*sy));
+    }else{
+      place(x,y,(v*a[5]+u*z[5])*Math.PI/180);
+      ctx.drawImage(image,-width/2,-height/2,width,height);
+    }
     restoreScale();
     return;
   }
@@ -186,6 +207,7 @@ function startEffect(data){
   if(!paused && !frame)frame=requestAnimationFrame(draw);
 }
 function draw(now){
+  if(header)drawHeader(now);
   ctx.clearRect(0,0,w,h);
   if(sky)drawSky(now);
   while(active.length && now-active[0].start>=1800)active.shift();
@@ -222,6 +244,11 @@ self.onmessage=({data})=>{
     return;
   }
   if(data.sprite){sprites.set(data.sprite,data.bitmap);return;}
+  if(data.header){
+    const {lamp,image,pad}=data.header;
+    header={silk:lamp.getContext("2d"),image,pad};
+    return;
+  }
   if(data.sky)sky=data.sky;
   if(data.paused!==undefined)paused=data.paused;
   if(data.sky || data.paused!==undefined){
@@ -232,6 +259,7 @@ self.onmessage=({data})=>{
   if(data.effect){startEffect(data);return;}
   const {key,points,x,y,size,age}=data;
   if(points)artwork.set(key,paintShell(points));
+  if(data.prepare)return;
   if(active.length>=5)active.shift();
   active.push({...artwork.get(key),x,y,size,start:performance.now()-age*1000});
   if(!paused && !frame)frame=requestAnimationFrame(draw);

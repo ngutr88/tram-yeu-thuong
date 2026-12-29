@@ -9,6 +9,11 @@ function createNightArt(sky,lights,surprises,playEffect,bloom){
 
   // Exactly 100 samples per silhouette, shared by all three firework renderers.
   function point(shape,i){
+    if(shape==="heart"){
+      const a=i*tau/100,r=i%4===0?.64:1;
+      return [r*Math.sin(a)**3,-r*(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a)+2)/16,
+        i%4===0 || i%7===0?gold:pink];
+    }
     if(shape==="star"){
       const k=i%10/10,n=Math.floor(i/10);
       const a=n*tau/10-Math.PI/2,b=a+tau/10;
