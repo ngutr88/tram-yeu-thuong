@@ -198,7 +198,8 @@ function atmosphere(time){
 }
 // On phones the compositor moves small luminous layers, leaving the full sky untouched.
 const lights=$("#lights");
-const art=createNightArt(sky,lights);
+const surprises=createSurprises(lights,()=>card?.name,burst);
+const art=createNightArt(sky,lights,surprises);
 const shells=[];
 // Keep the regular layered renderer until the worker has its own working canvas.
 let fireworks,workerReady=false;
@@ -365,7 +366,7 @@ function resize(){
   compact=mobile.matches;
   layered=compact && !still && !!lights.animate;
   lean=layered && leanEffects;
-  $("section p").textContent=still?"Chạm để chọn vị trí pháo hoa":"Chạm để bắn pháo hoa · Kéo để vẽ chòm sao";
+  $("section p").textContent=still?"Chạm để chọn vị trí pháo hoa":"Chạm bắn pháo hoa · Kéo vẽ sao · Giữ để ước";
   document.documentElement.toggleAttribute("data-lean",lean);
   w=innerWidth;h=innerHeight;horizon=Math.floor(.844*h);
   headingTop=$(".year").getBoundingClientRect().top;
@@ -583,7 +584,7 @@ function render(now){
   ctx.globalAlpha=1;ctx.globalCompositeOperation="source-over";
 }
 let tap=0;
-sky.onclick=e=>{
+function tapSky(e){
   if(scene==="letter" || (still && scene==="home"))return;
   if(art.finishStroke())return;
   if(!still && e.clientY>=horizon){
@@ -594,7 +595,23 @@ sky.onclick=e=>{
   if(still)particles=[];
   burst(e.clientX,e.clientY,still,scene==="home"?.75:1,1,0,shape);
   if(still){last=0;render(performance.now());}
-};
+}
+// A browser can suppress the click immediately after drawing a constellation.
+// Handle the original release once, retaining click for non-pointer activation.
+if(window.PointerEvent){
+  let pressed;
+  sky.addEventListener("pointerdown",e=>{
+    if(e.isPrimary && e.button===0)pressed=e.pointerId;
+  });
+  sky.addEventListener("pointercancel",()=>{pressed=null;});
+  sky.addEventListener("pointerup",e=>{
+    if(e.pointerId===pressed){
+      pressed=null;
+      tapSky(e);
+    }
+  });
+}
+sky.onclick=e=>{if(!window.PointerEvent || e.detail===0)tapSky(e);};
 const motion=$("#motion");
 function syncMotion(){
   still=!effects || reduced.matches;

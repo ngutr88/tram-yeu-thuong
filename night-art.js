@@ -1,6 +1,6 @@
 "use strict";
 
-function createNightArt(sky,lights){
+function createNightArt(sky,lights,surprises){
   const patterns=["heart","star","butterfly","planet","bloom","round"];
   const tau=Math.PI*2;
   const gold="#fff2c9",pink="#ff90cf",blue="#90e8ff";
@@ -94,6 +94,7 @@ function createNightArt(sky,lights){
     if(temporary)drift.onfinish=()=>flower.remove();
   }
   function release(x,y){
+    if(sky.animate)surprises.koi(x,water,show);
     if(!sky.animate || lights.querySelectorAll(".lotus").length>=7)return;
     const surface=Math.max(show && w<640?h*.968:water+8,Math.min(h-12,y));
     const ring=document.createElement("span");
@@ -107,9 +108,14 @@ function createNightArt(sky,lights){
   // Only allocate the drawing surface during a gesture. Draw each segment
   // once and let the compositor fade the completed constellation.
   function begin(e){
+    if(!e.isPrimary)return;
     dragged=false;
-    if(!show || !e.isPrimary || e.button!==0 || e.clientY>=water)return;
+    if(!show || e.button!==0 || e.clientY>=water)return;
     stroke={id:e.pointerId,x:e.clientX,y:e.clientY};
+    surprises.charge(e.clientX,e.clientY,()=>{
+      dragged=true;
+      stroke.granted=true;
+    });
     sky.setPointerCapture(e.pointerId);
   }
   function drawStar(pen,x,y){
@@ -124,10 +130,11 @@ function createNightArt(sky,lights){
     pen.fillRect(x-8,y+5,2,2);
   }
   function move(e){
-    if(!stroke || stroke.id!==e.pointerId)return;
+    if(!stroke || stroke.id!==e.pointerId || stroke.granted)return;
     const x=e.clientX,y=Math.min(e.clientY,water);
     if(Math.hypot(x-stroke.x,y-stroke.y)<(lean?29:22))return;
     if(!stroke.pen){
+      surprises.cancelCharge();
       lights.querySelector(".constellation")?.remove();
       const canvas=document.createElement("canvas");
       canvas.className="constellation";canvas.width=w;canvas.height=water;
@@ -144,6 +151,7 @@ function createNightArt(sky,lights){
   }
   function end(e){
     if(!stroke || e.pointerId!==stroke.id)return;
+    surprises.cancelCharge();
     const canvas=stroke.pen?.canvas;
     stroke=null;
     if(canvas)canvas.animate([{opacity:1},{opacity:1,offset:.46},{opacity:0}],
@@ -154,12 +162,14 @@ function createNightArt(sky,lights){
   sky.addEventListener("pointerup",end);
   sky.addEventListener("pointercancel",end);
   sky.addEventListener("lostpointercapture",end);
+  sky.addEventListener("contextmenu",e=>{if(show)e.preventDefault();});
   return {
     point,release,
     finale:i=>patterns[Math.abs(i)%patterns.length],
     randomShape:()=>Math.random()<.54?"round":patterns[Math.floor(Math.random()*patterns.length)],
     finishStroke(){const result=dragged;dragged=false;return result;},
     reset(){
+      surprises.reset();
       if(stroke && sky.hasPointerCapture(stroke.id))sky.releasePointerCapture(stroke.id);
       stroke=null;dragged=false;show=false;sky.classList.remove("drawing");
     },
