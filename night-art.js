@@ -116,8 +116,8 @@ function createNightArt(sky,lights,surprises,playEffect,bloom){
     floatLotus(x,surface,Math.min(68,w*.14),0,true);
   }
 
-  // Only allocate the drawing surface during a gesture. Draw each segment
-  // once and let the compositor fade the completed constellation.
+  // Send short line segments to the illustration layer when available.
+  // Keep the original in-page canvas for the single-thread fallback.
   function begin(e){
     if(!e.isPrimary)return;
     dragged=false;
@@ -149,8 +149,11 @@ function createNightArt(sky,lights,surprises,playEffect,bloom){
     if(!stroke || stroke.id!==e.pointerId || stroke.granted)return;
     const x=e.clientX,y=Math.min(e.clientY,water);
     if(Math.hypot(x-stroke.x,y-stroke.y)<(lean?29:22))return;
-    if(!stroke.pen){
+    if(!stroke.pen && !stroke.remote){
       surprises.cancelCharge();
+      stroke.remote=playEffect("stroke",{start:true,x:stroke.x,y:stroke.y});
+    }
+    if(!stroke.remote && !stroke.pen){
       lights.querySelector(".constellation")?.remove();
       const canvas=document.createElement("canvas");
       canvas.className="constellation";canvas.width=w;canvas.height=water;
@@ -159,9 +162,12 @@ function createNightArt(sky,lights,surprises,playEffect,bloom){
       stroke.pen.strokeStyle="#ffe5aecc";
       stroke.pen.drawImage(sparkle,stroke.x-16,stroke.y-16);
     }
-    const pen=stroke.pen;
-    pen.beginPath();pen.moveTo(stroke.x,stroke.y);pen.lineTo(x,y);pen.stroke();
-    pen.drawImage(sparkle,x-16,y-16);
+    if(stroke.remote)playEffect("stroke",{x,y});
+    else{
+      const pen=stroke.pen;
+      pen.beginPath();pen.moveTo(stroke.x,stroke.y);pen.lineTo(x,y);pen.stroke();
+      pen.drawImage(sparkle,x-16,y-16);
+    }
     // Signed polygon area distinguishes a loop from a line traced back and forth.
     stroke.area+=(stroke.x-stroke.x0)*(y-stroke.y0)-(stroke.y-stroke.y0)*(x-stroke.x0);
     stroke.left=Math.min(stroke.left,x);stroke.right=Math.max(stroke.right,x);
@@ -173,7 +179,7 @@ function createNightArt(sky,lights,surprises,playEffect,bloom){
     surprises.cancelCharge();
     const canvas=stroke.pen?.canvas;
     let flowering=false;
-    if(canvas && e.type==="pointerup"){
+    if((canvas || stroke.remote) && e.type==="pointerup"){
       const {x0,y0,left,right,top,bottom,area}=stroke;
       const dx=right-left,dy=bottom-top;
       const closed=Math.hypot(e.clientX-x0,e.clientY-y0)<Math.max(46,Math.min(dx,dy)*.46);
@@ -182,9 +188,11 @@ function createNightArt(sky,lights,surprises,playEffect,bloom){
         flowering=true;
       }
     }
+    const duration=flowering?520:1750;
+    if(stroke.remote)playEffect("stroke",{duration});
     stroke=null;
     if(canvas)canvas.animate([{opacity:1},{opacity:1,offset:.46},{opacity:0}],
-      {duration:flowering?520:1750}).onfinish=()=>canvas.remove();
+      {duration}).onfinish=()=>canvas.remove();
   }
   sky.addEventListener("pointerdown",begin);
   sky.addEventListener("pointermove",move);
@@ -193,7 +201,7 @@ function createNightArt(sky,lights,surprises,playEffect,bloom){
   sky.addEventListener("lostpointercapture",end);
   sky.addEventListener("contextmenu",e=>{if(show)e.preventDefault();});
   return {
-    point,release,lotus,flowers,
+    point,release,lotus,flowers,sparkle,
     finale:i=>patterns[Math.abs(i)%patterns.length],
     randomShape:()=>Math.random()<.54?"round":patterns[Math.floor(Math.random()*patterns.length)],
     finishStroke(){const result=dragged;dragged=false;return result;},

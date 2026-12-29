@@ -2,7 +2,7 @@
 
 // Draw a burst once at a reference radius. Reuse those pixels for each frame,
 // including the moving, vertically compressed highlights below the skyline.
-const radius=136, side=344, artwork=new Map(), glows=new Map(), active=[];
+const radius=136, artwork=new Map(), glows=new Map(), active=[];
 let ctx,w,h,horizon,sx,sy,frame=0;
 function glow(color){
   if(!glows.has(color)){
@@ -19,10 +19,21 @@ function glow(color){
   return glows.get(color);
 }
 function paintShell(points){
-  const rays=new OffscreenCanvas(side,side), water=new OffscreenCanvas(side,58);
+  // Keep the full glow and a guard pixel for bilinear sampling. The outline
+  // is often much shorter than it is wide (for example the ringed planet).
+  let left=0,right=0,top=0,bottom=0;
+  for(const [vx,vy] of points){
+    left=Math.min(left,vx);right=Math.max(right,vx);
+    top=Math.min(top,vy);bottom=Math.max(bottom,vy);
+  }
+  const x0=Math.floor(left*radius)-12,y0=Math.floor(top*radius)-12;
+  const width=Math.ceil(right*radius)+12-x0,height=Math.ceil(bottom*radius)+12-y0;
+  const waterTop=Math.floor(-bottom*radius*.16)-2;
+  const rays=new OffscreenCanvas(width,height);
+  const water=new OffscreenCanvas(width,Math.ceil(-top*radius*.16)+3-waterTop);
   const pen=rays.getContext("2d"), river=water.getContext("2d");
-  pen.translate(side/2,side/2);
-  river.translate(side/2,29);
+  pen.translate(-x0,-y0);
+  river.translate(-x0,-waterTop);
   pen.lineCap="round";
   pen.lineWidth=1.8;
   for(const [vx,vy,color] of points){
@@ -35,10 +46,9 @@ function paintShell(points){
     river.fillStyle=color;
     river.fillRect(x,-y*.16,3+Math.random()*7,1);
   }
-  return {rays,water};
+  return {rays,water,x0,y0,waterTop};
 }
-// One presentation surface for concurrent touch effects and fireworks. The
-// original SVGs arrive as reusable transparent bitmaps.
+// Each worker owns a surface and receives only the reusable bitmaps it draws.
 const sprites=new Map(), effects=[];
 let sky,paused=false;
 let header;
@@ -194,7 +204,45 @@ function drawEffect(b,age){
   }
 }
 const lifetimes={charge:520,koi:2110,lotus:4600};
+// Draw a segment only when the pointer moves. Composite just the inked
+// rectangle, then release the scratch canvas as soon as the trail fades.
+let ink;
+function trace(data){
+  const {x,y}=data;
+  if(data.start){
+    const canvas=ink?.canvas || new OffscreenCanvas(w,horizon);
+    const pen=canvas.getContext("2d");
+    pen.clearRect(0,0,w,horizon);
+    pen.strokeStyle="#ffe5aecc";
+    ink={canvas,pen,x,y,left:x,right:x,top:y,bottom:y};
+  }else if(!ink)return;
+  else if(data.duration){
+    ink.start=performance.now();ink.duration=data.duration;
+    return;
+  }else{
+    const {pen}=ink;
+    pen.beginPath();pen.moveTo(ink.x,ink.y);pen.lineTo(x,y);pen.stroke();
+    ink.left=Math.min(ink.left,x);ink.right=Math.max(ink.right,x);
+    ink.top=Math.min(ink.top,y);ink.bottom=Math.max(ink.bottom,y);
+    ink.x=x;ink.y=y;
+  }
+  ink.pen.drawImage(sprites.get("stroke"),x-16,y-16);
+}
+function drawInk(now){
+  const t=ink.duration?(now-ink.start)/ink.duration:0;
+  if(t>=1){ink=null;return;}
+  const x=Math.max(0,Math.floor(ink.left)-16),y=Math.max(0,Math.floor(ink.top)-16);
+  const width=Math.min(w,Math.ceil(ink.right)+16)-x;
+  const height=Math.min(horizon,Math.ceil(ink.bottom)+16)-y;
+  ctx.globalAlpha=Math.min(1,(1-t)/.54);
+  ctx.drawImage(ink.canvas,x,y,width,height,x,y,width,height);
+}
 function startEffect(data){
+  if(data.effect==="stroke"){
+    trace(data);
+    if(!paused && !frame)frame=requestAnimationFrame(draw);
+    return;
+  }
   const now=performance.now();
   if(data.effect==="cancelCharge"){
     const index=effects.findIndex(b=>b.effect==="charge");
@@ -215,13 +263,13 @@ function draw(now){
     const b=active[i], t=Math.max(0,(now-b.start)/1000);
     if(t>=1.8)continue;
     const scale=(1-Math.exp(-2.65*t))*b.size/radius;
-    const d=side*scale, y=b.y+24*t*t;
-    const left=b.x-d/2;
+    const d=b.rays.width*scale, y=b.y+24*t*t;
+    const left=b.x+b.x0*scale;
     ctx.globalAlpha=(1-t/1.8)*(.94+.06*Math.cos(17*t));
-    ctx.drawImage(b.rays,left,y-d/2,d,d);
+    ctx.drawImage(b.rays,left,y+b.y0*scale,d,b.rays.height*scale);
     ctx.globalAlpha*=.46;
     const ripple=5*Math.sin(t*9);
-    ctx.drawImage(b.water,left+ripple,horizon+(horizon-y)*.16-29*scale,d,58*scale);
+    ctx.drawImage(b.water,left+ripple,horizon+(horizon-y)*.16+b.waterTop*scale,d,b.water.height*scale);
   }
   let alive=0;
   for(const effect of effects){
@@ -231,7 +279,8 @@ function draw(now){
     effects[alive++]=effect;
   }
   effects.length=alive;
-  frame=sky || active.length || alive?requestAnimationFrame(draw):0;
+  if(ink)drawInk(now);
+  frame=sky || active.length || alive || ink?.duration?requestAnimationFrame(draw):0;
 }
 self.onmessage=({data})=>{
   if(data.canvas){
@@ -239,7 +288,7 @@ self.onmessage=({data})=>{
     w=data.width;h=data.height;horizon=data.horizon;
     sx=data.canvas.width/w;sy=data.canvas.height/h;
     restoreScale();
-    paintRings();
+    if(!data.overlay)paintRings();
     self.postMessage(typeof requestAnimationFrame==="function"?"ready":"unsupported");
     return;
   }

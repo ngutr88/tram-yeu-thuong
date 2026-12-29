@@ -204,7 +204,12 @@ const secrets=createSecrets(lights,$("section p"),playEffect);
 const art=createNightArt(sky,lights,surprises,playEffect,secrets.flower);
 const shells=[];
 // Keep the regular layered renderer until the worker has its own working canvas.
-let fireworks,workerReady=false;
+let fireworks,illustrations,workerReady=false;
+const workerURL="fireworks-worker.js?v=28";
+const foreground=new Set(["moon","flower","dragon","shower","stroke"]);
+function renderer(key){
+  return illustrations && foreground.has(key)?illustrations:fireworks;
+}
 const sentArtwork=new Set();
 const silhouettes=["heart","star","butterfly","planet"];
 const samples=new Map();
@@ -235,7 +240,7 @@ const sprites=new Set();
 let ambient=[],ambientAnimations=[],cometImage;
 function playEffect(effect,params){
   if(!workerReady || !sprites.has(effect))return false;
-  fireworks.postMessage({effect,...params});
+  renderer(effect).postMessage({effect,...params});
   return true;
 }
 // Decode the original vector artwork once, not on the first tap. The normal
@@ -273,8 +278,8 @@ async function prepareSprite(worker,key,source){
       resizeWidth:pixels,resizeHeight:Math.ceil(pixels*image.height/image.width),resizeQuality:"high"
     }:undefined;
     const bitmap=await createImageBitmap(image,options);
-    if(worker!==fireworks){bitmap.close();return;}
-    worker.postMessage({sprite:key,bitmap},[bitmap]);
+    if(worker!==fireworks || (key==="stroke" && !illustrations)){bitmap.close();return;}
+    renderer(key).postMessage({sprite:key,bitmap},[bitmap]);
     sprites.add(key);
   }catch{ /* This browser can still animate the original SVG or canvas. */ }
 }
@@ -309,6 +314,7 @@ function stopFireworks(restore=false){
   ambient=[];ambientAnimations=[];cometImage=null;
   $("header").classList.remove("painted");
   for(const canvas of document.querySelectorAll(".header-art"))canvas.remove();
+  stopIllustrations();
   fireworks?.terminate();
   fireworks=null;workerReady=false;sentArtwork.clear();sprites.clear();
   lights.querySelector(".bursts")?.remove();
@@ -330,6 +336,29 @@ async function prepareSky(worker){
   for(const animation of ambientAnimations)animation.pause();
   for(const node of ambient)node.style.display="none";
 }
+function stopIllustrations(){
+  illustrations?.terminate();
+  illustrations=null;
+  for(const key of foreground)sprites.delete(key);
+  lights.querySelector(".illustrations")?.remove();
+}
+// Large translucent pictures and the continuous fireworks can rasterize
+// independently. This surface sleeps between gestures and never owns the UI.
+function startIllustrations(canvas){
+  if(scene!=="show")return;
+  try{
+    const layer=canvas.cloneNode();
+    layer.className="illustrations";
+    const surface=layer.transferControlToOffscreen();
+    const worker=illustrations=new Worker(workerURL+"&overlay=1");
+    const fallback=()=>{if(worker===illustrations)stopIllustrations();};
+    worker.onerror=fallback;
+    worker.onmessage=event=>{if(event.data!=="ready")fallback();};
+    worker.postMessage({canvas:surface,width:w,height:h,horizon,overlay:true},[surface]);
+    if(document.hidden)worker.postMessage({paused:true});
+    lights.append(layer);
+  }catch{stopIllustrations();}
+}
 function startFireworks(){
   if(!lean || location.protocol==="file:" || !window.Worker || !window.OffscreenCanvas ||
     !HTMLCanvasElement.prototype.transferControlToOffscreen)return;
@@ -340,7 +369,7 @@ function startFireworks(){
     canvas.width=Math.round(w*density);canvas.height=Math.round(h*density);
     canvas.style.cssText="inset:0;width:100%;height:100%";
     const surface=canvas.transferControlToOffscreen();
-    const worker=fireworks=new Worker("fireworks-worker.js?v=27");
+    const worker=fireworks=new Worker(workerURL);
     worker.onmessage=event=>{
       if(worker!==fireworks)return;
       if(event.data!=="ready"){stopFireworks();return;}
@@ -349,6 +378,7 @@ function startFireworks(){
       sprites.add("charge");sprites.add("cancelCharge");sprites.add("trail");
       prepareSprite(worker,"koi",surprises.fish);
       prepareSky(worker);
+      if(illustrations)prepareSprite(worker,"stroke",()=>art.sparkle);
       if(scene==="show")warmFireworks(worker);
       secrets.attach((key,canvas)=>{
         if(!sprites.has(key))prepareSprite(worker,key,()=>canvas);
@@ -357,6 +387,7 @@ function startFireworks(){
     worker.onerror=()=>{if(worker===fireworks)stopFireworks(true);};
     worker.postMessage({canvas:surface,width:w,height:h,horizon},[surface]);
     lights.append(canvas);
+    startIllustrations(canvas);
   }catch{stopFireworks();}
 }
 function layer(x,y,width,height=width,ratio=1){
@@ -772,6 +803,7 @@ addEventListener("resize",()=>{
 });
 document.addEventListener("visibilitychange",()=>{
   if(workerReady)fireworks.postMessage({paused:document.hidden});
+  illustrations?.postMessage({paused:document.hidden});
   cancelAnimationFrame(raf);
   clearTimeout(launchTimer);
   if(document.hidden){quietPops();return;}
