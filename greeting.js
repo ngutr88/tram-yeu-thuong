@@ -12,7 +12,7 @@ if(!leanEffects && matchMedia("(pointer:coarse), (max-width:700px)").matches){
   });
 }
 // A self-contained presentation shared by the standalone card and the editor.
-function playGreeting({name, text, music, still=false}, finish, action) {
+function playGreeting({name, text, music, still=false, prepareShow, revealSky}, finish, action) {
   const host = document.createElement("div");
   const root = host.attachShadow({mode:"open"});
   root.innerHTML = `
@@ -21,6 +21,8 @@ function playGreeting({name, text, music, still=false}, finish, action) {
 dialog{width:100%;height:100%;max-width:none;max-height:none;padding:0;border:0;margin:0;overflow:hidden;background:radial-gradient(ellipse,#300c24,#0b0410 62%,#050208);color:#fff0f6;font:15px system-ui}
 dialog[open]{display:grid;place-items:center}
 dialog::backdrop{background:#09030a}
+dialog.leaving::backdrop{background:transparent}
+dialog.leaving{pointer-events:none}
 dialog>canvas,.rain{position:absolute;inset:0;width:100%;height:100%;transition:opacity .65s}
 .rain{pointer-events:none;overflow:hidden;opacity:.32;contain:strict}
 .rain canvas{position:absolute;top:0}
@@ -697,6 +699,7 @@ ${["pink","yellow"].map((color,i)=>`<svg class="corner ${i?"bottom":""}" viewBox
     clearLetters();
     ctx.clearRect(0,0,w,h);
     mail.focus();
+    prepareShow?.();
   }
   function countdown(progress){
     const r=dialRadius();
@@ -804,6 +807,7 @@ ${["pink","yellow"].map((color,i)=>`<svg class="corner ${i?"bottom":""}" viewBox
   }
   function showLetter(instant){
     phase="typing"; t0=performance.now();
+    prepareShow?.();
     updateScrollHint();
     flock.replaceChildren();
     halo.setAttribute("hidden","");
@@ -871,7 +875,17 @@ ${["pink","yellow"].map((color,i)=>`<svg class="corner ${i?"bottom":""}" viewBox
     }else showLetter(false);
   };
   get("#again").onclick=start;
-  get("#more").onclick=()=>box.close("continue");
+  get("#more").onclick=()=>{
+    if(phase!=="done")return;
+    if(!box.animate || still || reducedMotion.matches || !revealSky?.()){
+      box.close("continue");
+      return;
+    }
+    phase="leaving";
+    box.classList.add("leaving");
+    const fade=box.animate([{opacity:1},{opacity:0}],{duration:220,easing:"ease-out",fill:"forwards"});
+    fade.onfinish=fade.oncancel=()=>box.close("continue");
+  };
   get("#exit").onclick=()=>box.close();
   const stop=()=>box.close();
   box.onclose=()=>{

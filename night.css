@@ -167,6 +167,9 @@ html[data-still] *,html[data-still] *:after{animation:none!important;transition:
 /* Let the entire lantern sway as one layer without repainting the SVG filter. */
 html[data-lean] .tassel{animation:none}
 html[data-lean] .lantern{will-change:transform}
+/* Lay out the controls behind the modal before the first firework. */
+html[data-staged] :is(header,section){visibility:hidden}
+html[data-staged] :is(header,section) *{animation-play-state:paused!important}
 /* Animate the cached lantern independently of the fireworks canvas. */
 .header-art{position:absolute;pointer-events:none;top:0;left:0}
 .painted .lantern,.painted #music[aria-pressed=true] .meter i{

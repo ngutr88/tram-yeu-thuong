@@ -50,9 +50,8 @@ function quietPops(){
   activePops.clear();
   lastPop=-1;
 }
-music.addEventListener("pause",quietPops);
 function playPop(size,group,index){
-  if(!pop || fx.state!=="running" || music.paused || music.muted || document.hidden)return;
+  if(!pop || fx.state!=="running" || scene==="letter" || still || music.muted || document.hidden)return;
   const now=fx.currentTime;
   // Stagger the transients and keep simultaneous shells below the vocal.
   if(index===0){
@@ -63,29 +62,82 @@ function playPop(size,group,index){
   const source=fx.createBufferSource(), gain=fx.createGain();
   source.buffer=pop;
   source.playbackRate.value=.92+Math.random()*.18;
-  gain.gain.value=.28*music.volume*Math.min(size,1)/Math.sqrt(group);
+  const level=music.paused ? .22 : .28*music.volume;
+  gain.gain.value=level*Math.min(size,1)/Math.sqrt(group);
   source.connect(gain).connect(fx.destination);
   activePops.add(source);
   source.onended=()=>{activePops.delete(source);source.disconnect();gain.disconnect();};
   source.start(now+index*.035);
 }
+// Prepare the next sky underneath the opaque letter, but don't launch anything
+// or advance a soundtrack cue until the recipient actually opens the show.
+let reading=false,prepared=false,prepTimer,prepIdle,flights=[];
+function cancelPreparation(){
+  clearTimeout(prepTimer);
+  if(prepIdle!==undefined)window.cancelIdleCallback?.(prepIdle);
+  prepTimer=prepIdle=undefined;
+}
+function stageControls(staged){
+  document.documentElement.toggleAttribute("data-staged",staged);
+  $("header").hidden=!staged && scene==="letter";
+  $("section").hidden=!staged && scene!=="show";
+}
+function prepareShow(){
+  reading=true;
+  if(scene!=="letter" || prepared || prepTimer!==undefined || prepIdle!==undefined ||
+     still || !mobile.matches || !leanEffects || !lights.animate || document.hidden)return;
+  function build(){
+    prepIdle=undefined;
+    if(scene!=="letter" || document.hidden || still || !mobile.matches)return;
+    stageControls(true);
+    buildSky();
+    flySwallows(lights,"sky",true);
+    flights=Array.from(lights.querySelectorAll(".swallow"),bird=>bird.getAnimations()[0]).filter(Boolean);
+    for(const flight of flights)flight.pause();
+    prepared=true;
+  }
+  prepTimer=setTimeout(()=>{
+    prepTimer=undefined;
+    if(window.requestIdleCallback)prepIdle=requestIdleCallback(build,{timeout:650});
+    else build();
+  },500);
+}
 function setScene(next){
-  if(scene==="show")quietPops();
+  const reuse=next==="show" && prepared && w===innerWidth && h===innerHeight && !still;
+  cancelPreparation();
+  reading=false;
+  if(scene==="show" || next==="letter")quietPops();
   scene=next;
-  $("header").hidden=next==="letter";
+  lights.hidden=next==="letter";
+  stageControls(false);
   $("main").hidden=next!=="home";
-  $("section").hidden=next!=="show";
   sky.style.cursor=next==="show"?"crosshair":"default";
-  scrollTo(0,0);
-  resize();
+  if(scrollY)scrollTo(0,0);
+  if(reuse){
+    clearTimeout(resizeTimer);
+    prepared=false;
+    fireworks?.postMessage({paused:document.hidden});
+    lanternWorker?.postMessage({paused:document.hidden});
+    for(const flight of flights)flight.play();
+    flights=[];
+    launchScene();
+  }else{
+    resize();
+    if(next==="show" && !still)flySwallows(lights,"sky",lean);
+  }
+  if(next==="show" && music.paused)playPop(1,1,0);
 }
 function letter(){
   setScene("letter");
-  playGreeting({...card, still},proceed=>{
+  function revealSky(){
+    if(!prepared || still)return false;
+    setScene("show");
+    return true;
+  }
+  playGreeting({...card, still, prepareShow, revealSky},proceed=>{
     muted=music.paused;
     syncMusic();
-    setScene(proceed?"show":"home");
-    if(proceed && !still)flySwallows(lights,"sky",lean);
+    if(scene==="letter")setScene(proceed?"show":"home");
   },"Ngắm pháo hoa");
 }
 form.onsubmit=e=>{
@@ -313,7 +365,7 @@ async function prepareHeader(worker){
       $("#lucky").append(layer);
       $("header").classList.add("painted");
     };
-    lamp.postMessage({canvas,image,pad,paused:document.hidden},[canvas,image]);
+    lamp.postMessage({canvas,image,pad,paused:document.hidden || scene==="letter"},[canvas,image]);
   }catch{if(worker===fireworks)stopHeader();}
 }
 function stopFireworks(restore=false){
@@ -330,7 +382,7 @@ function stopFireworks(restore=false){
 }
 async function prepareSky(worker){
   const lotus=prepareSprite(worker,"lotus",()=>art.lotus);
-  if(scene!=="show" || !lights.getAnimations)return;
+  if(scene==="home" || !lights.getAnimations)return;
   await Promise.all([lotus,prepareSprite(worker,"lantern",()=>lantern),prepareSprite(worker,"comet",()=>cometImage)]);
   if(worker!==fireworks || !["lotus","lantern","comet"].every(key=>sprites.has(key)))return;
   worker.postMessage({sky:{
@@ -354,7 +406,7 @@ function stopIllustrations(){
 // Large translucent pictures and the continuous fireworks can rasterize
 // independently. This surface sleeps between gestures and never owns the UI.
 function startIllustrations(canvas){
-  if(scene!=="show")return;
+  if(scene==="home")return;
   try{
     const layer=canvas.cloneNode();
     layer.className="illustrations";
@@ -383,12 +435,12 @@ function startFireworks(){
       if(worker!==fireworks)return;
       if(event.data!=="ready"){stopFireworks();return;}
       workerReady=true;
-      if(document.hidden)worker.postMessage({paused:true});
+      if(document.hidden || scene==="letter")worker.postMessage({paused:true});
       sprites.add("charge");sprites.add("cancelCharge");sprites.add("trail");
       prepareSprite(worker,"koi",surprises.fish);
       prepareSky(worker);
       if(illustrations || sharedSurface)prepareSprite(worker,"stroke",()=>art.sparkle);
-      if(scene==="show")warmFireworks(worker);
+      if(scene!=="home")warmFireworks(worker);
       secrets.attach((key,canvas)=>{
         if(!sprites.has(key))prepareSprite(worker,key,()=>canvas);
       });
@@ -431,7 +483,7 @@ function floatLights(){
     const frames=Array.from({length:41},(_,i)=>{
       const t=i/40, wave=Math.sin(t*.67/l.speed+l.offset*18);
       const rise=t*.78*h;
-      const brightness=scene==="show"?.55:Math.min(1,Math.max(.22,(headingTop-.75*h+rise)/48));
+      const brightness=scene!=="home"?.55:Math.min(1,Math.max(.22,(headingTop-.75*h+rise)/48));
       return {opacity:brightness*Math.min(1,t*8,(1-t)*8),
         transform:`translate(${wave*Math.min(20,w*.03)}px,${-rise}px) rotate(${wave*.16}rad)`};
     });
@@ -532,6 +584,9 @@ function playShell(shell,x,y,size,age){
   }
 }
 function resize(){
+  cancelPreparation();
+  prepared=false;
+  flights=[];
   clearTimeout(resizeTimer);
   clearTimeout(launchTimer);
   cancelAnimationFrame(raf);
@@ -540,26 +595,35 @@ function resize(){
   art.reset();
   for(const shell of shells)for(const animation of shell.animations)animation.cancel();
   lights.replaceChildren();shells.length=0;
-  if(scene==="letter")return;
+  if(scene==="letter"){
+    stageControls(false);
+    if(reading)prepareShow();
+    return;
+  }
+  buildSky();
+  launchScene();
+}
+function buildSky(){
+  const show=scene!=="home";
   compact=mobile.matches;
   layered=compact && !still && !!lights.animate;
   lean=layered && leanEffects;
   $("section p").textContent=still?"Chạm để chọn vị trí pháo hoa":"Chạm bắn pháo hoa · Kéo vẽ sao · Giữ để ước";
   document.documentElement.toggleAttribute("data-lean",lean);
   w=innerWidth;h=innerHeight;horizon=Math.floor(.844*h);
-  headingTop=$(".year").getBoundingClientRect().top;
+  headingTop=show?0:$(".year").getBoundingClientRect().top;
   const d=Math.min(devicePixelRatio,compact?1.25:2);
   sky.width=layered?1:w*d;sky.height=layered?1:h*d;ctx.scale(d,d);
   background.width=w;background.height=h;
   nightLights();
-  if(!still)secrets.start(w,h,moon,scene==="show");
-  art.decorate(bg,w,h,horizon,{lean,still,show:scene==="show"});
+  if(!still)secrets.start(w,h,moon,show);
+  art.decorate(bg,w,h,horizon,{lean,still,show});
   if(layered){
     floatLights();
-    if(lean && scene==="show")ambient=Array.from(lights.children);
+    if(lean && show)ambient=Array.from(lights.children);
     startFireworks();
-    if(lean && !sharedSurface && scene==="show")document.fonts.ready.then(()=>{
-      if(lean && scene==="show")surprises.prepareWish();
+    if(lean && !sharedSurface && show)document.fonts.ready.then(()=>{
+      if(lean && scene!=="home")surprises.prepareWish();
     });
   }
   for(let i=0;i<w*h/1800;i++){
@@ -586,6 +650,8 @@ function resize(){
     bg.fillStyle=rand()<.4?"#ffc88e50":"#e18be32b";
     bg.fillRect(x,horizon+(h-horizon)*rand()**2,rand()*16,1);
   }
+}
+function launchScene(){
   particles=[];rockets=[];last=next=0;
   lastCue = null;
   if(scene!=="show" || still){
@@ -798,12 +864,13 @@ addEventListener("resize",()=>{
   resizeTimer=setTimeout(resize,120);
 });
 document.addEventListener("visibilitychange",()=>{
-  if(workerReady)fireworks.postMessage({paused:document.hidden});
+  if(workerReady)fireworks.postMessage({paused:document.hidden || scene==="letter"});
   illustrations?.postMessage({paused:document.hidden});
-  lanternWorker?.postMessage({paused:document.hidden});
+  lanternWorker?.postMessage({paused:document.hidden || scene==="letter"});
   cancelAnimationFrame(raf);
   clearTimeout(launchTimer);
   if(document.hidden){quietPops();return;}
+  if(scene==="letter" && reading)prepareShow();
   if(scene!=="letter"){last=0;lastCue=null;render(performance.now());}
 });
 reduced.addEventListener("change",syncMotion);
