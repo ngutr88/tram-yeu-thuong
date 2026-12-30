@@ -46,6 +46,11 @@ input::placeholder{color:#cfbfd6}
 option{background:#211638}
 .primary{position:relative;overflow:hidden;grid-column:1/-1;background:linear-gradient(115deg,#ffd6c0,#ff9dbf);border:0;color:#51132e;font-size:17px;font-weight:650;padding:15px}
 .primary span{display:inline-block;margin-left:6px}
+.letter-icon{width:24px;height:24px;vertical-align:middle;overflow:visible;margin:-4px 6px 0 0}
+.letter-icon .lid{transform-origin:14px 11px;transform:scaleY(-.88)}
+.letter-icon .love{opacity:0;transform:translateY(5px) scale(.4);transform-origin:14px 10px}
+form:valid .lid{transform:scaleY(1)}
+form:valid .love{transform:translateY(-4px);opacity:1}
 .primary:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 37%,#fff8,transparent 63%);transform:translateX(-100%)}
 .primary:hover{background:#ffd8df}
 small{display:block;margin-top:16px;color:#ffe5ed;text-shadow:0 1px 5px #140018}
@@ -146,6 +151,12 @@ input:focus,select:focus{background:#ffbfda18;border-color:var(--rose)}
   button,.primary span,#motion svg{transition:transform .15s var(--ease)}
   button:active{transform:scale(.96)}
   .primary:after{animation:sheen 6s 1s ease-in-out infinite}
+  .letter-icon .lid{transition:transform .24s var(--ease)}
+  form:valid .love{transition:opacity .16s .12s,transform .3s .1s cubic-bezier(.2,1.55,.45,1)}
+  form:valid .letter-icon{animation:ready .3s ease-out}
+  #packet[open] .fold span{animation:stamp .3s .48s backwards}
+  #packet[open] .slip h2{animation:enter .3s .56s backwards}
+  #packet[open] .slip p{animation:enter .3s .66s backwards}
   @media(hover:hover){
     .primary:hover span,.primary:focus-visible span{transform:translateX(5px)}
     #motion:hover svg{transform:rotate(20deg)}
@@ -164,6 +175,8 @@ html[data-lean] .lantern{will-change:transform}
 /* The four bars share one transparent 3x, 60 Hz sprite animation. */
 .painted #music[aria-pressed=true] .meter{background:url(assets/meter.png) center/100% 100% no-repeat}
 @keyframes enter{from{opacity:0;transform:translateY(8px)}}
+@keyframes ready{35%{transform:rotate(-12deg)}72%{transform:rotate(7deg)}}
+@keyframes stamp{from{opacity:0;transform:scale(1.45) rotate(-24deg)}65%{transform:scale(.92)}}
 @keyframes glint{50%{opacity:.55;transform:rotate(45deg) scale(.72)}}
 @keyframes pulse{from{transform:scaleY(.22)}to{transform:scaleY(1)}}
 @keyframes sheen{0%{transform:translateX(-100%)}16%,100%{transform:translateX(100%)}}

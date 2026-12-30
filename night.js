@@ -85,6 +85,7 @@ function letter(){
     muted=music.paused;
     syncMusic();
     setScene(proceed?"show":"home");
+    if(proceed && !still)flySwallows(lights,"sky",lean);
   },"Ngắm pháo hoa");
 }
 form.onsubmit=e=>{

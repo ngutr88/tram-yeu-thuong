@@ -9,14 +9,15 @@
 function openLegacy(){if (/(?:^#|&)(?:gui|mau)=/.test(location.hash)) location.replace("tao-thiep.html"+location.hash);}
 openLegacy();addEventListener("hashchange",openLegacy);
 </script>
-<link rel="stylesheet" href="night.css?v=29">
+<link rel="stylesheet" href="night.css?v=30">
 <script defer src="playlist.js?v=18"></script>
-<script defer src="greeting.js?v=23"></script>
+<script defer src="swallows.js?v=30"></script>
+<script defer src="greeting.js?v=30"></script>
 <script defer src="wishes.js?v=1"></script>
 <script defer src="surprises.js?v=25"></script>
 <script defer src="secrets.js?v=29"></script>
 <script defer src="night-art.js?v=29"></script>
-<script defer src="night.js?v=29"></script>
+<script defer src="night.js?v=30"></script>
 </head>
 <body>
 <canvas class="skyline" aria-hidden="true"></canvas>
@@ -75,7 +76,17 @@ openLegacy();addEventListener("hashchange",openLegacy);
 <form autocomplete="off">
 <label>Tên của bạn<input required maxlength="36" placeholder="Tên hoặc biệt danh" pattern=".*\S.*"></label>
 <label>Tuổi<select required><option value="">Chọn tuổi</option></select></label>
-<button class="primary">Nhận lời chúc <span aria-hidden="true">→</span></button>
+<button class="primary">
+  <svg class="letter-icon" viewBox="0 0 28 28" aria-hidden="true">
+    <g stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" fill="none">
+      <path d="M3 11 14 3 25 11" class="lid"/>
+      <path d="M3 11V24H25V11L14 18Z"/>
+      <path d="M3 24 11 16M25 24 17 16"/>
+    </g>
+    <path class="love" d="M14 14C1 5 11 1 14 6C17 1 27 5 14 14" fill="currentColor"/>
+  </svg>
+  Nhận lời chúc <span aria-hidden="true">→</span>
+</button>
 </form>
 <small></small>
 </main>

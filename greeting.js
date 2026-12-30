@@ -69,7 +69,17 @@ nav{position:absolute;bottom:max(5%,env(safe-area-inset-bottom));display:flex;ga
 #mail span{display:block;margin-top:18px;letter-spacing:.04em}
 .halo{position:absolute;width:min(93vw,530px,85vh);pointer-events:none;animation:orbit 48s linear infinite}
 .halo[hidden]{display:none}
-.opening .halo{opacity:0;transition:opacity .28s}
+.opening .halo,.opening .flock{opacity:0;transition:opacity .28s}
+.flock{position:absolute;inset:0;pointer-events:none}
+#address{font:italic 600 20px Lora,serif;fill:#922442;text-anchor:middle}
+#mail:not([hidden]) #address{animation:appear .3s .32s backwards}
+#wave{transform-origin:150px 149px;animation:sealWave 2.2s .42s infinite}
+.opening #wave{display:none}
+@keyframes sealWave{
+  0%{transform:scale(.9);opacity:0}
+  9%{opacity:1}
+  45%,100%{transform:scale(1.9);opacity:0}
+}
 #flap,#lining{transform-origin:150px 66px}
 #lining{transform:scaleY(0)}
 #seal{transform-origin:150px 151px;animation:heartbeat 2.2s ease-in-out infinite}
@@ -83,8 +93,22 @@ nav{position:absolute;bottom:max(5%,env(safe-area-inset-bottom));display:flex;ga
 @keyframes vanish{from{opacity:1}to{opacity:0;transform:translateY(8px)}}
 .confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .confetti svg{position:absolute;left:50%;top:50%;width:var(--size);overflow:visible;animation:scatter 1.15s ease-out both}
+.touch-bloom{position:absolute;pointer-events:none;width:86px;height:86px;margin:-43px;overflow:visible}
+.touch-bloom .flower{animation:touchFlower 1.1s both}
+.touch-bloom .rays{animation:touchRays .9s both}
+@keyframes touchFlower{
+  from{transform:scale(.15) rotate(-48deg);opacity:0}
+  25%{transform:scale(1);opacity:1}
+  58%{opacity:1}
+  to{transform:translateY(-24px) scale(.7) rotate(48deg);opacity:0}
+}
+@keyframes touchRays{
+  from{transform:scale(.2);opacity:0}
+  24%{opacity:1}
+  to{transform:scale(1.6) rotate(35deg);opacity:0}
+}
 .balloons{transform-origin:114px 255px;animation:rock 3.8s ease-in-out infinite alternate}
-.corner use{transform-origin:24px 16px;animation:blossom .3s .3s backwards}
+.corner>use{transform-origin:24px 16px;animation:blossom .3s .3s backwards}
 button:active:not(#mail){transform:scale(.97)}
 #more:not([hidden]),#again:not([hidden]){animation:appear .24s ease-out both}
 @keyframes appear{from{opacity:0;transform:translateY(6px)}}
@@ -98,11 +122,26 @@ button:active:not(#mail){transform:scale(.97)}
   100%{opacity:0;transform:translate(calc(1.08 * var(--x)),calc(var(--y) + 52px)) rotate(220deg) scale(.5)}
 }
 article{width:min(82vw,820px);position:relative;animation:arrive .7s both;isolation:isolate}
-article:before,article:after{content:"";position:absolute;inset:0;background:#ffe7ec;border-radius:16px;transform:rotate(-6deg);z-index:-1;box-shadow:0 10px 32px #0003}
+article:before,article:after{content:"";position:absolute;inset:0;background:#ffe7ec;border-radius:16px;transform:rotate(-6deg);z-index:-1;box-shadow:0 10px 32px #0003;animation:fan .38s .22s backwards}
 article:after{background:#fff6f6;transform:rotate(3deg)}
+@keyframes fan{from{transform:rotate(0)}}
+article h1,article h2{animation:appear .3s .18s backwards}
+article h2{animation-delay:.28s}
 section{position:relative;display:flex;align-items:center;background:linear-gradient(115deg,#fff,#fff7f5);border-radius:16px;box-shadow:0 12px 42px #4c0d2529;outline:1px dashed #d5869299;outline-offset:-13px;padding:32px 5% 32px 2%;min-height:min(48vh,435px);color:#502335;text-align:center}
 .corner{position:absolute;top:0;right:0;width:40px!important;height:40px!important}
 .corner.bottom{inset:auto auto 0 0;transform:rotate(180deg)}
+.corner{overflow:visible;pointer-events:none}
+.sprig{display:none;transform-origin:24px 16px}
+.complete .sprig{display:block;animation:grow .35s ease-out backwards}
+.sprig g{transform-box:fill-box;transform-origin:center;animation:blossom .3s .12s backwards}
+.sprig g:last-child{animation-delay:.28s}
+@keyframes grow{from{opacity:0;transform:scale(.15)}}
+@media(max-height:540px){.sprig{scale:.72}}
+#lid-ribbon{transform-origin:112px 256px}
+#gift.revealed #lid-ribbon{transform:translate(-11px,-42px) rotate(-17deg);transition:transform .3s cubic-bezier(.2,1.5,.4,1)}
+#gift:not(.revealed) #lid-ribbon{transition:transform .22s ease-in}
+#gift.revealed .balloons{animation:lift .38s ease-out both}
+@keyframes lift{55%{transform:translateY(-26px) rotate(6deg)}to{transform:translateY(-14px) rotate(-4deg)}}
 #gift{position:relative;display:block;width:29%;flex:none;padding:0;border:0;background:transparent;color:#a21c40;border-radius:16px}
 #gift>svg{width:100%;display:block;overflow:visible}
 #gift:focus-visible{outline:2px solid currentColor;outline-offset:3px}
@@ -119,7 +158,12 @@ section{position:relative;display:flex;align-items:center;background:linear-grad
   25%{opacity:1}
   100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(var(--angle)) scale(1.3)}
 }
-main{width:71%;max-height:54dvh;overflow:auto;scrollbar-width:thin;overflow-wrap:anywhere;padding:0 2%}
+.message{width:71%;position:relative;min-width:0}
+main{max-height:54dvh;overflow:auto;scrollbar-width:thin;overflow-wrap:anywhere;padding:0 2.8%}
+.unread main{mask-image:linear-gradient(#000 calc(100% - 32px),transparent)}
+.unread:after{content:"";position:absolute;bottom:-8px;left:calc(50% - 5px);width:9px;height:9px;
+  border:solid #b62347;border-width:0 2px 2px 0;pointer-events:none;transform:rotate(45deg);animation:readOn 1.2s ease-in-out 3}
+@keyframes readOn{50%{transform:translateY(-4px) rotate(45deg)}}
 h1{font:italic 600 clamp(25px,4vw,44px)/1.25 Lora,serif;margin:0;color:#b62347}
 h2{font:600 1.08em Lora,serif;margin:15px 0 8px}
 p{font:clamp(16px,1.5vw,19px)/1.6 Lora,serif;white-space:pre-line;margin:0}
@@ -129,19 +173,21 @@ p{font:clamp(16px,1.5vw,19px)/1.6 Lora,serif;white-space:pre-line;margin:0}
 @keyframes arrive{from{transform:translateY(30px) scale(.55) rotate(-6deg);opacity:0}to{transform:none;opacity:1}}
 @keyframes float{50%{transform:translateY(-9px)}}
 @media(max-width:650px) and (orientation:portrait){
- article{width:87vw} section{display:block;padding:24px 8% 30px} #gift{width:min(100%,12.35dvh);margin:auto} main{width:100%;max-height:42dvh} h2{margin:10px 0 6px} nav{bottom:3%} button{font-size:14px;padding:10px 14px}
+ article{width:87vw} section{display:block;padding:24px 8% 30px} #gift{width:min(100%,12.35dvh);margin:auto} .message{width:100%} main{max-height:42dvh;padding:0 2%} h2{margin:10px 0 6px} nav{bottom:3%} button{font-size:14px;padding:10px 14px}
 }
 @media(max-height:540px){
- article{width:min(74vw,640px);margin-bottom:5vh} section{padding:20px 5% 20px 2%} #gift>svg{max-height:48dvh} main{max-height:51dvh} nav{bottom:2%} button{font-size:13px;padding:7px 13px} h1{font-size:23px} p{font-size:15px}
+ article{width:min(74vw,640px);margin-bottom:5vh} section{padding:20px 5% 20px 2%} #gift>svg{max-height:48dvh} main{max-height:51dvh} .unread:after{bottom:0} nav{bottom:2%} button{font-size:13px;padding:7px 13px} h1{font-size:23px} p{font-size:15px}
 }
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-.still *{animation:none!important;transition:none!important}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+.still *,.still *:before,.still *:after{animation:none!important;transition:none!important}
 </style>
 <dialog aria-label="Chúc mừng năm mới 2027">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
 <defs>
   <linearGradient id="mai"><stop stop-color="#ffb219"/><stop offset="1" stop-color="#ffeb83"/></linearGradient>
   <linearGradient id="dao"><stop stop-color="#ed4266"/><stop offset="1" stop-color="#ffb5bc"/></linearGradient>
+  <linearGradient id="silkFlap" x2="0" y2="1"><stop stop-color="#ffe1e2"/><stop offset="1" stop-color="#ffb0c2"/></linearGradient>
+  <linearGradient id="wax" x2=".4" y2="1"><stop stop-color="#fb5d75"/><stop offset="1" stop-color="#b60e3c"/></linearGradient>
   <g id="apricot-petal">
     <path fill="url(#mai)" d="M0 9C-3 6-10-3-5-8C-2-11 5-10 6-5Q8 2 0 9"/>
     <path d="M0 8Q-3 0 0-6" fill="none" stroke="#fff4bc" stroke-width=".8"/>
@@ -164,6 +210,10 @@ p{font:clamp(16px,1.5vw,19px)/1.6 Lora,serif;white-space:pre-line;margin:0}
   <g id="yellow"><use href="#bloom" fill="url(#mai)" stroke="#ee9514"/></g>
   <g id="pink"><use href="#bloom" fill="url(#dao)" stroke="#ed5470"/></g>
   <path id="spark" fill="#ffedac" d="M0-24Q2-2 19 0Q2 2 0 24Q-2 2-19 0Q-2-2 0-24"/>
+  <g id="sunray">
+    <use href="#spark" transform="translate(0 -39) scale(.28)"/>
+    <circle cx="14" cy="-26" r="1.5" fill="#ffe8a9"/>
+  </g>
   <path id="leaf" d="M0 0Q-7-25 27-33Q25-4 0 0" fill="#75965f"/>
 </defs></svg>
 <div class="rain" aria-hidden="true"></div>
@@ -171,7 +221,9 @@ p{font:clamp(16px,1.5vw,19px)/1.6 Lora,serif;white-space:pre-line;margin:0}
 <div class="dial" hidden aria-hidden="true"><canvas></canvas><div class="right"></div><div class="left"></div><i></i></div>
 <div class="letters" aria-hidden="true"></div>
 <div class="petals" aria-hidden="true"></div>
+<div class="garden" aria-hidden="true" style="position:absolute;inset:0;pointer-events:none"></div>
 <div class="confetti" aria-hidden="true"></div>
+<div class="flock" aria-hidden="true"></div>
 <svg class="halo" hidden viewBox="-200 -200 400 400" aria-hidden="true">
   <circle r="162" fill="none" stroke="#ffce813d" stroke-dasharray="1 6" stroke-width="2"/>
   <g fill="none" stroke="#ffce8173">
@@ -197,14 +249,24 @@ p{font:clamp(16px,1.5vw,19px)/1.6 Lora,serif;white-space:pre-line;margin:0}
 </g>
 <path fill="#ffadc1" d="M10 74L150 157 290 74V215Q290 224 280 224H20Q10 224 10 215Z"/>
 <path fill="#ff96ae" d="M13 222L150 132 287 222Z"/>
-<g id="flap" fill="#ffcad7"><path id="lid" d="M10 72Q10 66 20 66H280Q290 66 290 72L158 158Q150 164 142 158Z"/>
-<path id="seal" fill="#da2b54" d="M150 171C94 132 136 118 150 140C164 118 206 132 150 171"/>
+<g id="flap" fill="url(#silkFlap)"><path id="lid" d="M10 72Q10 66 20 66H280Q290 66 290 72L158 158Q150 164 142 158Z"/>
+<path d="M20 72L150 151 280 72" fill="none" stroke="#be606f" stroke-dasharray="3 3"/>
+<text id="address" x="150" y="101"></text>
+<circle id="wave" cx="150" cy="149" r="23" stroke="#fff6c3" fill="none"/>
+<g id="seal">
+  <circle cx="150" cy="151" r="23" fill="#af3057" opacity=".36"/>
+  <circle cx="150" cy="149" r="22" fill="url(#wax)" stroke="#ffdf8c" stroke-width="2"/>
+  <circle cx="150" cy="149" r="18" stroke="#ffde97" fill="none" stroke-dasharray="1 3" stroke-linecap="round"/>
+  <path fill="#fff0ae" d="M150 160C119 138 145 134 150 143C155 134 181 138 150 160"/>
+</g>
 </g>
 <path d="M13 217Q42 213 78 173M46 201L40 177M58 190L88 190" stroke="#963642" fill="none" stroke-width="2"/>
 <use href="#leaf" transform="translate(33 208) rotate(-78) scale(.56)"/>
 <use href="#pink" transform="translate(41 192) scale(.64)"/>
 <use href="#yellow" transform="translate(65 186) scale(.43)"/>
 <use href="#pink" transform="translate(79 171) scale(.37)"/>
+<use href="#spark" transform="translate(256 192) scale(.39)"/>
+<use href="#spark" transform="translate(268 180) scale(.17)"/>
 </svg>
 <span>Chạm để mở thiệp</span></button>
 <article hidden><section>
@@ -221,9 +283,12 @@ p{font:clamp(16px,1.5vw,19px)/1.6 Lora,serif;white-space:pre-line;margin:0}
 </g>
 <g transform="rotate(-9 112 275)">
 <rect x="68" y="258" width="90" height="62" rx="3" fill="#ffdae0"/><path fill="#f6aabd" d="M68 258H158V272H68Z"/>
-<rect x="63" y="246" width="100" height="19" rx="3" fill="#fff0ed" stroke="#ed9fac"/>
-<path fill="#e02950" d="M101 246H122V320H101Z"/>
-<path d="M112 247C53 201 63 257 112 247C170 196 166 262 112 247" fill="none" stroke="#e02950" stroke-width="6"/></g>
+<path fill="#e02950" d="M101 258H122V320H101Z"/>
+<g id="lid-ribbon">
+  <rect x="63" y="246" width="100" height="19" rx="3" fill="#fff0ed" stroke="#ed9fac"/>
+  <path fill="#e02950" d="M101 246H122V265H101Z"/>
+  <path d="M112 247C53 201 63 257 112 247C170 196 166 262 112 247" fill="none" stroke="#e02950" stroke-width="6"/>
+</g></g>
 <path fill="#ef7988" d="M29 236q-25-20 0-14q25-6 0 14M192 210q-20-16 0-11q20-5 0 11"/>
 <g transform="translate(170 276) rotate(16)">
   <rect x="-25" y="-38" width="50" height="76" rx="4" fill="#ce1933" stroke="#ffb936" stroke-width="2"/>
@@ -242,19 +307,29 @@ p{font:clamp(16px,1.5vw,19px)/1.6 Lora,serif;white-space:pre-line;margin:0}
 </svg>
 <span id="fortune" hidden role="status"></span>
 </button>
-<svg class="corner" viewBox="0 0 40 40" aria-hidden="true"><use href="#pink" transform="translate(24 16) scale(.62)"/></svg>
-<svg class="corner bottom" viewBox="0 0 40 40" aria-hidden="true"><use href="#yellow" transform="translate(24 16) scale(.62)"/></svg>
-<main tabindex="0"><h1>Happy New Year</h1><h2></h2><p><span id="ink"></span><span id="rest" aria-hidden="true"></span></p></main>
+${["pink","yellow"].map((color,i)=>`<svg class="corner ${i?"bottom":""}" viewBox="0 0 40 40" aria-hidden="true">
+  <g class="sprig">
+    <path d="M26 66Q35 29 24 16Q4 4-45 12M-7 9L-20 1M29 37L40 50" fill="none" stroke="#c6754d" stroke-width="1.5"/>
+    <use href="#leaf" transform="translate(-20 9) rotate(-78) scale(.42)"/>
+    <use href="#leaf" transform="translate(30 36) rotate(167) scale(.38)"/>
+    <g><use href="#yellow" transform="translate(-6 9) scale(.46)"/><use href="#pink" transform="translate(30 43) scale(.42)"/></g>
+    <g><use href="#pink" transform="translate(-39 11) scale(.29)"/><use href="#yellow" transform="translate(27 64) scale(.28)"/></g>
+  </g>
+  <use href="#${color}" transform="translate(24 16) scale(.62)"/></svg>`).join("")}
+<div class="message"><main tabindex="0"><h1>Happy New Year</h1><h2></h2><p><span id="ink"></span><span id="rest" aria-hidden="true"></span></p></main></div>
 </section></article>
 <nav><button id="skip">Bỏ qua</button><button id="again" hidden>↻ Xem lại</button><button id="more" hidden></button></nav>
 </dialog>`;
   document.body.append(host);
   const get = s => root.querySelector(s);
   const gift=get("#gift"),fortune=get("#fortune"),halo=get(".halo");
+  const flock=get(".flock"),address=get("#address");
+  address.textContent=name || "Gửi cậu";
   const blessingsInBox=["Bình an","Như ý","May mắn","An khang","Hạnh phúc","Vạn sự tốt lành"];
   let blessing=Math.floor(Math.random()*blessingsInBox.length),giftTimer;
   function resetGift(){
     clearTimeout(giftTimer);
+    gift.classList.remove("revealed");
     fortune.hidden=true;
     for(const heart of gift.querySelectorAll(".wish-heart"))heart.remove();
   }
@@ -263,6 +338,7 @@ p{font:clamp(16px,1.5vw,19px)/1.6 Lora,serif;white-space:pre-line;margin:0}
     fortune.textContent=blessingsInBox[blessing++%blessingsInBox.length];
     fortune.hidden=false;
     if(!still && !reducedMotion.matches && gift.animate){
+      gift.classList.add("revealed");
       fortune.animate([{opacity:0,transform:"translate(-50%,8px) scale(.8)"},
         {opacity:1,transform:"translate(-50%,0) scale(1)"}],{duration:260,easing:"ease-out"});
       const count=lean?6:10;
@@ -351,6 +427,23 @@ p{font:clamp(16px,1.5vw,19px)/1.6 Lora,serif;white-space:pre-line;margin:0}
   const reducedMotion=matchMedia("(prefers-reduced-motion: reduce)");
   const compact=matchMedia("(pointer:coarse), (max-width:700px)").matches;
   const lean=compact && leanEffects;
+  // Only the uncovered backdrop responds. Reading, scrolling and the controls
+  // stay independent, and rapid taps never accumulate an unbounded particle list.
+  const garden=get(".garden");
+  let blooms=0;
+  box.addEventListener("click",event=>{
+    if(still || reducedMotion.matches || !event.detail || event.target.closest("article,button,nav,.music-tools"))return;
+    if(garden.childElementCount>=(lean?3:6))garden.firstChild.remove();
+    const bloom=document.createElementNS("http://www.w3.org/2000/svg","svg");
+    bloom.setAttribute("viewBox","-50 -50 100 100");
+    bloom.classList.add("touch-bloom");
+    bloom.style.left=event.clientX+"px";
+    bloom.style.top=event.clientY+"px";
+    bloom.innerHTML=`<g class="rays">${[0,60,120,180,240,300].map(a=>`<use href="#sunray" transform="rotate(${a})"/>`).join("")}</g>
+      <g class="flower"><use href="${blooms++%2?"#yellow":"#pink"}"/></g>`;
+    bloom.onanimationend=e=>{if(e.animationName==="touchFlower")bloom.remove();};
+    garden.append(bloom);
+  });
   const rain=get(".rain"), layered=compact && !!rain.animate;
   const dial=get(".dial"), letters=get(".letters");
   get("h2").textContent="Gửi " + (name || "cậu") + ",";
@@ -395,6 +488,7 @@ p{font:clamp(16px,1.5vw,19px)/1.6 Lora,serif;white-space:pre-line;margin:0}
     }
   }
   function resize(){
+    updateScrollHint();
     const scale=Math.min(devicePixelRatio,compact?1.25:2);
     w=box.clientWidth; h=box.clientHeight;
     sky.width=layered?1:w*scale; sky.height=layered?1:h*scale;
@@ -538,8 +632,41 @@ p{font:clamp(16px,1.5vw,19px)/1.6 Lora,serif;white-space:pre-line;margin:0}
     const next=ms<1300?1300:ms<4300?4300:10600;
     phaseTimer=setTimeout(advanceIntro,Math.max(1,next-ms));
   }
+  // The triangular flap has more room on the first line. Break at a space
+  // when possible and leave the full, unabridged salutation on the page.
+  function fitAddress(){
+    if(address.childElementCount)return;
+    const width=address.getComputedTextLength();
+    if(width<=150)return;
+    const label=address.textContent;
+    if(width<=200){
+      address.style.fontSize=20*150/width+"px";
+      return;
+    }
+    const target=label.length*.56;
+    const gaps=Array.from(label.matchAll(/ /g),m=>m.index);
+    const cut=gaps.sort((a,b)=>Math.abs(a-target)-Math.abs(b-target))[0] ?? label.length;
+    const rows=[label.slice(0,cut),label.slice(cut).trim()].filter(Boolean);
+    address.textContent="";
+    address.style.fontSize="15px";
+    rows.forEach((row,i)=>{
+      const line=document.createElementNS(address.namespaceURI,"tspan");
+      line.textContent=row;
+      line.setAttribute("x",150);
+      line.setAttribute("y",rows.length===1?99:i?109:90);
+      address.append(line);
+      const limit=i?121:rows.length===1?154:180;
+      if(line.getComputedTextLength()>limit){
+        line.setAttribute("textLength",limit);
+        line.setAttribute("lengthAdjust","spacingAndGlyphs");
+      }
+    });
+  }
   function showMail(){
     phase="mail";mail.hidden=false;skip.hidden=true;sky.style.opacity=.5;
+    fitAddress();
+    flock.replaceChildren();
+    flySwallows(flock,"mail",lean);
     halo.removeAttribute("hidden");
     clearLetters();
     ctx.clearRect(0,0,w,h);
@@ -597,6 +724,10 @@ p{font:clamp(16px,1.5vw,19px)/1.6 Lora,serif;white-space:pre-line;margin:0}
     }
     ctx.globalAlpha=1;
   }
+  function updateScrollHint(){
+    main.parentElement.classList.toggle("unread",phase==="done" && main.scrollHeight-main.clientHeight-main.scrollTop>3);
+  }
+  main.addEventListener("scroll",updateScrollHint,{passive:true});
   function type(count){
     if(count===typed)return;
     const typedBefore=typed; typed=count;
@@ -610,6 +741,8 @@ p{font:clamp(16px,1.5vw,19px)/1.6 Lora,serif;white-space:pre-line;margin:0}
     }
     if(count===chars.length){
       phase="done";box.classList.remove("typing");
+      box.classList.add("complete");
+      updateScrollHint();
       if(compact)cancelAnimationFrame(frame);
       skip.hidden=true;get("#again").hidden=still || reducedMotion.matches;
       get("#more").hidden=false;
@@ -618,6 +751,8 @@ p{font:clamp(16px,1.5vw,19px)/1.6 Lora,serif;white-space:pre-line;margin:0}
   }
   function showLetter(instant){
     phase="typing"; t0=performance.now();
+    updateScrollHint();
+    flock.replaceChildren();
     halo.setAttribute("hidden","");
     scatterPetals();
     box.classList.remove("opening");
@@ -658,10 +793,12 @@ p{font:clamp(16px,1.5vw,19px)/1.6 Lora,serif;white-space:pre-line;margin:0}
     rain.style.opacity=.32;
     word=null;clearLetters();
     startRain();
-    petals.replaceChildren();confetti.replaceChildren();
+    flock.replaceChildren();
+    petals.replaceChildren();confetti.replaceChildren();garden.replaceChildren();
     ctx.clearRect(0,0,w,h);
     paper.hidden=mail.hidden=get("#again").hidden=get("#more").hidden=true;
     skip.hidden=false;skip.textContent="Bỏ qua";skip.focus();
+    if(!instant)flySwallows(flock,"intro",lean);
     if(instant)showLetter(true);
     else if(layered){
       prepTimer=setTimeout(()=>prepareWord(0),100);
@@ -669,7 +806,13 @@ p{font:clamp(16px,1.5vw,19px)/1.6 Lora,serif;white-space:pre-line;margin:0}
     }else frame=requestAnimationFrame(tick);
   }
   mail.onclick=unseal;
-  skip.onclick=()=>{if(phase==="typing"){type(chars.length);main.scrollTop=0;}else showLetter(false);};
+  skip.onclick=()=>{
+    if(phase==="typing"){
+      type(chars.length);
+      main.scrollTop=0;
+      updateScrollHint();
+    }else showLetter(false);
+  };
   get("#again").onclick=start;
   get("#more").onclick=()=>box.close("continue");
   get("#exit").onclick=()=>box.close();
