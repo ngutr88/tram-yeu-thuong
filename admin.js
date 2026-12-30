@@ -69,7 +69,7 @@ function render(){
   $("#export").disabled=!items.length;
   $("#count").textContent=filtered.length?(start+1)+"–"+(start+items.length)+" / "+filtered.length+" lượt":"0 lượt";
   $("#empty").hidden=!!items.length;
-  $("#empty").textContent=rows.length?"Không có lượt nhận phù hợp.":"Chưa có xác nhận. Danh sách sẽ hiển thị khi người nhận chọn báo đã nhận.";
+  $("#empty").textContent=rows.length?"Không có lượt nhận phù hợp.":"Chưa có lượt nhận. Danh sách sẽ hiển thị khi có người bấm “Nhận lời chúc”.";
 }
 async function load(){
   const current=session;
@@ -111,7 +111,7 @@ $("#next").onclick=()=>{page++;render();};
 $("#refresh").onclick=load;
 $(".close").onclick=()=>dialog.close();
 $("#remove").onclick=async()=>{
-  if(!confirm("Xóa vĩnh viễn lượt xác nhận này?"))return;
+  if(!confirm("Xóa vĩnh viễn lượt nhận này?"))return;
   $("#remove").disabled=true;
   try{
     if(await request("remove",{id:selected})){dialog.close();await load();}

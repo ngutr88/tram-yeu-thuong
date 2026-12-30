@@ -54,6 +54,8 @@ form:valid .love{transform:translateY(-4px);opacity:1}
 .primary:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 37%,#fff8,transparent 63%);transform:translateX(-100%)}
 .primary:hover{background:#ffd8df}
 small{display:block;margin-top:16px;color:#ffe5ed;text-shadow:0 1px 5px #140018}
+/* Let the extra lines use the empty space below the original status line. */
+#receipt-notice{height:1.35em;max-width:452px;margin-inline:auto;text-wrap:balance;line-height:1.45;text-shadow:0 1px 4px #140018,0 0 8px #140018;animation:none}
 section{margin:auto auto 0;padding:0 12px 5vh;pointer-events:none;text-shadow:0 2px 9px #11031a}
 section button{pointer-events:auto}
 section p{display:grid;font-size:clamp(13px,1.5vw,16px)}
