@@ -12,7 +12,7 @@ if(!leanEffects && matchMedia("(pointer:coarse), (max-width:700px)").matches){
   });
 }
 // A self-contained presentation shared by the standalone card and the editor.
-function playGreeting({name, text, music, still=false, prepareShow, revealSky}, finish, action) {
+function playGreeting({name, text, music, still=false, prepareShow, revealSky, onOpen}, finish, action) {
   const host = document.createElement("div");
   const root = host.attachShadow({mode:"open"});
   root.innerHTML = `
@@ -807,6 +807,7 @@ ${["pink","yellow"].map((color,i)=>`<svg class="corner ${i?"bottom":""}" viewBox
   }
   function showLetter(instant){
     phase="typing"; t0=performance.now();
+    onOpen?.();
     prepareShow?.();
     updateScrollHint();
     flock.replaceChildren();

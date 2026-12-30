@@ -244,6 +244,7 @@ function openViewer(guest=false) {
   if(!valid()) return;
   const card = draft();
   viewer.dataset.mau = themes[card.template][0];
+  window.tetReceipts?.guest(guest ? card : null,$(".view-actions"));
   const name = labelFor(card.name);
   $("#for-you").textContent = name;
   viewer.setAttribute("aria-labelledby","for-you");

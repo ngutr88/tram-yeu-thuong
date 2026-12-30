@@ -4,6 +4,9 @@ const music=$("audio"), age=$("select"), form=$("form"), sky=$("#sky");
 const ctx=sky.getContext("2d"), reduced=matchMedia("(prefers-reduced-motion: reduce)");
 let muted=false, scene="home", card, effects=true, still=false;
 for(let n=1;n<=120;n++)age.add(new Option(n+" tuổi",n));
+const confirmReceipt=window.tetReceipts?.offer(form);
+let recordReceipt;
+$("#accept").addEventListener("click",()=>recordReceipt?.(4));
 $("#music").before(tetPlaylist.picker());
 function syncMusic(){
   $("#music-label").textContent=music.paused?"Bật nhạc":"Tắt nhạc";
@@ -126,6 +129,8 @@ function setScene(next){
     if(next==="show" && !still)flySwallows(lights,"sky",lean);
   }
   if(next==="show" && music.paused)playPop(1,1,0);
+  if(next==="show")recordReceipt?.(3);
+  if(next==="home")recordReceipt=undefined;
 }
 function letter(){
   setScene("letter");
@@ -134,7 +139,7 @@ function letter(){
     setScene("show");
     return true;
   }
-  playGreeting({...card, still, prepareShow, revealSky},proceed=>{
+  playGreeting({...card, still, prepareShow, revealSky, onOpen:()=>recordReceipt?.(1)},proceed=>{
     muted=music.paused;
     syncMusic();
     if(scene==="letter")setScene(proceed?"show":"home");
@@ -145,6 +150,7 @@ form.onsubmit=e=>{
   const name=$("input").value.trim().replace(/\s+/g," ").normalize("NFC");
   if(!name)return;
   card={name,text:newYearWish(name,Number(age.value)),music};
+  recordReceipt=confirmReceipt?.({...card,age:Number(age.value)});
   $("h2").textContent="Chúc mừng năm mới, "+name+"!";
   if(!muted&&music.paused)play();
   letter();

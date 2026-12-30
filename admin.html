@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Người nhận · Trạm Yêu Thương</title>
+<link rel="stylesheet" href="/admin.css?v=1">
+<script defer src="/admin.js?v=1"></script>
+</head>
+<body>
+<svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+ <symbol id="mail" viewBox="0 0 40 40"><rect width="40" height="40" rx="12" fill="currentColor"/><path fill="#ffedda" d="M7 14q0-2 2-2h22q2 0 2 2v15H7Z"/><path fill="none" stroke="currentColor" d="m7 14 13 9 13-9"/><path fill="currentColor" d="M20 27c-14-10-3-14 0-8 3-6 14-2 0 8"/></symbol>
+ <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+ <symbol id="refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-1 5M20 4v7h-7"/></symbol>
+ <symbol id="search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></symbol>
+</svg>
+<header><div class="wrap bar">
+ <a href="/"><svg class="logo" aria-hidden="true"><use href="#mail"/></svg>Trạm Yêu Thương</a>
+ <button id="logout" hidden>Đăng xuất</button>
+</div></header>
+<main class="wrap">
+<form id="login" hidden>
+ <div class="art" aria-hidden="true"><span>✦</span><svg class="logo"><use href="#mail"/></svg><span>✦</span></div>
+ <h1>Quản lý thiệp Tết</h1>
+ <p>Đăng nhập để xem những ai đã báo nhận lời chúc.</p>
+ <label for="password">Mật khẩu quản trị</label>
+ <input id="password" type="password" required autocomplete="current-password" maxlength="128">
+ <button class="primary">Đăng nhập</button>
+</form>
+<p id="status" role="status">Đang kiểm tra phiên đăng nhập…</p>
+<section id="dashboard" hidden>
+ <div class="top">
+  <div><span class="kicker">TẾT 2027</span><h1>Người nhận lời chúc</h1></div>
+  <div class="actions"><button id="refresh"><svg><use href="#refresh"/></svg>Làm mới</button><button id="export" class="primary"><svg><use href="#download"/></svg>Tải CSV</button></div>
+ </div>
+ <p>Mỗi lượt là một lần đồng ý gửi xác nhận. Tên có thể trùng nhau. Thời gian theo giờ Việt Nam.</p>
+ <div class="metrics">
+   <div>Tổng lượt nhận<strong>0</strong></div><div>Đã mở thư<strong>0</strong></div>
+   <div>Đã ngắm pháo hoa<strong>0</strong></div><div>Đã nhận lì xì<strong>0</strong></div>
+ </div>
+ <div class="panel">
+  <div class="filters">
+   <label class="search"><svg><use href="#search"/></svg><input id="query" type="search" placeholder="Tìm theo tên" aria-label="Tìm theo tên"></label>
+   <select id="filter" aria-label="Lọc trạng thái">
+    <option value="0">Tất cả trạng thái</option><option value="-1">Chưa mở thư</option><option value="1">Đã mở thư</option><option value="2">Đã ngắm pháo hoa</option><option value="4">Đã nhận lì xì</option>
+   </select>
+  </div>
+  <table><thead><tr><th>Người nhận</th><th>Tuổi</th><th>Thời gian nhận</th><th>Trạng thái</th><th>Lời chúc</th></tr></thead><tbody></tbody></table>
+  <p id="empty" hidden></p>
+  <footer><span id="count" aria-live="polite"></span><button id="prev" aria-label="Trang trước">‹</button><button id="next" aria-label="Trang sau">›</button></footer>
+ </div>
+</section>
+</main>
+<dialog aria-labelledby="person"><button class="close" aria-label="Đóng">×</button>
+ <span class="kicker">LỜI CHÚC ĐÃ NHẬN</span><h2 id="person"></h2><p id="date"></p><blockquote></blockquote>
+ <button id="remove">Xóa lượt này</button>
+</dialog>
+</body></html>
