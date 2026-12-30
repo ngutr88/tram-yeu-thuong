@@ -103,6 +103,7 @@ $("#back").onclick=()=>{setScene("home");$("input").select();};
 // Draw the skyline once per resize and reflect the fireworks in the water.
 const background=$(".skyline"), bg=background.getContext("2d");
 const mobile=matchMedia("(pointer:coarse), (max-width:700px)");
+const sharedSurface=navigator.hardwareConcurrency<=2 || navigator.deviceMemory<=2;
 let compact,layered,lean,resizeTimer,launchTimer;
 function glow(color){
   const sprite=document.createElement("canvas");
@@ -279,7 +280,7 @@ async function prepareSprite(worker,key,source){
       resizeWidth:pixels,resizeHeight:Math.ceil(pixels*image.height/image.width),resizeQuality:"high"
     }:undefined;
     const bitmap=await createImageBitmap(image,options);
-    if(worker!==fireworks || (key==="stroke" && !illustrations)){bitmap.close();return;}
+    if(worker!==fireworks || (key==="stroke" && !illustrations && !sharedSurface)){bitmap.close();return;}
     renderer(key).postMessage({sprite:key,bitmap},[bitmap]);
     sprites.add(key);
   }catch{ /* This browser can still animate the original SVG or canvas. */ }
@@ -317,7 +318,7 @@ async function prepareHeader(worker){
 }
 function stopFireworks(restore=false){
   if(restore && sprites.has("sky")){
-    for(const node of ambient)node.style.display="";
+    lights.prepend(...ambient);
     for(const animation of ambientAnimations)animation.play();
   }
   ambient=[];ambientAnimations=[];cometImage=null;
@@ -338,11 +339,11 @@ async function prepareSky(worker){
     flowers:art.flowers
   }});
   sprites.add("sky");
-  prepareHeader(worker);
+  if(!sharedSurface)prepareHeader(worker);
   // Read animations before changing styles to avoid repeated synchronous layout.
   ambientAnimations=ambient.flatMap(node=>node.getAnimations());
   for(const animation of ambientAnimations)animation.pause();
-  for(const node of ambient)node.style.display="none";
+  for(const node of ambient)node.remove();
 }
 function stopIllustrations(){
   illustrations?.terminate();
@@ -373,7 +374,7 @@ function startFireworks(){
   try{
     const canvas=document.createElement("canvas");
     canvas.className="bursts";
-    const density=Math.min(1.25,devicePixelRatio,Math.sqrt(600000/(w*h)));
+    const density=Math.min(1,devicePixelRatio,Math.sqrt(420000/(w*h)));
     canvas.width=Math.round(w*density);canvas.height=Math.round(h*density);
     canvas.style.cssText="inset:0;width:100%;height:100%";
     const surface=canvas.transferControlToOffscreen();
@@ -386,7 +387,7 @@ function startFireworks(){
       sprites.add("charge");sprites.add("cancelCharge");sprites.add("trail");
       prepareSprite(worker,"koi",surprises.fish);
       prepareSky(worker);
-      if(illustrations)prepareSprite(worker,"stroke",()=>art.sparkle);
+      if(illustrations || sharedSurface)prepareSprite(worker,"stroke",()=>art.sparkle);
       if(scene==="show")warmFireworks(worker);
       secrets.attach((key,canvas)=>{
         if(!sprites.has(key))prepareSprite(worker,key,()=>canvas);
@@ -395,7 +396,9 @@ function startFireworks(){
     worker.onerror=()=>{if(worker===fireworks)stopFireworks(true);};
     worker.postMessage({canvas:surface,width:w,height:h,horizon},[surface]);
     lights.append(canvas);
-    startIllustrations(canvas);
+    // Two-core phones share one full-screen surface for the sky and drawings.
+    // Keep the main thread free for taps and use CSS for the small lantern.
+    if(!sharedSurface)startIllustrations(canvas);
   }catch{stopFireworks();}
 }
 function layer(x,y,width,height=width,ratio=1){
@@ -555,7 +558,7 @@ function resize(){
     floatLights();
     if(lean && scene==="show")ambient=Array.from(lights.children);
     startFireworks();
-    if(lean && scene==="show")document.fonts.ready.then(()=>{
+    if(lean && !sharedSurface && scene==="show")document.fonts.ready.then(()=>{
       if(lean && scene==="show")surprises.prepareWish();
     });
   }
@@ -599,14 +602,16 @@ function burst(x,y,initial=false,scale=1,group=1,index=0,shape="round"){
   const size=Math.min(w*.32,h*.27)*scale*(scene==="show"?1:w<700?.58:.78);
   const age=initial && (still || scene==="home") ? (layered?.32:.58) : 0;
   const special=shape!=="round" && shape!=="bloom";
-  const key=workerReady ? shape+(special?0:Math.floor(rand()*3)) : null;
-  if(workerReady && (special || sentArtwork.has(key))){
+  // Burst messages follow canvas setup in FIFO order. Even a beat that lands
+  // during startup needs no temporary full-size canvases on the main thread.
+  const key=fireworks ? shape+(special?0:Math.floor(rand()*3)) : null;
+  if(fireworks && (special || sentArtwork.has(key))){
     const points=sentArtwork.has(key)?undefined:silhouette(shape);
     fireworks.postMessage({key,x,y,size,age,points});
     sentArtwork.add(key);
     return;
   }
-  if(layered && !workerReady){
+  if(layered && !fireworks){
     const variants=shells.filter(s=>s.shape===shape);
     const first=variants[0];
     const maxCopies=special?2:shape==="round"?(lean?3:4):(lean?2:3);
@@ -618,7 +623,7 @@ function burst(x,y,initial=false,scale=1,group=1,index=0,shape="round"){
   }
   const color=shape==="heart"?"#ff90cf":colors[Math.floor(rand()*colors.length)];
   const count=special?100:scene==="show"?Math.round((compact?88:138)*scale):compact?64:108;
-  const points=workerReady?new Array(count):null;
+  const points=fireworks?new Array(count):null;
   const limit=compact?360:1800;
   if(particles.length+count>limit)particles.splice(0,particles.length+count-limit);
   for(let i=0;i<count;i++){
@@ -637,7 +642,7 @@ function burst(x,y,initial=false,scale=1,group=1,index=0,shape="round"){
     else particles.push({x,y,vx:vx*reach*size,vy:vy*reach*size,age,
       life:1.25+rand()*1.15,color:tint,sprite:glows.get(tint),reflect:i%3===0});
   }
-  if(workerReady){
+  if(fireworks){
     sentArtwork.add(key);
     fireworks.postMessage({key,x,y,size,age,points});
   }else if(layered)playShell(makeShell(shape,size),x,y,size,age);

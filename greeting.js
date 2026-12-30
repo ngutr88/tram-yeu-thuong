@@ -58,6 +58,21 @@ dialog>canvas,.rain{position:absolute;inset:0;width:100%;height:100%;transition:
   45%{transform:rotate(22deg) scaleX(1)}
   to{transform:rotate(127deg) scaleX(.38)}
 }
+/* On small CPUs keep motion on the outer SVG. Animating inner paths forces
+   the browser to paint petals and the envelope's shadow again every frame. */
+.lean .petals svg{animation-name:glide}
+.lean .petals use,.lean #seal,.lean #gift .glints,.lean .balloons{animation:none}
+.lean #mail svg{filter:none}
+.lean #mail:before{content:"";position:absolute;inset:5% -15%;background:radial-gradient(ellipse,#fc519547,transparent 70%);pointer-events:none}
+.lean #gift>svg{animation:float 4s ease-in-out infinite}
+.lean .halo{animation:none}
+@keyframes glide{
+  0%{transform:translate(0,0) rotate(-40deg);opacity:0}
+  12%{opacity:.9}
+  44%{transform:translate(var(--drift),46dvh) rotate(64deg) scaleX(.55)}
+  78%{opacity:.8}
+  100%{transform:translate(0,calc(100dvh + 50px)) rotate(196deg);opacity:0}
+}
 @media(prefers-reduced-motion:reduce){.petals{display:none}}
 button{font:inherit;font-weight:500;cursor:pointer;color:inherit;background:#210f1ee6;border:1px solid #ffc3df59;border-radius:40px;padding:10px 18px;transition:background .2s}
 button:focus:not(:focus-visible){outline:none} button:hover,button:focus-visible{background:#602342}
@@ -169,6 +184,10 @@ h2{font:600 1.08em Lora,serif;margin:15px 0 8px}
 p{font:clamp(16px,1.5vw,19px)/1.6 Lora,serif;white-space:pre-line;margin:0}
 #rest{visibility:hidden}
 .typing #ink:after{content:"";border-right:2px solid #e55878;animation:blink .65s infinite;position:absolute;height:1.4em}
+.lean article{animation:appear .38s ease-out backwards}
+.lean.typing #ink:after{display:none}
+.lean.typing p{position:relative}
+.lean.typing #rest{position:absolute;left:0;top:0;height:1.3em;border-right:2px solid #e55878;visibility:visible}
 @keyframes blink{50%{opacity:0}}
 @keyframes arrive{from{transform:translateY(30px) scale(.55) rotate(-6deg);opacity:0}to{transform:none;opacity:1}}
 @keyframes float{50%{transform:translateY(-9px)}}
@@ -341,7 +360,7 @@ ${["pink","yellow"].map((color,i)=>`<svg class="corner ${i?"bottom":""}" viewBox
       gift.classList.add("revealed");
       fortune.animate([{opacity:0,transform:"translate(-50%,8px) scale(.8)"},
         {opacity:1,transform:"translate(-50%,0) scale(1)"}],{duration:260,easing:"ease-out"});
-      const count=lean?6:10;
+      const count=lean?4:10;
       for(let i=0;i<count;i++){
         const heart=document.createElement("i");
         heart.className="wish-heart";
@@ -367,7 +386,7 @@ ${["pink","yellow"].map((color,i)=>`<svg class="corner ${i?"bottom":""}" viewBox
     box.classList.add("opening");
     scatterPetals();
     const reach=Math.min(w*.46,h*.42,360);
-    const pieces=lean?14:compact?18:32;
+    const pieces=lean?7:compact?18:32;
     for(let i=0;i<pieces;i++){
       const piece=document.createElementNS("http://www.w3.org/2000/svg","svg");
       const shape=document.createElementNS(piece.namespaceURI,"use");
@@ -384,7 +403,7 @@ ${["pink","yellow"].map((color,i)=>`<svg class="corner ${i?"bottom":""}" viewBox
   }
   function scatterPetals(){
     if(petals.childElementCount || still || reducedMotion.matches)return;
-    const count=lean?8:compact?10:Math.max(16,Math.min(36,Math.round(box.clientWidth/34)));
+    const count=lean?6:compact?10:Math.max(16,Math.min(36,Math.round(box.clientWidth/34)));
     for(let i=0;i<count;i++){
       const petal=document.createElementNS("http://www.w3.org/2000/svg","svg");
       const shape=document.createElementNS(petal.namespaceURI,"use");
@@ -450,6 +469,9 @@ ${["pink","yellow"].map((color,i)=>`<svg class="corner ${i?"bottom":""}" viewBox
   get("#more").textContent=action;
   const chars=typeof Intl.Segmenter==="function" ?
     Array.from(new Intl.Segmenter("vi").segment(text), x=>x.segment) : Array.from(text);
+  const ink=get("#ink"),rest=get("#rest"),paragraph=ink.parentElement;
+  const cursor=document.createRange(),offsets=[0];
+  if(lean)for(const ch of chars)offsets.push(offsets.at(-1)+ch.length);
   const sequence=[[1300,"3"],[2300,"2"],[3300,"1"],[4300,"HAPPY"],[5800,"NEW YEAR"],[7300,"2027"],[8800,(name || "Gửi cậu").toUpperCase()]];
   const blessings=["TẾT ✦ 2027 ","AN KHANG ✦ ","BÌNH AN ✦ ","VẠN SỰ NHƯ Ý ✦ ","XUÂN 2027 ✦ "];
   // Rasterize the repeated columns once instead of shaping hundreds of glyphs per frame.
@@ -475,7 +497,7 @@ ${["pink","yellow"].map((color,i)=>`<svg class="corner ${i?"bottom":""}" viewBox
   }
   function startRain(){
     rain.replaceChildren();
-    if(!layered || still || reducedMotion.matches)return;
+    if(!layered || still || reducedMotion.matches || (lean && (phase==="typing" || phase==="done")))return;
     for(const col of streams){
       const strip=col.image.cloneNode();
       strip.getContext("2d").drawImage(col.image,0,0);
@@ -495,7 +517,7 @@ ${["pink","yellow"].map((color,i)=>`<svg class="corner ${i?"bottom":""}" viewBox
     ctx.scale(scale,scale);
     light=ctx.createLinearGradient(0,h*.31,0,h*.69);
     light.addColorStop(0,"#ffe5a0");light.addColorStop(.45,"#ffd9df");light.addColorStop(1,"#ff6ba7");
-    const gap=lean?40:compact?22:17;
+    const gap=lean?Math.max(50,w/8):compact?22:17;
     streams=Array.from({length:Math.ceil(w/gap)},(_,i)=>({
       image:strips[i%strips.length], x:i*gap+3, speed:85+Math.random()*85, offset:Math.random()*h
     }));
@@ -504,9 +526,10 @@ ${["pink","yellow"].map((color,i)=>`<svg class="corner ${i?"bottom":""}" viewBox
       const side=2*dialRadius(), size=side+30;
       dial.style.width=dial.style.height=side+"px";
       const face=get(".dial canvas"), pen=face.getContext("2d");
-      face.width=face.height=size*2;
+      const density=lean?1.25:2;
+      face.width=face.height=Math.ceil(size*density);
       face.style.width=face.style.height=size+"px";
-      pen.translate(size,size);pen.scale(2,2);
+      pen.translate(face.width/2,face.height/2);pen.scale(density,density);
       pen.fillStyle="#ffdda199";
       for(let i=0;i<60;i++){
         const length=i%5?3:8;
@@ -584,9 +607,11 @@ ${["pink","yellow"].map((color,i)=>`<svg class="corner ${i?"bottom":""}" viewBox
     if(phase!=="intro" || !box.open || index>=sequence.length)return;
     const [start,label]=sequence[index],end=sequence[index+1]?.[0] || 10600;
     targets(label);
-    const groups=lean?5:10;
+    const groups=lean?2:10;
     if(index+1<sequence.length){
-      prepTimer=setTimeout(()=>prepareWord(index+1),90);
+      // A slow phone needs only the current and following word in memory.
+      const delay=lean?Math.max(0,startTime+end-performance.now()-480):90;
+      prepTimer=setTimeout(()=>prepareWord(index+1),delay);
     }
     if(!dots.length)return;
     let left=w,top=h,right=0,bottom=0;
@@ -622,6 +647,7 @@ ${["pink","yellow"].map((color,i)=>`<svg class="corner ${i?"bottom":""}" viewBox
       ],{duration,fill:"none"});
       image.style.opacity="0";
       movement.startTime=startTime+start;
+      if(lean)movement.onfinish=()=>image.remove();
     }
   }
   function advanceIntro(){
@@ -728,15 +754,42 @@ ${["pink","yellow"].map((color,i)=>`<svg class="corner ${i?"bottom":""}" viewBox
     main.parentElement.classList.toggle("unread",phase==="done" && main.scrollHeight-main.clientHeight-main.scrollTop>3);
   }
   main.addEventListener("scroll",updateScrollHint,{passive:true});
+  // Lay out the whole letter once. Only move the reveal edge and caret, so
+  // neither Vietnamese graphemes nor the remaining lines reflow on each tick.
+  function revealText(count){
+    if(count===0 || !ink.firstChild){
+      ink.textContent=text;
+      rest.textContent="";
+    }
+    if(count===chars.length){
+      paragraph.style.clipPath="";
+      rest.style.transform="";
+      return;
+    }
+    if(count===0){paragraph.style.clipPath="inset(100%)";return;}
+    cursor.setStart(ink.firstChild,offsets[count-1]);
+    cursor.setEnd(ink.firstChild,offsets[count]);
+    const rect=cursor.getBoundingClientRect(),bounds=paragraph.getBoundingClientRect();
+    const x=rect.right-bounds.left,y=rect.top-bounds.top;
+    const top=y-2,bottom=y+rect.height+2;
+    paragraph.style.clipPath=`polygon(0 0,100% 0,100% ${top}px,${x+2}px ${top}px,${x+2}px ${bottom}px,0 ${bottom}px)`;
+    rest.style.transform=`translate(${x}px,${y}px)`;
+    if(count%3===0 && main.scrollHeight>main.clientHeight){
+      const dy=rect.bottom-main.getBoundingClientRect().bottom+8;
+      if(dy>0)main.scrollTop+=dy;
+    }
+  }
   function type(count){
     if(count===typed)return;
     const typedBefore=typed; typed=count;
-    get("#ink").textContent=chars.slice(0,count).join("");
-    get("#rest").textContent=chars.slice(count).join("");
-    if(count && count-typedBefore<=2 && (count%3===0 || count===chars.length) && main.scrollHeight>main.clientHeight){
-      const range=document.createRange();
-      range.selectNodeContents(get("#ink"));
-      const rect=Array.from(range.getClientRects()).pop();
+    if(lean)revealText(count);
+    else{
+      ink.textContent=chars.slice(0,count).join("");
+      rest.textContent=chars.slice(count).join("");
+    }
+    if(count && count-typedBefore<=2 && (count===chars.length || (!lean && count%3===0)) && main.scrollHeight>main.clientHeight){
+      cursor.selectNodeContents(ink);
+      const rect=Array.from(cursor.getClientRects()).pop();
       if(rect) main.scrollTop+=Math.max(0,rect.bottom-main.getBoundingClientRect().bottom+8);
     }
     if(count===chars.length){
@@ -760,8 +813,12 @@ ${["pink","yellow"].map((color,i)=>`<svg class="corner ${i?"bottom":""}" viewBox
     // Keep a still backdrop behind the paper while the petals and balloons move.
     if(layered){
       clearLetters();
-      rain.style.opacity=.19;
-      for(const animation of rain.getAnimations({subtree:true}))animation.pause();
+      if(lean){
+        rain.replaceChildren();
+      }else{
+        rain.style.opacity=.19;
+        for(const animation of rain.getAnimations({subtree:true}))animation.pause();
+      }
     }else if(compact && !instant)paint(performance.now()-startTime);
     skip.hidden=false;skip.textContent="Đọc ngay";
     box.classList.add("typing");
@@ -788,7 +845,7 @@ ${["pink","yellow"].map((color,i)=>`<svg class="corner ${i?"bottom":""}" viewBox
     resetGift();halo.setAttribute("hidden","");
     phase="intro";last=0;startTime=t0=performance.now();
     const instant=still || reducedMotion.matches;
-    box.className=instant?"still":"";
+    box.className=instant?"still":lean?"lean":"";
     sky.style.opacity=1;
     rain.style.opacity=.32;
     word=null;clearLetters();

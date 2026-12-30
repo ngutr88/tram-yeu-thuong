@@ -35,8 +35,9 @@ function flySwallows(stage,scene,lean){
       </g></svg>`;
     stage.append(bird);
     const delay=dir===1?0:sky?290:80;
-    const frames=Array.from({length:25},(_,i)=>{
-      const t=i/24;
+    const steps=lean?12:24;
+    const frames=Array.from({length:steps+1},(_,i)=>{
+      const t=i/steps;
       let x,y,angle;
       if(mail){
         const u=1-(1-t)**3;
@@ -52,10 +53,13 @@ function flySwallows(stage,scene,lean){
         opacity:Math.min(1,t*6,mail?1:(1-t)*6)};
     });
     const flight=bird.animate(frames,{duration,delay,fill:"both"});
-    const beat=lean?360:270;
-    bird.querySelector(".wing").animate([
-      {transform:"scaleY(1)"},{transform:"scaleY(-.57) skewX(-12deg)"}
-    ],{duration:beat,iterations:mail?Infinity:Math.ceil((duration+delay)/beat),direction:"alternate",easing:"ease-in-out"});
+    // A rigid paper glider can travel on one composited layer on slow phones.
+    if(!lean){
+      const beat=270;
+      bird.querySelector(".wing").animate([
+        {transform:"scaleY(1)"},{transform:"scaleY(-.57) skewX(-12deg)"}
+      ],{duration:beat,iterations:mail?Infinity:Math.ceil((duration+delay)/beat),direction:"alternate",easing:"ease-in-out"});
+    }
     if(mail){
       bird.querySelector("svg").animate([{transform:"translateY(-4px)"},{transform:"translateY(5px)"}],
         {duration:1100,delay,iterations:Infinity,direction:"alternate",easing:"ease-in-out"});
