@@ -139,7 +139,7 @@ function letter(){
     setScene("show");
     return true;
   }
-  playGreeting({...card, still, prepareShow, revealSky, onOpen:()=>recordReceipt?.(1)},proceed=>{
+  playGreeting({...card, still, prepareShow, revealSky, saveLetter:window.openKeepsake, onOpen:()=>recordReceipt?.(1)},proceed=>{
     muted=music.paused;
     syncMusic();
     if(scene==="letter")setScene(proceed?"show":"home");

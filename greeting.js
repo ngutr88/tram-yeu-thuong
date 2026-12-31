@@ -12,7 +12,7 @@ if(!leanEffects && matchMedia("(pointer:coarse), (max-width:700px)").matches){
   });
 }
 // A self-contained presentation shared by the standalone card and the editor.
-function playGreeting({name, text, music, still=false, prepareShow, revealSky, onOpen}, finish, action) {
+function playGreeting({name, text, music, still=false, prepareShow, revealSky, saveLetter, onOpen}, finish, action) {
   const host = document.createElement("div");
   const root = host.attachShadow({mode:"open"});
   root.innerHTML = `
@@ -127,7 +127,7 @@ nav{position:absolute;bottom:max(5%,env(safe-area-inset-bottom));display:flex;ga
 .balloons{transform-origin:114px 255px;animation:rock 3.8s ease-in-out infinite alternate}
 .corner>use{transform-origin:24px 16px;animation:blossom .3s .3s backwards}
 button:active:not(#mail){transform:scale(.97)}
-#more:not([hidden]),#again:not([hidden]){animation:appear .24s ease-out both}
+#save:not([hidden]),#more:not([hidden]),#again:not([hidden]){animation:appear .24s ease-out both}
 @keyframes appear{from{opacity:0;transform:translateY(6px)}}
 @keyframes blossom{from{opacity:0;scale:.35;rotate:-45deg}}
 @keyframes rock{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
@@ -217,6 +217,16 @@ p{font:clamp(16px,1.5vw,19px)/1.6 Lora,serif;white-space:pre-line;margin:0}
 }
 @media(max-height:540px){
  article{width:min(74vw,640px);margin-bottom:5vh} section{padding:20px 5% 20px 2%} #gift>svg{max-height:48dvh} main{max-height:51dvh} .unread:after{bottom:0} nav{bottom:2%} button{font-size:13px;padding:7px 13px} h1{font-size:23px} p{font-size:15px}
+}
+#save{color:#ffdfa3;border-color:#f0b97680}
+#save svg{vertical-align:-3px;margin-right:6px;width:17px;height:17px}
+@media(max-width:440px){
+  nav{gap:6px;white-space:nowrap}
+  nav button{padding-inline:10px}
+}
+@media(max-width:365px){
+  nav button{padding-inline:8px;font-size:13px}
+  #save svg{display:none}
 }
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
 .still *,.still *:before,.still *:after{animation:none!important;transition:none!important}
@@ -376,7 +386,7 @@ ${["pink","yellow"].map((color,i)=>`<svg class="corner ${i?"bottom":""}" viewBox
 <svg viewBox="0 0 116 14" aria-hidden="true"><path pathLength="1" d="M2 9Q33 4 58 10C36 -3 60 -2 58 6C65 -5 75 3 58 10Q81 5 114 9" fill="none" stroke="#d45563" stroke-width="1.45" stroke-linecap="round"/></svg></h2>
 <p><span id="ink"></span><span id="rest" aria-hidden="true"></span></p></main></div>
 </section></article>
-<nav><button id="skip">Bỏ qua</button><button id="again" hidden>↻ Xem lại</button><button id="more" hidden></button></nav>
+<nav><button id="skip">Bỏ qua</button><button id="again" hidden>↻ Xem lại</button><button id="save" aria-haspopup="dialog" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Lưu thư</button><button id="more" hidden></button></nav>
 </dialog>`;
   document.body.append(host);
   const get = s => root.querySelector(s);
@@ -866,6 +876,7 @@ ${["pink","yellow"].map((color,i)=>`<svg class="corner ${i?"bottom":""}" viewBox
       updateScrollHint();
       if(compact)cancelAnimationFrame(frame);
       skip.hidden=true;get("#again").hidden=still || reducedMotion.matches;
+      get("#save").hidden=!saveLetter;
       get("#more").hidden=false;
       get("#more").focus({preventScroll:true});
     }
@@ -923,7 +934,7 @@ ${["pink","yellow"].map((color,i)=>`<svg class="corner ${i?"bottom":""}" viewBox
     flock.replaceChildren();
     petals.replaceChildren();confetti.replaceChildren();garden.replaceChildren();lights.replaceChildren();
     ctx.clearRect(0,0,w,h);
-    paper.hidden=mail.hidden=get("#again").hidden=get("#more").hidden=true;
+    paper.hidden=mail.hidden=get("#again").hidden=get("#save").hidden=get("#more").hidden=true;
     skip.hidden=false;skip.textContent="Bỏ qua";skip.focus();
     if(!instant)flySwallows(flock,"intro",lean);
     if(instant)showLetter(true);
@@ -941,6 +952,7 @@ ${["pink","yellow"].map((color,i)=>`<svg class="corner ${i?"bottom":""}" viewBox
     }else showLetter(false);
   };
   get("#again").onclick=start;
+  get("#save").onclick=()=>saveLetter?.({name,text},box);
   get("#more").onclick=()=>{
     if(phase!=="done")return;
     if(!box.animate || still || reducedMotion.matches || !revealSky?.()){
