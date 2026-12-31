@@ -959,7 +959,7 @@ replySend.onclick=async()=>{
   if(saved){
     $("#reply-compose").hidden=true;
     $("#reply-open").textContent="♥ Đã gửi";
-    $("#reply-status").textContent="Đã gửi đến Tuấn. Cảm ơn bạn đã nhắn lại!";
+    $("#reply-status").textContent="Đã gửi đến Nguyên. Cảm ơn bạn đã nhắn lại!";
     if(replyDialog.open)$("#reply-close").focus();
   }else{
     $("#reply-status").textContent="Chưa xác nhận được. Bạn thử gửi lại nhé.";
