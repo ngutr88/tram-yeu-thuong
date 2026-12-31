@@ -18,6 +18,37 @@ function createNightArt(sky,lights,surprises,playEffect,bloom,tapSky){
     }
     return goatImage;
   }
+  // Use coordinates from the 512px texture. Overlap at the nape and rump
+  // keeps the joints covered while the head and tail turn on separate axes.
+  function poseGoat(goat,image,duration){
+    const pose=document.createElement("div");
+    pose.style.cssText="position:absolute;width:60%;aspect-ratio:1;left:23%;top:2%;perspective:600px";
+    const pct=n=>100*n/512+"%";
+    function part(name,outline,x,y){
+      const layer=name==="body"?image:image.cloneNode();
+      layer.className="goat-"+name;
+      layer.style.cssText="position:absolute;inset:0;width:100%;height:100%";
+      layer.style.clipPath="polygon("+outline.map(([u,v])=>pct(u)+" "+pct(v)).join(",")+")";
+      layer.style.transformOrigin=pct(x)+" "+pct(y);
+      pose.append(layer);
+      return layer;
+    }
+    part("body",[[0,187],[78,176],[78,0],[270,0],[270,114],[361,114],
+      [396,129],[408,151],[409,204],[512,204],[512,512],[0,512]],0,0);
+    const tail=part("tail",[[0,88],[78,88],[78,179],[63,195],[46,201],[0,198]],55,187);
+    const head=part("head",[[274,0],[512,0],[512,201],[412,201],[410,151],
+      [391,162],[363,155],[342,144],[328,128],[274,108]],364,122);
+    goat.lastElementChild.before(pose);
+    function turn(node,axis,poses){
+      node.animate(poses.map(([offset,degrees])=>({
+        offset,transform:`rotate3d(${axis},${degrees}deg)`,easing:"ease-in-out"
+      })),{duration});
+    }
+    // Let the chin settle after the nod. Two brief tail flicks, with rests.
+    turn(head,"-.32,0,1",[[0,0],[.32,-1.6],[.425,6.8],[.535,-1.1],[.62,.6],[.75,-.7],[1,0]]);
+    turn(tail,".88,-.3,.54",[[0,0],[.15,0],[.2,16],[.26,-10],[.31,8],[.37,0],
+      [.61,0],[.67,-13],[.73,16],[.79,-5],[.84,0],[1,0]]);
+  }
   function welcomeGoat(){
     if(!show)return;
     // Wrapped names on short screens can occupy most of the lower half.
@@ -44,21 +75,27 @@ function createNightArt(sky,lights,surprises,playEffect,bloom,tapSky){
         <path d="M-24 147Q19 159 76 143M-4 162Q33 168 62 158" opacity=".7"/>
         <path d="M7 133Q34 139 53 133" opacity=".45"/>
       </g>
-      <use href="#goat-star" x="20" y="148"/><use href="#goat-star" x="43" y="116"/>
-      <use href="#goat-star" transform="translate(205 103) scale(.65)"/>
-      <g fill="#ffdf8c"><circle cx="4" cy="142" r="2"/><circle cx="38" cy="158" r="1.5"/><circle cx="42" cy="125" r="2"/></g>
+      <g class="cloud-trail">
+        <use href="#goat-star" x="26" y="148"/>
+        <use href="#goat-star" transform="translate(49 130) scale(.55)"/>
+        <g fill="#ffdf8c"><circle cx="8" cy="142" r="1.6"/><circle cx="38" cy="158" r="1.5"/><circle cx="42" cy="125" r="2"/></g>
+      </g>
       <path fill="url(#goat-cloud)" stroke="#ffe4a3" stroke-width="1.6" d="M24 154Q41 154 49 142Q55 133 70 138Q80 124 98 135Q115 130 126 138Q148 123 167 138C176 119 202 123 202 141Q219 135 226 151Q205 148 193 159Q181 170 161 164Q148 183 119 171Q98 173 91 163Q62 166 24 154Z"/>
       <g fill="url(#goat-shadow)">
         <ellipse cx="78" cy="146" rx="37" ry="8"/><ellipse cx="145" cy="146" rx="38" ry="8"/>
       </g>
     </svg>
     <svg viewBox="0 0 240 184" style="position:absolute;inset:0;width:100%" fill="none" stroke="#fff8d7" stroke-linecap="round">
+      <g transform="translate(163 75)">
+        <g class="bell-glint" opacity="0" stroke="none">
+          <circle r="9" fill="#ffdb80" opacity=".16"/>
+          <use href="#goat-star"/>
+        </g>
+      </g>
       <path stroke-width="2.5" d="M47 152Q68 156 92 152T132 161C148 171 158 161 166 150C184 120 201 145 187 150Q180 152 181 145M199 153L214 148"/>
       <path stroke-width="1.25" d="M76 158Q107 150 124 162M161 158Q171 142 176 142"/>
     </svg>`;
     const image=prepareGoat();
-    image.style.cssText="position:absolute;width:60%;height:auto;left:23%;top:2%";
-    goat.lastElementChild.before(image);
     lights.append(goat);
     const duration=5400;
     const frames=Array.from({length:49},(_,i)=>{
@@ -70,6 +107,15 @@ function createNightArt(sky,lights,surprises,playEffect,bloom,tapSky){
     });
     function launch(){
       if(!goat.isConnected)return;
+      poseGoat(goat,image,duration);
+      goat.querySelector(".bell-glint").animate([
+        {opacity:0,transform:"scale(.25)"},{opacity:.9,transform:"scale(.93)",offset:.36},
+        {opacity:0,transform:"scale(.35)"}
+      ],{duration:610,delay:duration*.43,easing:"ease-in-out"});
+      goat.querySelector(".cloud-trail").animate([
+        {opacity:0,transform:"translate(15px,0)"},{opacity:.92,offset:.32},
+        {opacity:0,transform:"translate(-46px,10px)"}
+      ],{duration:duration/3,iterations:3});
       goat.style.opacity="1";
       const ride=goat.animate(frames,{duration,fill:"both"});
       ride.onfinish=()=>goat.remove();
