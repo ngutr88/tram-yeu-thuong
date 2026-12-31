@@ -20,7 +20,9 @@ function createFestival(viewer, title) {
   const tau = Math.PI*2;
   let scene = "studio", theme = "", enabled = false, paused = false;
   let frame = 0, bursts = [], lastPaint = 0;
-  let lean=leanEffects && matchMedia("(pointer:coarse), (max-width:700px)").matches;
+  let lean=leanEffects;
+  const shells=new Set();
+  root.toggleAttribute("data-lean",lean);
   let palette;
   const themes = {
     "sum-vay": ["#ffce55","#fff4ad","#ed5655","#ff95a4"],
@@ -68,6 +70,7 @@ function createFestival(viewer, title) {
   }
   window.addEventListener("tet-lean",()=>{
     lean=true;
+    root.setAttribute("data-lean","");
     if(theme)ornaments();
   },{once:true});
 
@@ -88,6 +91,8 @@ function createFestival(viewer, title) {
   }
 
   function clear() {
+    for(const shell of shells)shell.remove();
+    shells.clear();
     cancelAnimationFrame(frame);
     frame = 0;
     bursts = [];
@@ -129,9 +134,33 @@ function createFestival(viewer, title) {
     ctx.lineCap="round";
     viewer.append(display);
   }
+  // On slower devices draw each burst just once. The browser can animate
+  // these small transparent squares without clearing a screen-sized canvas.
+  function flyShell(x,y,radius,delay,duration,sparks){
+    const shell=layer("canvas","sky-show");
+    const size=Math.ceil(radius*2.2+8);
+    shell.width=shell.height=size;
+    shell.style.cssText=`inset:auto;left:${x-size/2}px;top:${y-size/2}px;width:${size}px;height:${size}px`;
+    const pen=shell.getContext("2d");
+    pen.translate(size/2,size/2);
+    pen.lineCap="round";
+    for(const s of sparks){
+      pen.strokeStyle=pen.fillStyle=s.color;
+      pen.lineWidth=s.width;
+      pen.beginPath();pen.moveTo(s.dx*.85,s.dy*.85);pen.lineTo(s.dx,s.dy);pen.stroke();
+      pen.beginPath();pen.arc(s.dx,s.dy,s.width,0,tau);pen.fill();
+    }
+    shells.add(shell);
+    viewer.append(shell);
+    const flight=shell.animate(Array.from({length:11},(_,i)=>{
+      const t=i/10;
+      return {transform:`translateY(${.48*radius*t*t}px) scale(${1-(1-t)**3})`,
+        opacity:Math.min(1,(1-t)*1.7)};
+    }),{duration,delay,fill:"both"});
+    flight.onfinish=()=>{shells.delete(shell);shell.remove();};
+  }
   function burst(x,y,radius,delay,small=false) {
-    if(!active() || !ctx || !viewer.open || bursts.length>=(lean?5:8)) return;
-    setup();
+    if(!active() || !ctx || !viewer.open || bursts.length+shells.size>=(lean?5:8)) return;
     const count=lean?(small?12:24):small?22:innerWidth<600?48:74;
     const color = palette[Math.floor(random(0,palette.length))];
     const sparks=Array.from({length:count},(_,i)=>{
@@ -140,7 +169,10 @@ function createFestival(viewer, title) {
       return {dx:Math.cos(a)*reach,dy:Math.sin(a)*reach,
         color:i%3?color:palette[i%4],width:random(.9,2.3),phase:random(0,tau)};
     });
-    bursts.push({x,y,start:performance.now()+delay,duration:small?750:1450,sparks,radius});
+    const duration=small?750:1450;
+    if(lean && display.animate){flyShell(x,y,radius,delay,duration,sparks);return;}
+    setup();
+    bursts.push({x,y,start:performance.now()+delay,duration,sparks,radius});
     if(!frame) frame=requestAnimationFrame(draw);
   }
   function draw(now) {

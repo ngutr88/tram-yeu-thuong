@@ -1,8 +1,9 @@
 "use strict";
-// Some low-cost phones have eight cores but little memory. Also sample actual
-// frame spacing for browsers that don't expose either hardware hint.
+// Screen width is not a measure of speed. Check wide displays too, including
+// browsers that don't expose either hardware hint.
+const lowPower=navigator.deviceMemory<=2 || navigator.hardwareConcurrency<=2;
 let leanEffects=navigator.deviceMemory<=4 || navigator.hardwareConcurrency<=4;
-if(!leanEffects && matchMedia("(pointer:coarse), (max-width:700px)").matches){
+if(!leanEffects){
   let previous=0,misses=0,frames=0;
   requestAnimationFrame(function sample(now){
     if(document.hidden)previous=0;
@@ -544,8 +545,8 @@ ${["pink","yellow"].map((color,i)=>`<svg class="corner ${i?"bottom":""}" viewBox
   const box=get("dialog"), sky=get("canvas"), ctx=sky.getContext("2d");
   const mail=get("#mail"), paper=get("article"), skip=get("#skip"), main=get("main");
   const reducedMotion=matchMedia("(prefers-reduced-motion: reduce)");
-  const compact=matchMedia("(pointer:coarse), (max-width:700px)").matches;
-  let lean=compact && leanEffects;
+  let lean=leanEffects;
+  let compact=lean || matchMedia("(pointer:coarse), (max-width:700px)").matches;
   // Only the uncovered backdrop responds. Reading, scrolling and the controls
   // stay independent, and rapid taps never accumulate an unbounded particle list.
   const garden=get(".garden");
@@ -563,7 +564,8 @@ ${["pink","yellow"].map((color,i)=>`<svg class="corner ${i?"bottom":""}" viewBox
     bloom.onanimationend=e=>{if(e.animationName==="touchFlower")bloom.remove();};
     garden.append(bloom);
   });
-  const rain=get(".rain"), layered=compact && !!rain.animate;
+  const rain=get(".rain");
+  let layered=compact && !!rain.animate;
   const dial=get(".dial"), letters=get(".letters");
   get("h2 span").textContent="Gửi " + (name || "cậu") + ",";
   get("#more").textContent=action;
@@ -576,11 +578,15 @@ ${["pink","yellow"].map((color,i)=>`<svg class="corner ${i?"bottom":""}" viewBox
   for(const ch of chars)offsets.push(offsets.at(-1)+ch.length);
   // A link can open this dialog before the frame sample finishes.
   function lighten(){
-    if(!compact || lean || !box.open)return;
-    lean=true;
+    if(lean || !box.open)return;
+    compact=lean=true;
     if(still || reducedMotion.matches)return;
     box.classList.add("lean");
-    if(phase==="intro")resize();
+    if(phase==="intro"){
+      layered=!!rain.animate;
+      if(layered)cancelAnimationFrame(frame);
+      resize();
+    }
     if(phase==="typing" || phase==="done")rain.replaceChildren();
     while(petals.childElementCount>4)petals.lastChild.remove();
     if(phase==="typing"){
@@ -959,7 +965,11 @@ ${["pink","yellow"].map((color,i)=>`<svg class="corner ${i?"bottom":""}" viewBox
     const elapsed=now-t0;
     if(!layered && (!compact || phase!=="typing"))paint(now-startTime);
     if(phase==="opening" && elapsed>570){showLetter(false);return;}
-    if(phase==="typing")type(Math.min(chars.length,Math.max(0,Math.floor((elapsed-420)/msPerChar))));
+    if(phase==="typing"){
+      // Reveal pairs on the smallest devices, keeping the original end time.
+      const count=Math.max(0,Math.floor((elapsed-420)/msPerChar));
+      type(count>=chars.length?chars.length:lowPower?count-count%2:count);
+    }
   }
   let startTime;
   function start(){

@@ -343,5 +343,8 @@ h2 {font:600 1.75rem/1.3 var(--serif);letter-spacing:-.02em;color:var(--wine);ov
 @media(prefers-reduced-motion:reduce) {
   *,*::before,*::after {animation:none!important;transition:none!important}
 }
+html[data-lean] dialog::backdrop {backdrop-filter:none}
+html[data-lean] .foil-light,html[data-lean] .intro .envelope,html[data-lean] .seal:before,html[data-lean] .seal:after {animation:none}
+html[data-lean] .drift {mask-image:none}
 html[data-still] *,html[data-still] *::before,html[data-still] *::after {animation:none!important;transition:none!important}
 

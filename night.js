@@ -88,10 +88,10 @@ function stageControls(staged){
 function prepareShow(){
   reading=true;
   if(scene!=="letter" || prepared || prepTimer!==undefined || prepIdle!==undefined ||
-     still || !mobile.matches || !leanEffects || !lights.animate || document.hidden)return;
+     still || !leanEffects || !lights.animate || document.hidden)return;
   function build(){
     prepIdle=undefined;
-    if(scene!=="letter" || document.hidden || still || !mobile.matches)return;
+    if(scene!=="letter" || document.hidden || still)return;
     stageControls(true);
     buildSky();
     prepared=true;
@@ -157,7 +157,9 @@ $("#back").onclick=()=>{setScene("home");$("input").select();};
 // Draw the skyline once per resize and reflect the fireworks in the water.
 const background=$(".skyline"), bg=background.getContext("2d");
 const mobile=matchMedia("(pointer:coarse), (max-width:700px)");
-const sharedSurface=navigator.hardwareConcurrency<=2 || navigator.deviceMemory<=2;
+// A large screen can also belong to a low-end computer. Keep one worker
+// for the lean desktop path, as on the smallest phones.
+const sharedSurface=lowPower || !mobile.matches;
 let compact,layered,lean,resizeTimer,launchTimer;
 function glow(color){
   const sprite=document.createElement("canvas");
@@ -261,7 +263,7 @@ const art=createNightArt(sky,lights,surprises,playEffect,secrets.flower,tapSky);
 const shells=[];
 // Keep the regular layered renderer until the worker has its own working canvas.
 let fireworks,illustrations,lanternWorker,workerReady=false;
-const workerURL="fireworks-worker.js?v=30";
+const workerURL="fireworks-worker.js?v=31";
 const foreground=new Set(["moon","flower","dragon","shower","stroke"]);
 function renderer(key){
   return illustrations && foreground.has(key)?illustrations:fireworks;
@@ -428,7 +430,7 @@ function startFireworks(){
   try{
     const canvas=document.createElement("canvas");
     canvas.className="bursts";
-    const budget=sharedSurface?280000:420000;
+    const budget=!mobile.matches?620000:sharedSurface?220000:420000;
     const density=Math.min(1,devicePixelRatio,Math.sqrt(budget/(w*h)));
     canvas.width=Math.round(w*density);canvas.height=Math.round(h*density);
     canvas.style.cssText="inset:0;width:100%;height:100%";
@@ -449,7 +451,7 @@ function startFireworks(){
       });
     };
     worker.onerror=()=>{if(worker===fireworks)stopFireworks(true);};
-    worker.postMessage({canvas:surface,width:w,height:h,horizon},[surface]);
+    worker.postMessage({canvas:surface,width:w,height:h,horizon,lowPower},[surface]);
     lights.append(canvas);
     // Two-core phones share one full-screen surface for the sky and drawings.
     // Keep the main thread free for taps and use CSS for the small lantern.
@@ -606,7 +608,7 @@ function resize(){
 }
 function buildSky(){
   const show=scene!=="home";
-  compact=mobile.matches;
+  compact=mobile.matches || leanEffects;
   layered=compact && !still && !!lights.animate;
   lean=layered && leanEffects;
   $("section p").textContent=still?"Chạm để chọn vị trí pháo hoa":"Chạm bắn pháo hoa · Kéo vẽ sao · Giữ để ước";
@@ -876,7 +878,7 @@ document.addEventListener("visibilitychange",()=>{
 });
 // Apply a late performance sample to the current sky as well as future scenes.
 window.addEventListener("tet-lean",()=>{
-  if(!still && !lean && mobile.matches){
+  if(!still && !lean){
     if(scene!=="letter")resize();
     else if(reading)prepareShow();
   }

@@ -240,14 +240,15 @@ function startEffect(data){
   effects.push({...data,at:now,step:0});
   if(!paused && !frame)frame=requestAnimationFrame(draw);
 }
-// Only the slow background is moving between launches. Sample it at 30 Hz,
-// but let the first frame of every tap, trail and burst through immediately.
-let nextAmbient=0;
+// Limit full-surface redraws on the lean renderer. Positions use elapsed
+// time, so a skipped frame never delays a burst or its reflection.
+let nextPaint=0,burstRate=30;
 function draw(now){
-  if(sky && !active.length && !effects.length && !ink){
-    if(now<nextAmbient-1){frame=requestAnimationFrame(draw);return;}
-    nextAmbient=Math.max(now,nextAmbient)+1000/30;
-  }else nextAmbient=0;
+  if(now<nextPaint-1){frame=requestAnimationFrame(draw);return;}
+  const fps=active.length || effects.length || ink?burstRate:20;
+  const interval=1000/fps;
+  if(now-nextPaint>=interval)nextPaint=now;
+  nextPaint+=interval;
   ctx.clearRect(0,0,w,h);
   if(sky)drawSky(now);
   while(active.length && now-active[0].start>=1800)active.shift();
@@ -276,6 +277,7 @@ function draw(now){
 }
 self.onmessage=({data})=>{
   if(data.canvas){
+    if(data.lowPower)burstRate=24;
     ctx=data.canvas.getContext("2d");
     w=data.width;h=data.height;horizon=data.horizon;
     sx=data.canvas.width/w;sy=data.canvas.height/h;
@@ -288,14 +290,19 @@ self.onmessage=({data})=>{
   if(data.sky)sky=data.sky;
   if(data.paused!==undefined)paused=data.paused;
   if(data.sky || data.paused!==undefined){
-    if(paused){cancelAnimationFrame(frame);frame=0;}
+    if(paused){cancelAnimationFrame(frame);frame=0;nextPaint=0;}
     else if(!frame)frame=requestAnimationFrame(draw);
     return;
   }
-  if(data.effect){startEffect(data);return;}
+  if(data.effect){
+    if(data.effect!=="stroke" || data.start)nextPaint=0;
+    startEffect(data);
+    return;
+  }
   const {key,points,x,y,size,age}=data;
   if(points)artwork.set(key,paintShell(points));
   if(data.prepare)return;
+  nextPaint=0;
   if(active.length>=5)active.shift();
   active.push({...artwork.get(key),x,y,size,start:performance.now()-age*1000});
   if(!paused && !frame)frame=requestAnimationFrame(draw);

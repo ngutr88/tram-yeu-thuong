@@ -12,8 +12,9 @@ function createSecrets(lights,hint,playEffect){
   function paint(width,height,illustrate){
     const canvas=document.createElement("canvas");
     const p=canvas.getContext("2d");
-    canvas.width=width*2;canvas.height=height*2;
-    p.scale(2,2);
+    const scale=lowPower?1:2;
+    canvas.width=width*scale;canvas.height=height*scale;
+    p.scale(scale,scale);
     p.lineCap="round";p.lineJoin="round";
     function path(d,fill,stroke,line=1){
       const shape=new Path2D(d);
@@ -272,7 +273,8 @@ function createSecrets(lights,hint,playEffect){
       else if(key==="flower")flower(w/2,h*.4,165,true);
       if(jobs.length)prepareTimer=setTimeout(warm,180);
     }
-    prepareTimer=setTimeout(warm,450);
+    // On small devices, allocate these optional illustrations on first use.
+    if(!lowPower)prepareTimer=setTimeout(warm,450);
     if(show){
       // Size the instruction area once, including wrapping on narrow phones.
       // Changing a hint should not move the controls while a gesture is active.
