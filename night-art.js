@@ -115,6 +115,61 @@ function createNightArt(sky,lights,surprises,playEffect,bloom,tapSky){
     }
   }
 
+  // A single painted pair of wings folds independently of the flight path.
+  function butterfly(){
+    const wings=document.createElement("canvas");
+    wings.width=120;wings.height=96;
+    const pen=wings.getContext("2d");
+    pen.translate(60,48);
+    const silk=pen.createLinearGradient(0,-40,0,40);
+    silk.addColorStop(0,"#fffbd2");silk.addColorStop(.45,"#ffce43");silk.addColorStop(1,"#ff794f");
+    const wing=new Path2D("M2 3C6 -13 34 -44 54 -39Q54 -11 32 0C53 9 33 34 20 32Q4 29 2 3Z");
+    const veins=new Path2D("M3 3Q20 -18 49 -34M3 3L32 0M3 3Q17 9 24 27M3 -6Q5 -23 15 -24");
+    for(let i=0;i<2;i++){
+      pen.scale(-1,1);
+      pen.fillStyle=silk;pen.fill(wing);
+      pen.lineWidth=2.4;pen.strokeStyle="#fff5b1";pen.stroke(wing);
+      pen.strokeStyle="#bd5718";pen.lineWidth=1.6;pen.stroke(veins);
+      pen.fillStyle="#fffadd";
+      for(const [x,y,r] of [[43,-20,4],[35,-12,3],[29,15,4],[23,21,2]]){
+        pen.beginPath();pen.arc(x,y,r,0,tau);pen.fill();
+      }
+    }
+    pen.fillStyle="#8c4423";pen.beginPath();pen.ellipse(0,1,3,16,0,0,tau);pen.fill();
+    return wings;
+  }
+  let wings;
+  function flutter(x,y,right,preview=false){
+    const max=lean?3:6;
+    const count=Math.min(max-lights.querySelectorAll(".mai-butterfly").length,preview?1:lean?2:4);
+    const dir=right?-1:1;
+    for(let i=0;i<count;i++){
+      const flight=document.createElement("span");
+      flight.className="mai-butterfly";
+      const size=Math.min(w*.085,42)*(1-i*.13);
+      flight.style.cssText=`position:absolute;left:${x-size/2}px;top:${y-size*.4}px;width:${size}px;height:${size*.8}px;z-index:2;opacity:0`;
+      wings??=butterfly();
+      const canvas=wings.cloneNode();
+      canvas.getContext("2d").drawImage(wings,0,0);
+      canvas.style.cssText="inset:0;width:100%;height:100%";
+      flight.append(canvas);
+      lights.append(flight);
+      const duration=3000+220*i,delay=(preview?950:0)+110*i;
+      const span=Math.min(w*.36,260)*(1-.16*i);
+      const lift=Math.min(y-45,h*.32)*(1+i*.12);
+      const frames=Array.from({length:41},(_,j)=>{
+        const t=j/40,a=t*tau*1.6+i;
+        const dx=dir*(span*t+14*(Math.sin(a)-Math.sin(i)));
+        const dy=-lift*t+11*(Math.cos(a*1.5)-Math.cos(i*1.5));
+        return {opacity:Math.min(1,t*9,(1-t)*4),
+          transform:`translate(${dx}px,${dy}px) rotate(${dir*(28+21*Math.cos(a))}deg) scale(${1-.36*t})`};
+      });
+      const beat=130+i*12;
+      canvas.animate([{transform:"scaleX(1)"},{transform:"scaleX(.23)"}],
+        {duration:beat,delay,direction:"alternate",iterations:duration/beat,easing:"ease-in-out"});
+      flight.animate(frames,{duration,delay}).onfinish=()=>flight.remove();
+    }
+  }
   function maiBranches(still,headingTop){
     const narrow=w<900;
     // Reserve room for the year while the title font and entry animation settle.
@@ -136,6 +191,10 @@ function createNightArt(sky,lights,surprises,playEffect,bloom,tapSky){
       paintMai(pen);
       lights.append(branch);
       if(!moving)continue;
+      branch.style.pointerEvents="auto";
+      branch.style.cursor="pointer";
+      branch.onclick=e=>flutter(e.clientX,e.clientY,right);
+      if(right)flutter(w-width*.55,top+height*.55,right,true);
       branch.animate([{transform:"rotate(-1.2deg)"},{transform:"rotate(1.5deg)"}],
         {duration:right?4200:5100,iterations:Infinity,direction:"alternate",easing:"ease-in-out"});
       const count=lean?3:narrow?5:7;
@@ -210,18 +269,77 @@ function createNightArt(sky,lights,surprises,playEffect,bloom,tapSky){
     floatLotus(x,surface,Math.min(68,w*.14),0,true);
   }
 
+  // Cache the silk, gold trim and lettering. Each flight moves just one small layer.
+  const blessings=["An","Phúc","Lộc","Thọ","Xuân"];
+  const silkLamps=new Map();
+  let lampIndex=0,riverStart;
+  function paintLamp(word){
+    const sheet=document.createElement("canvas");
+    sheet.width=320;sheet.height=360;
+    const pen=sheet.getContext("2d");
+    pen.scale(2,2);pen.translate(80,85);
+    const halo=pen.createRadialGradient(0,12,8,0,12,80);
+    halo.addColorStop(0,"#ffbc44cc");halo.addColorStop(.6,"#ff722b55");halo.addColorStop(1,"#ff672000");
+    pen.fillStyle=halo;pen.fillRect(-80,-68,160,160);
+    const silk=pen.createRadialGradient(0,26,4,0,26,79);
+    silk.addColorStop(0,"#ffea83");silk.addColorStop(.55,"#ff6826");silk.addColorStop(1,"#ac1039");
+    const shade=new Path2D("M-25 39Q-44 -19 -29 -42Q0 -55 29 -42Q44 -19 25 39Q0 49 -25 39Z");
+    pen.fillStyle=silk;pen.fill(shade);
+    pen.strokeStyle="#ffdc83";pen.lineWidth=1.2;pen.stroke(shade);
+    pen.stroke(new Path2D("M-32 -35Q0 -47 32 -35M-33 -32Q0 -44 33 -32M-27 32Q0 39 27 32"));
+    pen.strokeStyle="#ffe4a56e";
+    pen.stroke(new Path2D("M-21 -45Q-31 -16 -18 41M21 -45Q31 -16 18 41"));
+    pen.fillStyle="#ffdc86";pen.beginPath();pen.arc(0,-3,23,0,tau);pen.fill();
+    pen.strokeStyle="#bc3721";pen.beginPath();pen.arc(0,-3,21,0,tau);pen.stroke();
+    pen.fillStyle="#922317";pen.textAlign="center";pen.textBaseline="middle";
+    pen.font="600 18px Lora, serif";pen.fillText(word,0,-3,37);
+    pen.fillStyle="#fffbc8";pen.beginPath();pen.ellipse(0,40,24,4,0,0,tau);pen.fill();
+    for(const [x,y,r] of [[-45,-27,5],[42,17,4],[12,58,3],[-9,72,2],[5,81,1]]){
+      pen.save();pen.translate(x,y);pen.scale(r,r);
+      pen.fill(new Path2D("M0 -1.4Q.15 -.1 1 0Q.15 .1 0 1.4Q-.15 .1 -1 0Q-.15 -.1 0 -1.4"));pen.restore();
+    }
+    return sheet;
+  }
+  function releaseLamp(x,y,drift){
+    if(lights.querySelectorAll(".river-lamp").length>=(lean?2:5))return;
+    const word=blessings[lampIndex++%blessings.length];
+    if(!silkLamps.has(word))silkLamps.set(word,paintLamp(word));
+    const sheet=silkLamps.get(word),lamp=sheet.cloneNode();
+    lamp.getContext("2d").drawImage(sheet,0,0);
+    lamp.className="river-lamp";
+    const size=Math.min(175,w*.41,h*.36);
+    x=Math.max(size*.28,Math.min(w-size*.28,x));
+    // Leave room to read the seal even after a swipe all the way to the top.
+    y=Math.max(h*.49,Math.min(y,h*.74));
+    lamp.style.cssText=`width:${size}px;left:${x-size/2}px;top:${y-size*.53}px;z-index:2`;
+    lights.append(lamp);
+    const travel=Math.max(size*.28-x,Math.min(w-size*.28-x,drift*.65+(w*.5-x)*.22));
+    const frames=Array.from({length:49},(_,i)=>{
+      const t=i/48,wave=Math.sin(t*tau*1.45);
+      const dx=travel*t+wave*size*.13,dy=-(y+size*.45)*(.55*t+.45*t*t);
+      const scale=.55+.5*Math.min(1,t*6)-.48*t*t;
+      return {opacity:Math.min(1,t*10,(1-t)*5),
+        transform:`translate(${dx}px,${dy}px) rotate(${wave*6}deg) scale(${scale})`};
+    });
+    lamp.animate(frames,{duration:5200}).onfinish=()=>lamp.remove();
+  }
+
   // Send short line segments to the illustration layer when available.
   // Keep the original in-page canvas for the single-thread fallback.
   function begin(e){
     if(!e.isPrimary || e.button!==0)return;
     pressed=e.pointerId;
-    if(!show || e.clientY>=water)return;
+    if(!show)return;
     const x=e.clientX,y=e.clientY;
+    if(!sky.hasPointerCapture(e.pointerId))sky.setPointerCapture(e.pointerId);
+    if(y>=water){
+      riverStart={x,y};
+      return;
+    }
     stroke={id:e.pointerId,x,y,x0:x,y0:y,left:x,right:x,top:y,bottom:y,area:0};
     surprises.charge(e.clientX,e.clientY,()=>{
       stroke.granted=true;
     });
-    if(!sky.hasPointerCapture(e.pointerId))sky.setPointerCapture(e.pointerId);
   }
   const sparkle=document.createElement("canvas");
   sparkle.width=sparkle.height=32;
@@ -270,6 +388,16 @@ function createNightArt(sky,lights,surprises,playEffect,bloom,tapSky){
   function end(e){
     if(e.pointerId!==pressed)return;
     pressed=null;
+    if(riverStart){
+      const {x,y}=riverStart;
+      riverStart=null;
+      if(e.type!=="pointerup")return;
+      const rise=y-e.clientY,dx=e.clientX-x;
+      if(rise>=Math.min(56,h*.1) && rise>Math.abs(dx)*.8){
+        releaseLamp(e.clientX,e.clientY,dx);
+        return;
+      }
+    }
     if(!stroke){
       if(e.type==="pointerup")tapSky(e);
       return;
@@ -315,8 +443,8 @@ function createNightArt(sky,lights,surprises,playEffect,bloom,tapSky){
       flowers.length=0;
       recentLotus=null;
       surprises.reset();
-      if(stroke && sky.hasPointerCapture(stroke.id))sky.releasePointerCapture(stroke.id);
-      stroke=null;pressed=null;show=false;sky.classList.remove("drawing");
+      if(pressed!=null && sky.hasPointerCapture(pressed))sky.releasePointerCapture(pressed);
+      stroke=null;pressed=null;riverStart=null;show=false;sky.classList.remove("drawing");
     },
     decorate(bg,width,height,horizon,options){
       w=width;h=height;water=horizon;lean=options.lean;

@@ -248,6 +248,7 @@ function createSecrets(lights,hint,playEffect){
   }
   const clues=[
     "Chạm bắn pháo hoa · Kéo vẽ sao · Giữ để ước",
+    "Vuốt lên từ mặt sông để thả đèn trời",
     "Thử chạm trăng khuyết hoặc vẽ vòng tròn",
     "Chạm nhanh 3 lần vào trời hoặc mặt sông"
   ];
