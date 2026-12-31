@@ -20,9 +20,9 @@ function createNightArt(sky,lights,surprises,playEffect,bloom,tapSky){
     pen.scale(1,-1);
     const scale=source.height/ripple.height;
     for(let y=0;y<ripple.height;y+=4){
-      const wave=Math.sin(y*.49+i)*4+Math.sin(y*1.1)*2;
-      pen.globalAlpha=(.38+.62*y/ripple.height)*(.83+.17*Math.cos(y*1.2+i));
-      pen.drawImage(source,0,y*scale,source.width,4*scale,wave,y,ripple.width,3);
+      const wave=Math.sin(y*.49+i)*3+Math.sin(y*1.1)*1.5;
+      pen.globalAlpha=(.55+.45*y/ripple.height)*(.88+.12*Math.cos(y*1.2+i));
+      pen.drawImage(source,0,y*scale,source.width,4*scale,wave,y,ripple.width,3.5);
     }
     const duration=fade+fadeDuration-start;
     ripple.animate([
