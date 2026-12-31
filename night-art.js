@@ -10,7 +10,7 @@ function createNightArt(sky,lights,surprises,playEffect,bloom,tapSky){
   // Sample the lit strokes once in broken, inverted strips. Only move the
   // resulting small canvas while the fireworks are running.
   const fadeDuration=650;
-  function reflectDigit(source,i,start,rise,fade){
+  function reflectDigit(source,i,start,rise,fade,animate){
     const ripple=document.createElement("canvas");
     ripple.width=source.width;
     ripple.height=80;
@@ -25,24 +25,43 @@ function createNightArt(sky,lights,surprises,playEffect,bloom,tapSky){
       pen.drawImage(source,0,y*scale,source.width,4*scale,wave,y,ripple.width,3.5);
     }
     const duration=fade+fadeDuration-start;
-    ripple.animate([
+    animate(ripple,[
       {opacity:0},{opacity:.38,offset:rise/duration},
       {opacity:.38,offset:(fade-start)/duration},{opacity:0}
     ],{delay:start,duration,fill:"both"});
-    ripple.animate([
+    animate(ripple,[
       {transform:"translateX(-1px) skewX(-4deg)"},
       {transform:"translateX(1px) skewX(4deg)"}
     ],{duration:1550,delay:-i*350,direction:"alternate",easing:"ease-in-out",iterations:6});
     return ripple;
   }
 
-  // The sixteen bright points stay in place until the connecting lines fade.
+  // Prepare both layers offscreen while the letter is open. Neither timeline
+  // advances until the user actually enters the fireworks scene.
+  let preparedYear;
+  function prepareYear(){
+    if(show && !preparedYear)preparedYear=buildYear(true);
+  }
   function welcomeYear(){
     if(!show)return;
+    const start=preparedYear || buildYear(false);
+    preparedYear=null;
+    start?.();
+  }
+  function buildYear(staged){
     const floor=document.querySelector("body>section h2").getBoundingClientRect().top-16;
     const width=Math.min(410,w*.72,h*.52,(floor-64)*2);
     if(width<112)return;
     const unit=width/400;
+    const waiting=[];
+    function animate(node,frames,timing){
+      const animation=node.animate(frames,timing);
+      if(staged){
+        animation.pause();
+        waiting.push(animation);
+      }
+      return animation;
+    }
     const top=Math.min(h*.51-61*unit,floor-124*unit);
     const year=document.createElement("div");
     year.className="star-year";
@@ -83,12 +102,12 @@ function createNightArt(sky,lights,surprises,playEffect,bloom,tapSky){
       const points=digit===2?[[10,35],[61,46],[9,101],[64,96]]:
         digit===0?[[39,14],[65,55],[36,102],[10,60]]:[[8,32],[66,15],[42,56],[27,102]];
       const appear=start+i*stagger,fade=dissolve+i*70;
-      reflection.append(reflectDigit(canvas,i,appear,rise,fade));
-      group.animate([
+      reflection.append(reflectDigit(canvas,i,appear,rise,fade,animate));
+      animate(group,[
         {opacity:0,transform:"translateY(12%)"},
         {opacity:1,transform:"translateY(0)"}
       ],{duration:rise,delay:appear,easing:"ease-in-out",fill:"both"});
-      canvas.animate([{opacity:1},{opacity:0}],
+      animate(canvas,[{opacity:1},{opacity:0}],
         {duration:fadeDuration,delay:fade,easing:"ease-in-out",fill:"forwards"});
       // Use the same slant and origin as the strokes, even on narrow screens.
       const matrix=pen.getTransform();
@@ -106,7 +125,7 @@ function createNightArt(sky,lights,surprises,playEffect,bloom,tapSky){
         const dx=(x<38?-1:1)*(8+(i+j)%3*5)*unit;
         const dy=-(20+(i*3+j*7)%19)*unit;
         const drift={duration:1450,delay:fade+200+j*70,easing:"ease-in-out",fill:"both"};
-        lastSpark=spark.animate([
+        lastSpark=animate(spark,[
           {opacity:1,transform:"translate(0,0) scale(1)"},
           {opacity:.88,offset:.36},
           {opacity:0,transform:`translate(${dx}px,${dy}px) scale(.25)`}
@@ -121,7 +140,7 @@ function createNightArt(sky,lights,surprises,playEffect,bloom,tapSky){
             top:${level-height/2}px;width:${spark.style.width};height:${height}px;
             background:radial-gradient(ellipse closest-side,#fff5ce 16%,#ffc36699 50%,transparent)`;
           reflection.append(glint);
-          glint.animate([
+          animate(glint,[
             {opacity:0,transform:"translate(0,0) scale(1)"},
             {opacity:.34,offset:.26},
             {opacity:0,transform:`translate(${dx}px,${drop}px) scale(.75)`}
@@ -129,8 +148,11 @@ function createNightArt(sky,lights,surprises,playEffect,bloom,tapSky){
         }
       }
     }
-    lights.append(reflection,year);
     lastSpark.onfinish=()=>{year.remove();reflection.remove();};
+    return ()=>{
+      lights.append(reflection,year);
+      for(const animation of waiting)animation.play();
+    };
   }
 
   // Exactly 100 samples per silhouette, shared by all three firework renderers.
@@ -562,10 +584,11 @@ function createNightArt(sky,lights,surprises,playEffect,bloom,tapSky){
   sky.onclick=e=>{if(!window.PointerEvent || e.detail===0)tapSky(e);};
   sky.addEventListener("contextmenu",e=>{if(show)e.preventDefault();});
   return {
-    point,release,lotus,flowers,sparkle,welcomeYear,
+    point,release,lotus,flowers,sparkle,prepareYear,welcomeYear,
     finale:i=>patterns[Math.abs(i)%patterns.length],
     randomShape:()=>Math.random()<.54?"round":patterns[Math.floor(Math.random()*patterns.length)],
     reset(){
+      preparedYear=null;
       flowers.length=0;
       recentLotus=null;
       surprises.reset();

@@ -95,6 +95,15 @@ function prepareShow(){
     stageControls(true);
     buildSky();
     prepared=true;
+    // Give the browser a chance to paint the next text before preparing 2027.
+    function prepareYear(){
+      prepIdle=prepTimer=undefined;
+      if(!prepared || scene!=="letter" || document.hidden)return;
+      art.prepareYear();
+      if(!fireworks)warmHeart();
+    }
+    if(window.requestIdleCallback)prepIdle=requestIdleCallback(prepareYear);
+    else prepTimer=setTimeout(prepareYear,180);
   }
   prepTimer=setTimeout(()=>{
     prepTimer=undefined;
@@ -468,8 +477,9 @@ function layer(x,y,width,height=width,ratio=1){
   return pen;
 }
 function floatLights(){
+  const quiet=lean && lowPower && scene!=="home" && !window.Worker;
   for(const [i,s] of stars.entries()){
-    if(lean && i%12!==0){
+    if(quiet || (lean && i%12!==0)){
       bg.globalAlpha=.35+.26*Math.cos(s.phase);
       bg.drawImage(glows.get("#fff2c9"),s.x-s.size/2,s.y-s.size/2,s.size,s.size);
       bg.globalAlpha=1;
@@ -482,6 +492,12 @@ function floatLights(){
     });
   }
   for(const l of lanterns){
+    if(quiet){
+      bg.globalAlpha=.46;
+      bg.drawImage(lantern,l.x*w-l.size/2,(.75-l.offset*.72)*h-l.size/2,l.size,l.size);
+      bg.globalAlpha=1;
+      continue;
+    }
     const pen=layer(l.x*w,.75*h,l.size,l.size,1.5);
     pen.drawImage(lantern,0,0,l.size,l.size);
     const frames=Array.from({length:41},(_,i)=>{
@@ -493,6 +509,7 @@ function floatLights(){
     });
     pen.canvas.animate(frames,{duration:1000/l.speed,delay:-1000*l.offset/l.speed,iterations:Infinity});
   }
+  if(quiet)return;
   const comet=layer(.8*w+55,.055*h-25,138,78);
   const trail=comet.createLinearGradient(14,64,124,14);
   trail.addColorStop(0,"#fff8df");trail.addColorStop(1,"#ffd1f000");
@@ -523,14 +540,14 @@ function launchTrail(x,y,duration,onArrival){
 }
 // Group sparks by drag and lifetime. Keep separate paths for the bright trails,
 // lingering embers and their compressed, inverted reflection on the river.
-function makeShell(shape,size){
+function makeShell(shape,size,sparks){
   const span=Math.ceil(size*2.35+26);
   const ratio=lean?Math.min(1.2,360/span):Math.min(1.45,440/span);
   const rays=layer(0,0,span,span,ratio), embers=lean?rays:layer(0,0,span,span,ratio);
   const water=layer(0,0,span,span*.16);
   for(const pen of new Set([rays,embers,water]))pen.translate(span/2,pen===water?span*.08:span/2);
   rays.lineCap="round";rays.lineWidth=1.65;
-  for(const p of particles){
+  for(const p of sparks){
     const dx=p.vx,dy=p.vy;
     rays.strokeStyle=p.color;rays.beginPath();
     rays.moveTo(dx*.88,dy*.88);rays.lineTo(dx,dy);rays.stroke();
@@ -548,7 +565,6 @@ function makeShell(shape,size){
       water.fillRect(dx-4,-dy*.16+3,4,1);
     }
   }
-  particles.length=0;
   const group=document.createElement("div");
   group.style.cssText="position:absolute;left:0;top:0;width:0;height:0";
   group.append(rays.canvas);
@@ -570,6 +586,16 @@ function makeShell(shape,size){
   const animations=[fly(rays,lean?1.65:1.15,2.65,1),fly(water,1.7,2.5,.5)];
   if(!lean)animations.push(fly(embers,1.95,2.25,1));
   return {shape,group,reflection,animations,size};
+}
+// The fallback can reuse the opening heart just like an expired burst.
+function warmHeart(){
+  const size=Math.min(w*.32,h*.27);
+  const sparks=silhouette("heart").map(([x,y,color],i)=>({
+    vx:x*size,vy:y*size,color,sprite:glows.get(color),reflect:i%3===0
+  }));
+  const shell=makeShell("heart",size,sparks);
+  for(const animation of shell.animations)animation.finish();
+  shells.push(shell);
 }
 // Reuse the artwork and timelines. A repeated tap changes only placement and playback.
 function playShell(shell,x,y,size,age){
@@ -691,7 +717,8 @@ function burst(x,y,initial=false,scale=1,group=1,index=0,shape="round"){
     }
   }
   const color=shape==="heart"?"#ff90cf":colors[Math.floor(rand()*colors.length)];
-  const count=special?100:scene==="show"?Math.round((compact?88:138)*scale):compact?64:108;
+  const rays=lean && lowPower?60:compact?88:138;
+  const count=special?100:scene==="show"?Math.round(rays*scale):compact?64:108;
   const points=fireworks?new Array(count):null;
   const limit=compact?360:1800;
   if(particles.length+count>limit)particles.splice(0,particles.length+count-limit);
@@ -714,23 +741,31 @@ function burst(x,y,initial=false,scale=1,group=1,index=0,shape="round"){
   if(fireworks){
     sentArtwork.add(key);
     fireworks.postMessage({key,x,y,size,age,points});
-  }else if(layered)playShell(makeShell(shape,size),x,y,size,age);
+  }else if(layered){
+    playShell(makeShell(shape,size,particles),x,y,size,age);
+    particles.length=0;
+  }
 }
 // Anchor each launch to the active recording, including after track changes.
 let lastCue=null;
 function salvo(index,time,elapsed){
   const chorus=tetPlaylist.current.choruses.some(([start,end])=>time>=start && time<end);
-  if(!chorus && index%2!==0)return;
+  // Keep the downbeats and the shaped finale. On slow devices leave space
+  // between them instead of stacking several full-size shells on every beat.
+  if((!chorus || lean) && index%2!==0)return;
   const accent=chorus && index%4===0;
-  const count=accent?3:chorus && index%2===0?2:1;
+  const pair=chorus && index%2===0;
+  const count=lean ? (pair && !accent && !lowPower?2:1) : (accent?3:pair?2:1);
   for(let i=0;i<count;i++){
+    const feature=accent && (lean || i===1);
     const seed=index*7+i*53;
-    const x=w*(count===1?.5+.29*Math.sin(seed*1.21):.18+.64*i/(count-1)+.045*Math.sin(seed));
+    const position=count===1?.5+.29*Math.sin(seed*1.21):.18+.64*i/(count-1)+.045*Math.sin(seed);
+    const x=w*(feature && lean?.5:position);
     const y=h*(.29+.12*Math.sin(seed*.73+1));
-    const size=accent && i===1?1.24:count>1?.76:chorus?.68:.94;
+    const size=feature?(lean?1:1.24):count>1?.76:chorus?.68:.94;
     if(elapsed>=0){
       if(lastCue<time && elapsed<.16){
-        const shape=accent && i===1 ? art.finale(index/4) : "round";
+        const shape=feature ? art.finale(index/4) : "round";
         burst(x,y,false,size,count,i,shape);
       }
     }else{
@@ -777,7 +812,7 @@ function scheduleSky(){
     launchTrail(x,y,(horizon-y)*1000/(h*.92),()=>{
       if(scene==="home" || music.paused)burst(x,y,false,1,1,0,art.randomShape());
     });
-    delay=scene==="show"?360+rand()*510:2100;
+    delay=scene==="home"?2100:lean?850+rand()*350:360+rand()*510;
   }
   launchTimer=setTimeout(scheduleSky,delay);
 }
