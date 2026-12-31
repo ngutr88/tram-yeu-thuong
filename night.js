@@ -1,6 +1,6 @@
 "use strict";
 const $=s=>document.querySelector(s);
-const music=$("audio"), age=$("select"), form=$("form"), sky=$("#sky");
+const music=$("audio"), age=$("#age"), form=$("form"), sky=$("#sky");
 const ctx=sky.getContext("2d"), reduced=matchMedia("(prefers-reduced-motion: reduce)");
 let muted=false, scene="home", card, effects=true, still=false;
 for(let n=1;n<=120;n++)age.add(new Option(n+" tuổi",n));
@@ -155,7 +155,7 @@ form.onsubmit=e=>{
   if(scene!=="home" || !form.matches(":valid"))return;
   const name=$("input").value.trim().replace(/\s+/g," ").normalize("NFC");
   if(!name)return;
-  card={name,text:newYearWish(name,Number(age.value)),music};
+  card={name,text:newYearWish(name,Number(age.value),$("#relationship").value),music};
   recordReceipt=saveReceipt?.({name,age:Number(age.value),text:card.text});
   resetReply();
   $("h2").textContent="Chúc mừng năm mới, "+name+"!";

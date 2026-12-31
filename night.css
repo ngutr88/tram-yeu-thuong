@@ -44,6 +44,9 @@ label{font-size:14px;font-weight:500;min-width:0}
 input,select{display:block;width:100%;height:52px;margin-top:9px;font-size:16px;background:#ffffff0c;color-scheme:dark}
 input::placeholder{color:#cfbfd6}
 option{background:#211638}
+.relationship{grid-column:1/-1}
+.relationship span{float:right;color:#decada;font-size:13px}
+.relationship select{padding-left:42px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffafca' stroke-width='1.7' stroke-linejoin='round'%3E%3Cpath d='M12 21C10 19 2 14 2 8a5.5 5.5 0 0 1 10-3 5.5 5.5 0 0 1 10 3c0 6-8 11-10 13Z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:14px center;background-size:19px}
 .primary{position:relative;overflow:hidden;grid-column:1/-1;background:linear-gradient(115deg,#ffd6c0,#ff9dbf);border:0;color:#51132e;font-size:17px;font-weight:650;padding:15px}
 .primary span{display:inline-block;margin-left:6px}
 .letter-icon{width:24px;height:24px;vertical-align:middle;overflow:visible;margin:-4px 6px 0 0}
@@ -62,12 +65,16 @@ section p{display:grid;font-size:clamp(13px,1.5vw,16px)}
 section p span{grid-area:1/1;align-self:center}
 h2{font:600 clamp(24px,4vw,46px) Lora,serif;overflow-wrap:anywhere;margin:0}
 @media(max-width:500px){form{padding:18px;grid-template-columns:1fr 112px;gap:16px 9px}input,select{padding:9px}header button{padding:10px 12px}input::placeholder{font-size:14px}section p{margin-bottom:14px}}
-@media(max-width:365px){form{grid-template-columns:1fr}}
+@media(max-width:365px){
+  form{padding:14px}
+  input{padding-inline:6px}
+  .relationship select{padding-left:33px;background-position:9px center;background-size:16px}
+}
 @media(min-width:320px) and (max-width:500px) and (max-height:675px){
-  main{padding:10px 0 15vh}
+  main{padding:10px 0 80px}
   h1{font-size:36px;margin:9px auto}
   main p,small{margin:9px auto;font-size:13px}
-  form{padding:14px;grid-template-columns:1fr 100px;gap:14px 8px}
+  form{padding:14px;gap:14px 8px}
   input,select{height:46px;padding:5px;margin-top:6px}
   .primary{padding:12px}
 }
@@ -125,19 +132,31 @@ main form,main h1,main p,main small{pointer-events:auto}
 .meter i:nth-child(3){transform:scaleY(.58);animation-delay:-.16s}
 #music[aria-pressed=true] .meter{color:var(--rose)}
 form:focus-within{border-color:#ffbfda66}
-input:focus,select:focus{background:#ffbfda18;border-color:var(--rose)}
+input:focus,select:focus{background-color:#ffbfda18;border-color:var(--rose)}
 @media(max-width:420px){header{gap:5px;padding-inline:12px}#lucky{left:3vw}#music{padding-inline:10px}}
 @media(min-width:366px) and (max-width:392px){#music{font-size:13px;gap:5px;padding-inline:7px}}
-@media(max-height:500px) and (min-width:650px){
+@media(max-height:500px) and (min-width:560px){
   header{padding:10px 4vw}
   main{padding:0 0 8px}
   h1{font-size:32px;margin:6px auto}
   h1 br{display:none}
   h1 em:before{content:" "}
   p,small{margin:8px auto}
-  form{padding:12px 16px;gap:12px}
+  form{width:min(100%,560px);grid-template-columns:1fr 220px;gap:8px 14px;padding:12px 16px}
   input,select{height:42px;padding:8px;margin-top:4px}
-  .primary{padding:10px}
+  .relationship,.primary{grid-column:auto}
+  .primary{padding:9px;align-self:end;height:42px;font-size:16px}
+  .relationship select{padding-left:34px;background-position:9px center;background-size:17px}
+  #receipt-notice{max-width:560px;height:auto}
+}
+@media(max-height:360px) and (min-width:560px){
+  header{padding-block:5px}
+  main{padding:0}
+  main>p{display:none}
+  h1{font-size:26px;margin:3px auto 6px}
+  form{grid-template-columns:1fr 200px;padding:8px 12px;gap:6px 10px}
+  .primary{font-size:15px}
+  main small{margin:5px auto;font-size:12px}
 }
 @media(prefers-reduced-motion:no-preference){
   .lantern{animation:sway 4.8s ease-in-out infinite alternate}

@@ -177,18 +177,132 @@ const newYearWish = (() => {
     "Kính mời {name} cùng đón giao thừa dưới trời pháo hoa."
   ];
 
-  // Deal each paragraph once per age group before reusing it in this page visit.
+  // The sender speaks as "em" to both older siblings. Let the reader choose
+  // the form of address instead of guessing it from a name or age.
+  const sibling = {
+    bodies: [
+      "Tết này, em chúc {kin} có nhiều thời gian cho những việc vẫn hay để dành đến lúc rảnh. Mong năm nay, khi có người hỏi cuối tuần làm gì, {kin} đã có sẵn một kế hoạch thật vui cho mình.",
+      "Năm mới, em chúc {kin} thật khỏe và gặp nhiều người tử tế. Mong những lúc {kin} cần một lời khuyên cũng có người ngồi nghe thật kỹ, như cách {kin} vẫn dành thời gian cho người khác.",
+      "Em chúc {kin} một mùa xuân thong thả. Có hôm dậy muộn một chút, nhâm nhi ly cà phê đến tận giọt cuối rồi mới tính chuyện đi đâu. Mấy ngày như thế, mong cả năm còn nhiều.",
+      "Mừng năm mới, em chúc {kin} sớm làm được điều đã ấp ủ. Ngày nhận tin vui, dù là chuyện lớn hay nhỏ, cho em được góp một tiếng reo và mời {kin} một bữa thật ngon nhé!",
+      "Đầu năm, em mong {kin} luôn thấy yên lòng với con đường mình chọn. Những đoạn khó đi, chúc {kin} gặp được người chỉ lối. Những đoạn đẹp, mong {kin} có thời gian dừng lại ngắm.",
+      "Em chúc {kin} một năm có nhiều cuộc hẹn vui, nhiều chuyến về nhà đúng bữa cơm và cả những buổi tối chẳng cần vội đi đâu. Tết này, em mong được ngồi nghe {kin} kể chuyện năm qua."
+    ],
+    endings: [
+      "Em mời {kin} {name} cùng ngắm pháo hoa đầu năm nhé!",
+      "Em dành tặng {kin} {name} một trời pháo hoa mừng xuân.",
+      "Mời {kin} {name} đón giao thừa cùng em dưới trời pháo hoa!"
+    ]
+  };
+  const relationships = new Map([
+    ["friend", {
+      bodies: [
+        "Tết này, tớ chúc cậu có thật nhiều tin vui để vừa nhận được đã muốn gọi cho tớ ngay. Còn hôm nào chỉ muốn ngồi ăn một bát mì rồi than thở đủ chuyện, cứ gọi nhé. Tớ cũng thích những hôm ấy.",
+        "Chúc cậu năm nay có đủ can đảm thử một việc từng khiến cậu chần chừ. Nếu cần ai đi cùng buổi đầu tiên, nhớ rủ tớ. Tớ có thể chẳng biết làm gì ngoài vỗ tay, nhưng khoản ấy thì tớ giỏi!",
+        "Có cậu làm bạn, những chuyện vụn vặt trong ngày cũng thành chuyện đáng kể. Năm mới, tớ chúc cậu nhiều ngày vui đến mức hai đứa phải hẹn nhau cả buổi mới kể cho hết.",
+        "Năm nay mình bớt nói “hôm nào đi” và chốt hẳn một ngày nhé. Tớ chúc cậu có sức khỏe, có tiền để dành và có cả những chuyến đi mà mấy năm sau nhắc lại, hai đứa vẫn cười đau bụng.",
+        "Tớ thích cái cảm giác nhắn cho cậu một câu chẳng đầu chẳng cuối mà cậu vẫn hiểu. Mong năm mới cậu luôn được ở bên những người khiến cậu thấy thoải mái như thế, kể cả những lúc chẳng muốn nói gì.",
+        "Tết đến, tớ chỉ mong cậu bớt nghiêm khắc với mình một chút. Hôm nào thấy bản thân chưa làm được gì ra trò, cứ hỏi tớ. Tớ có cả một danh sách những điều ở cậu mà tớ rất tự hào."
+      ],
+      endings: [
+        "{name} ơi, ra đây ngắm pháo hoa với tớ nào!",
+        "Chỗ đẹp nhất để xem pháo hoa, tớ giữ cho {name} rồi đấy!",
+        "Cùng ước một điều lúc pháo hoa nở nhé, {name}!"
+      ]
+    }],
+    ["classmate", {
+      bodies: [
+        "Nhắc đến lớp mình, tớ hay nghĩ đến mấy phút ra chơi ngắn ngủi mà chuyện gì cũng kịp kể. Năm mới, chúc cậu giữ được niềm vui gặp bạn mỗi ngày và sự háo hức mỗi khi học được điều hay.",
+        "Năm mới, tớ chúc cậu gặp nhiều điều thú vị đến mức muốn tự tìm hiểu thêm dù chẳng có bài kiểm tra nào cả. Hôm nào tìm ra điều gì hay, nhớ giảng lại cho đứa bạn cùng lớp này với nhé!",
+        "Có những bài học rồi sẽ quên, nhưng tiếng cười của cả lớp thì dễ nhớ thật lâu. Tết này, tớ chúc cậu đi đâu cũng gặp được những người bạn khiến một ngày bình thường trở nên đáng nhớ.",
+        "Tớ chúc cậu một năm dám giơ tay cả khi chưa chắc câu trả lời. Mong lúc cậu thử một điều mới, luôn có ai đó bên cạnh sẵn lòng kéo ghế bảo “ngồi đây, tụi mình cùng làm”.",
+        "Mong năm nay cậu có nhiều khoảnh khắc vui như lúc loay hoay mãi rồi tự giải được một bài khó. Tớ chúc cậu cứ tò mò, cứ thử, và nhớ dành cho mình cả những giờ ra chơi thật dài.",
+        "Tết này, chúc cậu có dịp lật lại vài tấm ảnh của lớp rồi bật cười vì một chi tiết trước giờ chẳng để ý. Mong năm nay lớp mình còn có dịp đứng sát vào nhau, chen cho đủ mặt trong một khung hình."
+      ],
+      endings: [
+        "Tết đến rồi, {name} ơi. Đi xem pháo hoa với tớ nhé!",
+        "Tặng {name} một bầu trời pháo hoa rực rỡ như ngày hội trường!",
+        "{name} ơi, mình cùng đếm ngược chờ pháo hoa nhé!"
+      ]
+    }],
+    ["colleague", {
+      bodies: [
+        "Chúc bạn năm mới có nhiều ngày tan làm đúng giờ, khi trời vẫn còn sáng và quán quen vẫn còn bàn. Mong công sức bạn bỏ ra được ghi nhận, cả những phần việc ít ai nhìn thấy.",
+        "Mình chúc bạn năm nay được làm một việc mà khi kể với người nhà, mắt bạn sáng lên vì thích. Mong bên cạnh bạn luôn có đồng đội biết lắng nghe và sẵn lòng chia nhau những lúc bận.",
+        "Đầu năm, chúc bạn mở hộp thư ra gặp tin vui, bước vào cuộc họp gặp người hiểu ý. Mong những ý tưởng bạn đã dành nhiều tâm sức được trao cơ hội để thành hình.",
+        "Tết này, mong bạn yên tâm gác việc lại, ăn cơm cùng nhà và ngủ một giấc thật ngon. Mình chúc năm mới lịch làm việc của bạn vẫn còn chỗ cho những điều bạn yêu thích ngoài giờ.",
+        "Có đồng nghiệp để cùng nghĩ cách gỡ một việc khó là điều rất đáng quý. Năm mới, mình chúc bạn có nhiều cộng sự như thế và nhiều lần được nói với nhau rằng “mình làm được rồi”.",
+        "Chúc bạn một năm có thêm những bước tiến đúng như mình mong đợi. Có người tin tưởng giao việc mới, có thời gian học điều mình còn thiếu, có cả những buổi trưa thong thả ngồi ăn cùng đồng nghiệp."
+      ],
+      endings: [
+        "Tạm khép lịch làm việc, mời {name} cùng ngắm pháo hoa!",
+        "Mừng năm mới, {name}! Cùng xem pháo hoa với mình nhé.",
+        "Mời {name} đón một năm nhiều tin vui dưới trời pháo hoa."
+      ]
+    }],
+    ["brother", sibling],
+    ["sister", sibling],
+    ["love", {
+      bodies: [
+        "Điều mình mong cho hai đứa trong năm mới giản dị lắm. Có thêm nhiều bữa tối ăn cùng nhau, những đoạn đường được đi chậm lại và những lần vừa quay sang đã thấy người kia mỉm cười.",
+        "Tết này, mình chúc người mình thương có một năm thật dịu dàng. Những hôm ngoài kia nhiều chuyện quá, mong khi ở bên nhau, hai đứa có thể yên lặng một lúc mà vẫn thấy được vỗ về.",
+        "Mình mong năm nay hai đứa được cùng nhau làm vài điều lần đầu tiên. Thử một món lạ, đi một con đường mới, trồng một chậu cây nhỏ rồi mỗi sáng lại tranh nhau xem đã nhú thêm lá nào chưa.",
+        "Có những lúc giữa một ngày rất bình thường, mình bỗng nghĩ “giá mà có người ấy ở đây”. Năm mới, mong những lúc như thế, mình chỉ cần quay sang là đã có thể nắm lấy tay nhau.",
+        "Chúc người mình thương năm nay có đủ thời gian theo đuổi ước mơ riêng. Mình mong được nghe kể cả những bước đầu vụng về và được có mặt vào ngày điều ấy trở thành sự thật.",
+        "Thêm một mùa xuân, mình mong hai đứa vẫn tò mò về một ngày của nhau. Dù ngày ấy chỉ có một cơn mưa bất chợt hay một bữa trưa ngon, mình vẫn muốn nghe kể đến tận cuối."
+      ],
+      endings: [
+        "{name} ơi, cùng mình ngắm chùm pháo hoa đầu tiên nhé!",
+        "Gửi {name} một cái ôm dưới trời pháo hoa giao thừa.",
+        "Mình cùng đón năm mới dưới trời pháo hoa nhé, {name}!"
+      ]
+    }],
+    ["family", {
+      bodies: [
+        "Tết này, Nguyên chúc nhà mình ai cũng khỏe, đi đâu cũng bình an. Mong năm nay nhiều bữa cơm phải kê thêm ghế vì đông đủ, ăn xong rồi vẫn ngồi mãi ở bàn vì còn bao nhiêu chuyện để kể.",
+        "Điều Nguyên mong nhất trong năm mới là nhà mình có thêm nhiều ngày bình thường mà vui như Tết. Sáng có tiếng gọi nhau dậy ăn, chiều có người nhắn “sắp về rồi, chờ cơm nhé”.",
+        "Năm mới, Nguyên chúc cả nhà có thật nhiều dịp chụp ảnh chung. Mong lần nào mở album ra cũng thấy thêm một tấm có đủ mặt mọi người, kể cả người thường đứng sau máy ảnh.",
+        "Tết này, Nguyên chúc nhà mình luôn có thời gian dành cho nhau. Người ở xa có ngày về thăm, người ở gần thường ghé qua, người hay lo cho cả nhà cũng được nghỉ ngơi và chiều chuộng.",
+        "Mừng xuân mới, Nguyên mong mọi người trong nhà đều khỏe mạnh, mỗi người đều có một niềm vui riêng để đem về kể. Còn lúc có chuyện phải lo, mong nhà mình cứ quây lại cùng bàn như thế.",
+        "Nguyên chúc cả nhà năm mới an vui, trong bếp lúc nào cũng có món ai đó thích. Mong năm nay mình được học thêm vài món nhà mình hay nấu, để đi xa vẫn có thể tự làm một bữa cơm quen."
+      ],
+      endings: [
+        "Mời {name} cùng cả nhà ngắm pháo hoa đón Tết!",
+        "Nguyên gửi tặng {name} một trời pháo hoa đầu xuân.",
+        "Cùng đón giao thừa dưới trời pháo hoa với gia đình mình nhé, {name}!"
+      ]
+    }],
+    ["reunion", {
+      bodies: [
+        "Lâu rồi mình chưa gặp nhau. Tết này, mình chúc bạn ở nơi nào cũng có người thân bên cạnh, có những ngày vui để nhớ. Nếu có dịp ngồi lại, mình muốn nghe dạo này bạn thích làm gì nhất.",
+        "Có những người lâu lắm mới gặp mà chỉ cần nghe tiếng cười là thấy thân quen như cũ. Năm mới, mình chúc bạn thật nhiều bình an. Mong năm nay hai đứa có dịp thử xem câu ấy đúng đến đâu.",
+        "Tết là dịp hay để bắt đầu lại một cuộc trò chuyện đã ngắt quãng. Mình chúc bạn một năm nhẹ lòng, đủ đầy và có nhiều chuyện vui. Khi nào tiện, nhắn mình vài dòng kể chuyện bạn nhé.",
+        "Nếu gặp nhau bây giờ, chắc hai đứa phải gọi thêm một lượt nước mới kể hết những chuyện đã bỏ lỡ. Chúc bạn năm mới mạnh khỏe, làm được điều mình mong và sớm có một buổi thật rảnh.",
+        "Đã lâu mình chưa hỏi thăm nhau, nên nhân dịp đầu năm, mình gửi bạn lời chúc này. Mong những điều từng khiến bạn bận lòng đã dịu đi, và phía trước là những ngày bạn thấy háo hức khi thức dậy.",
+        "Lâu rồi chẳng biết bạn còn giữ những sở thích ngày trước hay đã mê một điều gì mới. Năm nay, chúc bạn có nhiều thời gian cho điều ấy. Mong có dịp gặp để mình được nghe bạn say sưa kể lại."
+      ],
+      endings: [
+        "Hẹn gặp lại nhé, {name}. Giờ mình cùng ngắm pháo hoa nào!",
+        "Dù ở đâu, mời {name} cùng mình đón năm mới dưới trời pháo hoa.",
+        "Gửi {name} một trời pháo hoa thay lời hỏi thăm đầu năm."
+      ]
+    }]
+  ]);
+
+  // One shuffle bag per age band or relationship for this page visit.
   const seen = new Map(), remaining = new Map();
-  return function wish(name, age) {
-    const [limit, wishes] = groups.find(([max]) => age <= max);
-    const key = age + ":" + name.toLocaleLowerCase("vi");
-    const endings = age > 45 ? formalInvitations : invitations;
+  return function wish(name, age, relation = "") {
+    const group = relationships.get(relation);
+    const [limit, wishes] = group ? [relation, group.bodies] : groups.find(([max]) => age <= max);
+    const endings = group ? group.endings : age > 45 ? formalInvitations : invitations;
+    const key = JSON.stringify([limit, age, name.toLocaleLowerCase("vi")]);
     if (!seen.has(key)) {
       if (!remaining.get(limit)?.length) remaining.set(limit, wishes.slice());
       const pool = remaining.get(limit);
       const [body] = pool.splice(Math.floor(Math.random() * pool.length), 1);
       const ending = endings[Math.floor(Math.random() * endings.length)];
-      seen.set(key, body + "\n\n" + ending);
+      const template = body + "\n\n" + ending;
+      seen.set(key, group === sibling ? template.replaceAll("{kin}", relation === "brother" ? "anh" : "chị") : template);
     }
     return seen.get(key).replace("{name}", () => name);
   };
