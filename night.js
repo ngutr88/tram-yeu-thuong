@@ -214,7 +214,7 @@ function nightLights(){
   stars=Array.from({length:Math.min(64,Math.ceil(w/17))},()=>({
     x:rand()*w,y:rand()*h*.66,phase:rand()*6.28,size:6+rand()*12
   }));
-  const count=Math.min(24,Math.max(8,Math.round(w/72)));
+  const count=lean?(sharedSurface?3:4):Math.min(24,Math.max(8,Math.round(w/72)));
   lanterns=Array.from({length:count},(_,i)=>({
     x:i%2 ? .98-rand()*.22 : .02+rand()*.19, offset:(i+rand())/count,
     size:(i%4===0?1:.32+rand()*.45)*Math.min(96,w*.17), speed:.018+rand()*.016
@@ -266,7 +266,7 @@ const art=createNightArt(sky,lights,surprises,playEffect,secrets.flower,tapSky);
 const shells=[];
 // Keep the regular layered renderer until the worker has its own working canvas.
 let fireworks,illustrations,lanternWorker,workerReady=false;
-const workerURL="fireworks-worker.js?v=29";
+const workerURL="fireworks-worker.js?v=30";
 const foreground=new Set(["moon","flower","dragon","shower","stroke"]);
 function renderer(key){
   return illustrations && foreground.has(key)?illustrations:fireworks;
@@ -394,7 +394,7 @@ async function prepareSky(worker){
   if(worker!==fireworks || !["lotus","lantern","comet"].every(key=>sprites.has(key)))return;
   worker.postMessage({sky:{
     stars:stars.filter((s,i)=>i%12===0),
-    lanterns:lanterns.filter((l,i)=>i%4<2),
+    lanterns,
     flowers:art.flowers
   }});
   sprites.add("sky");
@@ -433,7 +433,8 @@ function startFireworks(){
   try{
     const canvas=document.createElement("canvas");
     canvas.className="bursts";
-    const density=Math.min(1,devicePixelRatio,Math.sqrt(420000/(w*h)));
+    const budget=sharedSurface?280000:420000;
+    const density=Math.min(1,devicePixelRatio,Math.sqrt(budget/(w*h)));
     canvas.width=Math.round(w*density);canvas.height=Math.round(h*density);
     canvas.style.cssText="inset:0;width:100%;height:100%";
     const surface=canvas.transferControlToOffscreen();
@@ -483,8 +484,7 @@ function floatLights(){
       duration:1850,delay:-s.phase*590,direction:"alternate",iterations:Infinity,easing:"ease-in-out"
     });
   }
-  for(const [index,l] of lanterns.entries()){
-    if(lean && index%4>=2)continue;
+  for(const l of lanterns){
     const pen=layer(l.x*w,.75*h,l.size,l.size,1.5);
     pen.drawImage(lantern,0,0,l.size,l.size);
     const frames=Array.from({length:41},(_,i)=>{
@@ -880,5 +880,12 @@ document.addEventListener("visibilitychange",()=>{
   if(scene==="letter" && reading)prepareShow();
   if(scene!=="letter"){last=0;lastCue=null;render(performance.now());}
 });
+// Apply a late performance sample to the current sky as well as future scenes.
+window.addEventListener("tet-lean",()=>{
+  if(!still && !lean && mobile.matches){
+    if(scene!=="letter")resize();
+    else if(reading)prepareShow();
+  }
+},{once:true});
 reduced.addEventListener("change",syncMotion);
 syncMotion();

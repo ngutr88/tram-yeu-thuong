@@ -20,6 +20,7 @@ function createFestival(viewer, title) {
   const tau = Math.PI*2;
   let scene = "studio", theme = "", enabled = false, paused = false;
   let frame = 0, bursts = [], lastPaint = 0;
+  let lean=leanEffects && matchMedia("(pointer:coarse), (max-width:700px)").matches;
   let palette;
   const themes = {
     "sum-vay": ["#ffce55","#fff4ad","#ed5655","#ff95a4"],
@@ -61,6 +62,15 @@ function createFestival(viewer, title) {
     host.replaceChildren(...items);
   }
 
+  function ornaments(){
+    populate(drift,lean?8:22,true);
+    populate(border,lean?6:14,false);
+  }
+  window.addEventListener("tet-lean",()=>{
+    lean=true;
+    if(theme)ornaments();
+  },{once:true});
+
   function themeChange(key) {
     if(theme===key) return;
     const first = !theme;
@@ -68,8 +78,7 @@ function createFestival(viewer, title) {
     palette=themes[key];
     root.dataset.design=key;
     shimmer.style.setProperty("--ink-mask",'url("'+title.src+'")');
-    populate(drift,22,true);
-    populate(border,14,false);
+    ornaments();
     if(!first && enabled && scene==="studio") {
       stage.classList.remove("turn-card");
       void stage.offsetWidth;
@@ -112,7 +121,8 @@ function createFestival(viewer, title) {
   // The large transparent layer is allocated only while a burst is visible.
   function setup() {
     if(display.isConnected) return;
-    const ratio=Math.min(1.5,devicePixelRatio,1800/Math.max(innerWidth,innerHeight));
+    const ratio=Math.min(lean?1:1.5,devicePixelRatio,1800/Math.max(innerWidth,innerHeight),
+      lean?Math.sqrt(420000/(innerWidth*innerHeight)):Infinity);
     display.width=Math.round(innerWidth*ratio);
     display.height=Math.round(innerHeight*ratio);
     ctx.setTransform(ratio,0,0,ratio,0,0);
@@ -120,9 +130,9 @@ function createFestival(viewer, title) {
     viewer.append(display);
   }
   function burst(x,y,radius,delay,small=false) {
-    if(!active() || !ctx || !viewer.open || bursts.length>=8) return;
+    if(!active() || !ctx || !viewer.open || bursts.length>=(lean?5:8)) return;
     setup();
-    const count=small?22:innerWidth<600?48:74;
+    const count=lean?(small?12:24):small?22:innerWidth<600?48:74;
     const color = palette[Math.floor(random(0,palette.length))];
     const sparks=Array.from({length:count},(_,i)=>{
       const a=tau*i/count+random(-.035,.035);
@@ -136,7 +146,7 @@ function createFestival(viewer, title) {
   function draw(now) {
     frame=0;
     if(!active() || !viewer.open) {clear();return;}
-    if(now-lastPaint<15){frame=requestAnimationFrame(draw);return;}
+    if(now-lastPaint<(lean?31:15)){frame=requestAnimationFrame(draw);return;}
     lastPaint=now;
     ctx.clearRect(0,0,innerWidth,innerHeight);
     bursts=bursts.filter(b=>now<b.start+b.duration);
@@ -172,7 +182,7 @@ function createFestival(viewer, title) {
     burst(innerWidth-x,innerHeight*.23,spread*.9,210);
     burst(innerWidth-x,innerHeight*.67,spread,510);
     burst(x,innerHeight*.72,spread*.82,740);
-    burst(innerWidth*.5,Math.max(0,rect.top-14),spread*.68,940);
+    if(!lean)burst(innerWidth*.5,Math.max(0,rect.top-14),spread*.68,940);
   }
   viewer.addEventListener("click",event=>{
     if(!active() || event.target.closest("button,a,input,textarea") || event.detail===0) return;

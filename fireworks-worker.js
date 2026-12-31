@@ -240,7 +240,14 @@ function startEffect(data){
   effects.push({...data,at:now,step:0});
   if(!paused && !frame)frame=requestAnimationFrame(draw);
 }
+// Only the slow background is moving between launches. Sample it at 30 Hz,
+// but let the first frame of every tap, trail and burst through immediately.
+let nextAmbient=0;
 function draw(now){
+  if(sky && !active.length && !effects.length && !ink){
+    if(now<nextAmbient-1){frame=requestAnimationFrame(draw);return;}
+    nextAmbient=Math.max(now,nextAmbient)+1000/30;
+  }else nextAmbient=0;
   ctx.clearRect(0,0,w,h);
   if(sky)drawSky(now);
   while(active.length && now-active[0].start>=1800)active.shift();

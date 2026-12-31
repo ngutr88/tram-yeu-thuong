@@ -39,7 +39,7 @@ function createNightArt(sky,lights,surprises,playEffect,bloom,tapSky){
 
   // Paint narrow strands of light once. On slower devices they become part
   // of the skyline rather than a separate full-width animated surface.
-  function aurora(bg,still){
+  function paintAurora(){
     const ribbon=document.createElement("canvas");
     ribbon.width=540;ribbon.height=196;
     const pen=ribbon.getContext("2d");
@@ -58,6 +58,12 @@ function createNightArt(sky,lights,surprises,playEffect,bloom,tapSky){
       pen.fillStyle=fade;
       pen.fillRect(i,y-105,1,125);
     }
+    return ribbon;
+  }
+  // The artwork has a fixed size. Reuse it across scenes and rotations.
+  let ribbon;
+  function aurora(bg,still){
+    ribbon??=paintAurora();
     if(lean || still){
       bg.save();bg.globalAlpha=.72;
       bg.drawImage(ribbon,-.1*w,0,w*1.2,h*.52);bg.restore();

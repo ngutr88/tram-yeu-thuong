@@ -5,10 +5,17 @@ let leanEffects=navigator.deviceMemory<=4 || navigator.hardwareConcurrency<=4;
 if(!leanEffects && matchMedia("(pointer:coarse), (max-width:700px)").matches){
   let previous=0,misses=0,frames=0;
   requestAnimationFrame(function sample(now){
-    if(previous && now-previous>25 && !document.hidden)misses++;
-    previous=now;
-    if(++frames<30)requestAnimationFrame(sample);
-    else if(misses>=7)leanEffects=true;
+    if(document.hidden)previous=0;
+    else{
+      const gap=now-previous;
+      if(previous && gap>25 && gap<250)misses++;
+      previous=now;
+      frames++;
+    }
+    if(misses>=7){
+      leanEffects=true;
+      window.dispatchEvent(new Event("tet-lean"));
+    }else if(frames<30)requestAnimationFrame(sample);
   });
 }
 // A self-contained presentation shared by the standalone card and the editor.
@@ -67,7 +74,7 @@ dialog>canvas,.rain{position:absolute;inset:0;width:100%;height:100%;transition:
 .lean #mail svg{filter:none}
 .lean #mail:before{content:"";position:absolute;inset:5% -15%;background:radial-gradient(ellipse,#fc519547,transparent 70%);pointer-events:none}
 .lean #gift>svg{animation:float 4s ease-in-out infinite}
-.lean .halo{animation:none}
+.lean .halo,.lean.typing #gift>svg{animation:none}
 @keyframes glide{
   0%{transform:translate(0,0) rotate(-40deg);opacity:0}
   12%{opacity:.9}
@@ -480,7 +487,8 @@ ${["pink","yellow"].map((color,i)=>`<svg class="corner ${i?"bottom":""}" viewBox
   }
   function scatterPetals(){
     if(petals.childElementCount || still || reducedMotion.matches)return;
-    const count=lean?6:compact?10:Math.max(16,Math.min(36,Math.round(box.clientWidth/34)));
+    const width=box.clientWidth;
+    const count=lean?4:compact?10:Math.max(16,Math.min(36,Math.round(width/34)));
     for(let i=0;i<count;i++){
       const petal=document.createElementNS("http://www.w3.org/2000/svg","svg");
       const shape=document.createElementNS(petal.namespaceURI,"use");
@@ -491,7 +499,7 @@ ${["pink","yellow"].map((color,i)=>`<svg class="corner ${i?"bottom":""}" viewBox
       petal.setAttribute("height",size);
       // Reserve a few paths along both margins, even on narrow screens.
       const edge=i%4;
-      const inset=2+Math.random()*Math.max(2,Math.min(14,(box.clientWidth-840)*40/box.clientWidth));
+      const inset=2+Math.random()*Math.max(2,Math.min(14,(width-840)*40/width));
       const x=edge===0 ? inset : edge===1 ? 100-inset : 9+Math.random()*82;
       const drift=(edge<2?8:20+Math.random()*30)*(Math.random()>.5?1:-1);
       const duration=9+Math.random()*6;
@@ -522,7 +530,7 @@ ${["pink","yellow"].map((color,i)=>`<svg class="corner ${i?"bottom":""}" viewBox
   const mail=get("#mail"), paper=get("article"), skip=get("#skip"), main=get("main");
   const reducedMotion=matchMedia("(prefers-reduced-motion: reduce)");
   const compact=matchMedia("(pointer:coarse), (max-width:700px)").matches;
-  const lean=compact && leanEffects;
+  let lean=compact && leanEffects;
   // Only the uncovered backdrop responds. Reading, scrolling and the controls
   // stay independent, and rapid taps never accumulate an unbounded particle list.
   const garden=get(".garden");
@@ -548,7 +556,23 @@ ${["pink","yellow"].map((color,i)=>`<svg class="corner ${i?"bottom":""}" viewBox
     Array.from(new Intl.Segmenter("vi").segment(text), x=>x.segment) : Array.from(text);
   const ink=get("#ink"),rest=get("#rest"),paragraph=ink.parentElement;
   const cursor=document.createRange(),offsets=[0];
-  if(lean)for(const ch of chars)offsets.push(offsets.at(-1)+ch.length);
+  for(const ch of chars)offsets.push(offsets.at(-1)+ch.length);
+  // A link can open this dialog before the frame sample finishes.
+  function lighten(){
+    if(!compact || lean || !box.open)return;
+    lean=true;
+    if(still || reducedMotion.matches)return;
+    box.classList.add("lean");
+    if(phase==="intro")resize();
+    if(phase==="typing" || phase==="done")rain.replaceChildren();
+    while(petals.childElementCount>4)petals.lastChild.remove();
+    if(phase==="typing"){
+      ink.textContent=text;
+      rest.textContent="";
+      revealText(typed);
+    }
+  }
+  window.addEventListener("tet-lean",lighten,{once:true});
   const sequence=[[1300,"3"],[2300,"2"],[3300,"1"],[4300,"HAPPY"],[5800,"NEW YEAR"],[7300,"2027"],[8800,(name || "Gửi cậu").toUpperCase()]];
   const blessings=["TẾT ✦ 2027 ","AN KHANG ✦ ","BÌNH AN ✦ ","VẠN SỰ NHƯ Ý ✦ ","XUÂN 2027 ✦ "];
   // Rasterize the repeated columns once instead of shaping hundreds of glyphs per frame.
@@ -594,7 +618,7 @@ ${["pink","yellow"].map((color,i)=>`<svg class="corner ${i?"bottom":""}" viewBox
     ctx.scale(scale,scale);
     light=ctx.createLinearGradient(0,h*.31,0,h*.69);
     light.addColorStop(0,"#ffe5a0");light.addColorStop(.45,"#ffd9df");light.addColorStop(1,"#ff6ba7");
-    const gap=lean?Math.max(50,w/8):compact?22:17;
+    const gap=lean?Math.max(60,w/6):compact?22:17;
     streams=Array.from({length:Math.ceil(w/gap)},(_,i)=>({
       image:strips[i%strips.length], x:i*gap+3, speed:85+Math.random()*85, offset:Math.random()*h
     }));
@@ -850,12 +874,12 @@ ${["pink","yellow"].map((color,i)=>`<svg class="corner ${i?"bottom":""}" viewBox
     const rect=cursor.getBoundingClientRect(),bounds=paragraph.getBoundingClientRect();
     const x=rect.right-bounds.left,y=rect.top-bounds.top;
     const top=y-2,bottom=y+rect.height+2;
+    // Finish geometry reads before updating the clip and caret.
+    const scroll=count%3===0 && main.scrollHeight>main.clientHeight
+      ? rect.bottom-main.getBoundingClientRect().bottom+8 : 0;
     paragraph.style.clipPath=`polygon(0 0,100% 0,100% ${top}px,${x+2}px ${top}px,${x+2}px ${bottom}px,0 ${bottom}px)`;
     rest.style.transform=`translate(${x}px,${y}px)`;
-    if(count%3===0 && main.scrollHeight>main.clientHeight){
-      const dy=rect.bottom-main.getBoundingClientRect().bottom+8;
-      if(dy>0)main.scrollTop+=dy;
-    }
+    if(scroll>0)main.scrollTop+=scroll;
   }
   function type(count){
     if(count===typed)return;
@@ -971,6 +995,7 @@ ${["pink","yellow"].map((color,i)=>`<svg class="corner ${i?"bottom":""}" viewBox
     resetGift();
     clearLetters();
     clearTimeout(resizeTimer);
+    window.removeEventListener("tet-lean",lighten);
     window.removeEventListener("resize",scheduleResize);
     window.removeEventListener("hashchange",stop);
     reducedMotion.removeEventListener("change",start);
