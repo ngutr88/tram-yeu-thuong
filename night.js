@@ -74,7 +74,7 @@ function playPop(size,group,index){
 }
 // Prepare the next sky underneath the opaque letter, but don't launch anything
 // or advance a soundtrack cue until the recipient actually opens the show.
-let reading=false,prepared=false,prepTimer,prepIdle,flights=[];
+let reading=false,prepared=false,prepTimer,prepIdle;
 function cancelPreparation(){
   clearTimeout(prepTimer);
   if(prepIdle!==undefined)window.cancelIdleCallback?.(prepIdle);
@@ -94,8 +94,6 @@ function prepareShow(){
     if(scene!=="letter" || document.hidden || still || !mobile.matches)return;
     stageControls(true);
     buildSky();
-    flights=art.welcomeGoat();
-    for(const flight of flights)flight.pause();
     prepared=true;
   }
   prepTimer=setTimeout(()=>{
@@ -120,19 +118,18 @@ function setScene(next){
     prepared=false;
     fireworks?.postMessage({paused:document.hidden});
     lanternWorker?.postMessage({paused:document.hidden});
-    for(const flight of flights)flight.play();
-    flights=[];
     launchScene();
   }else{
     resize();
-    if(next==="show" && !still)art.welcomeGoat();
   }
+  if(next==="show" && !still)art.welcomeGoat();
   if(next==="show" && music.paused)playPop(1,1,0);
   if(next==="show")recordReceipt?.(3);
   if(next==="home")recordReceipt=undefined;
 }
 function letter(){
   setScene("letter");
+  if(!still)art.prepareGoat();
   function revealSky(){
     if(!prepared || still)return false;
     setScene("show");
@@ -592,7 +589,6 @@ function playShell(shell,x,y,size,age){
 function resize(){
   cancelPreparation();
   prepared=false;
-  flights=[];
   clearTimeout(resizeTimer);
   clearTimeout(launchTimer);
   cancelAnimationFrame(raf);
