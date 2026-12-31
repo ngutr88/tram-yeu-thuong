@@ -975,18 +975,22 @@ const replyDialog=$("#reply"),replyText=$("#reply-text"),replySend=$("#reply-sen
 function resetReply(){
   replyDialog.close();
   $("#reply-open").hidden=!recordReceipt?.reply;
-  $("#reply-open").textContent="♡ Hồi âm";
+  $("#reply-open span").textContent="Hồi âm";
+  $("#reply-open").classList.remove("sent");
   $("#reply-compose").hidden=false;
   $("#reply-status").textContent="";
   replyText.value="";
   replyText.disabled=replySend.disabled=false;
-  replySend.textContent="Gửi trái tim ♥";
+  updateReplyButton();
 }
 $("#reply-open").onclick=()=>replyDialog.showModal();
 $("#reply-close").onclick=()=>replyDialog.close();
-replyText.oninput=()=>{
-  replySend.textContent=replyText.value.trim()?"Gửi lời nhắn":"Gửi trái tim ♥";
-};
+function updateReplyButton(){
+  const hasText=!!replyText.value.trim();
+  $("#reply-send span").textContent=hasText?"Gửi lời nhắn":"Gửi trái tim";
+  replySend.classList.toggle("has-text",hasText);
+}
+replyText.oninput=updateReplyButton;
 replySend.onclick=async()=>{
   const current=recordReceipt;
   if(!current?.reply || replySend.disabled)return;
@@ -997,7 +1001,8 @@ replySend.onclick=async()=>{
   if(current!==recordReceipt)return;
   if(saved){
     $("#reply-compose").hidden=true;
-    $("#reply-open").textContent="♥ Đã gửi";
+    $("#reply-open span").textContent="Đã gửi";
+    $("#reply-open").classList.add("sent");
     $("#reply-status").textContent="Đã gửi đến Nguyên. Cảm ơn bạn đã nhắn lại!";
     if(replyDialog.open)$("#reply-close").focus();
   }else{

@@ -50,7 +50,8 @@ form .seal{position:absolute;left:50%;top:0;transform:translate(-50%,-50%);width
 }
 label{font-size:14px;font-weight:500;min-width:0}
 form label{font-weight:600}
-input,select{display:block;width:100%;height:50px;margin-top:7px;font-size:16px;font-weight:500;background:#fffdfa;border-color:var(--line);border-radius:11px;color-scheme:light}
+form{--field-height:50px}
+input,select{display:block;width:100%;height:var(--field-height);margin-top:7px;font-size:16px;font-weight:500;background:#fffdfa;border-color:var(--line);border-radius:11px;color-scheme:light}
 input::placeholder,select:required:invalid{color:var(--muted);opacity:1}
 option{background:#fffdfa;color:var(--ink)}
 select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m3 6 5 5 5-5' fill='none' stroke='%23834b42' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-position:right 12px center;background-repeat:no-repeat;background-size:16px}
@@ -59,15 +60,20 @@ form select{padding-right:32px}
 .relationship{grid-column:1/-1;position:relative}
 .relationship span{float:right;color:var(--muted);font-weight:400;font-size:13px}
 .relationship select{padding-left:40px}
-.relationship:after{content:"";position:absolute;bottom:15px;left:13px;width:19px;height:19px;pointer-events:none;
+.relationship:after{content:"";position:absolute;bottom:calc(var(--field-height) / 2);transform:translateY(50%);left:13px;width:18px;height:18px;pointer-events:none;
   background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ae3346' stroke-width='1.8' stroke-linejoin='round'%3E%3Cpath d='M12 21C10 19 2 14 2 8a5.5 5.5 0 0 1 10-3 5.5 5.5 0 0 1 10 3c0 6-8 11-10 13Z'/%3E%3C/svg%3E") center/contain no-repeat}
-.primary{position:relative;overflow:hidden;grid-column:1/-1;background:linear-gradient(115deg,#c53a40,var(--seal));box-shadow:0 4px 10px #8b122224,inset 0 0 0 1px #900e2636;border:0;color:#fffaf1;font-size:17px;font-weight:650;padding:15px}
-.primary span{display:inline-block;margin-left:6px}
-.letter-icon{width:24px;height:24px;vertical-align:middle;overflow:visible;margin:-4px 6px 0 0}
-.letter-icon .lid{transform-origin:14px 11px;transform:scaleY(-.88)}
+.primary{display:flex;align-items:center;justify-content:center;gap:9px;position:relative;overflow:hidden;grid-column:1/-1;background:linear-gradient(115deg,#c53a40,var(--seal));box-shadow:0 4px 10px #8b122224,inset 0 0 0 1px #900e2636;border:0;color:#fffaf1;font-size:17px;font-weight:650;padding:15px}
+.next-icon,#wish-open svg,#reply-open svg,#reply-send svg,#wish-close svg,#reply-close svg{
+  flex:none;width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round
+}
+.letter-icon{width:24px;height:24px;flex:none;overflow:visible}
+.letter-icon g{transform:translateY(-3.5px)}
+.letter-icon .lid{transform-origin:14px 11px;transform:scaleY(0)}
+form:valid .letter-icon g{transform:translateY(.5px)}
+form:valid .edge{opacity:0}
 .letter-icon .love{opacity:0;transform:translateY(5px) scale(.4);transform-origin:14px 10px}
 form:valid .lid{transform:scaleY(1)}
-form:valid .love{transform:translateY(-4px);opacity:1}
+form:valid .love{transform:translateY(-2px);opacity:1}
 .primary:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 37%,#fff8,transparent 63%);transform:translateX(-100%)}
 .primary:hover{background:#981f34}
 small{display:block;margin-top:16px;color:#ffe5ed;text-shadow:0 1px 5px #140018}
@@ -84,7 +90,7 @@ h2{font:600 clamp(24px,4vw,46px) Lora,serif;overflow-wrap:anywhere;margin:0}
   #age{font-size:15px;padding-left:7px;padding-right:24px;background-position:right 7px center}
   input{padding-inline:6px}
   .relationship select{padding-left:32px;font-size:15px}
-  .relationship:after{left:9px;width:16px}
+  .relationship:after{left:9px;width:16px;height:16px}
   .relationship{font-size:13px}
   .relationship span{font-size:12px}
 }
@@ -95,11 +101,11 @@ h2{font:600 clamp(24px,4vw,46px) Lora,serif;overflow-wrap:anywhere;margin:0}
   main{padding:6px 0}
   #dedication{margin:6px auto 24px}
   form .seal{width:36px}
-  .relationship:after{bottom:13px}
+  form{--field-height:46px}
   h1{font-size:36px;margin:9px auto}
   main p,small{margin:8px auto;font-size:13px}
   form{padding:18px 14px 15px;gap:11px 8px}
-  input,select{height:46px;padding:5px;margin-top:6px}
+  input,select{padding:5px;margin-top:6px}
   .primary{padding:12px}
 }
 main{pointer-events:none}
@@ -171,10 +177,10 @@ input:focus,select:focus{border-color:var(--seal);background-color:white}
   h1 em:before{content:" "}
   p,small{margin:6px auto}
   form{width:min(100%,560px);grid-template-columns:1fr 220px;gap:8px 14px;padding:12px 16px}
-  input,select{height:42px;padding:8px;margin-top:4px}
+  input,select{padding:8px;margin-top:4px}
   .relationship,.primary{grid-column:auto}
   .primary{padding:9px;align-self:end;height:42px;font-size:16px}
-  .relationship:after{bottom:11px}
+  form{--field-height:42px}
   form .seal{display:none}
   #dedication{margin:5px auto 10px}
   main small{min-height:2.9em;margin-top:5px}
@@ -200,17 +206,17 @@ input:focus,select:focus{border-color:var(--seal);background-color:white}
   h1,section p{animation-delay:55ms}
   main p{animation-delay:110ms}
   form,small{animation-delay:165ms}
-  button,.primary span,#motion svg{transition:transform .15s var(--ease)}
+  button,.next-icon,#motion svg{transition:transform .15s var(--ease)}
   button:active{transform:scale(.96)}
   .primary:after{animation:sheen 6s 1s ease-in-out infinite}
-  .letter-icon .lid{transition:transform .24s var(--ease)}
+  .letter-icon g,.letter-icon .lid{transition:transform .24s var(--ease)}
   form:valid .love{transition:opacity .16s .12s,transform .3s .1s cubic-bezier(.2,1.55,.45,1)}
   form:valid .letter-icon{animation:ready .3s ease-out}
   #packet[open] .fold span{animation:stamp .3s .48s backwards}
   #packet[open] .slip h2{animation:enter .3s .56s backwards}
   #packet[open] .slip p{animation:enter .3s .66s backwards}
   @media(hover:hover){
-    .primary:hover span,.primary:focus-visible span{transform:translateX(5px)}
+    .primary:hover .next-icon,.primary:focus-visible .next-icon{transform:translateX(5px)}
     #motion:hover svg{transform:rotate(20deg)}
     button:hover:not(:active){transform:translateY(-2px)}
   }
@@ -266,7 +272,13 @@ html[data-staged] :is(header,section) *{animation-play-state:paused!important}
 #reply-open,#reply-send{background:linear-gradient(110deg,#ffe2b8,#ffacc3);color:#501631;font-weight:650}
 #reply{width:min(410px,94vw);max-height:90dvh;padding:22px;border-radius:26px;border:1px solid #ffd69880;color:#fff6eb;text-align:center;background:radial-gradient(ellipse at top,#592442,transparent 65%),#1c1330}
 #reply::backdrop{background:#0d061ccd}
-#reply-close{position:absolute;right:9px;top:9px;font-size:20px;padding:6px 13px}
+#reply-close,#wish-close{
+  position:absolute;top:10px;right:10px;width:42px;height:42px;padding:0;display:grid;place-items:center
+}
+#reply-close svg,#wish-close svg{width:20px;height:20px}
+#wish-open,#reply-open,#reply-send{display:flex;align-items:center;justify-content:center;gap:6px}
+#wish-open svg,#reply-open.sent svg,#reply-send svg{fill:currentColor}
+#reply-send.has-text svg{display:none}
 #reply .seal,#reply b,#reply h2{color:var(--gold);font:600 22px Lora,serif;margin:10px auto;max-width:94%;text-shadow:none}
 #reply p{font:16px/1.55 Lora,serif;margin:12px auto}
 #reply-compose{text-align:left;margin-top:20px}
@@ -278,7 +290,6 @@ html[data-staged] :is(header,section) *{animation-play-state:paused!important}
 #wish-open,#wish-launch{background:linear-gradient(120deg,#ffedb8,#ffb068);color:#501e19;font-weight:650}
 #wish{width:min(410px,94vw);max-height:92dvh;border:1px solid #ffc37688;border-radius:26px;color:#ffefd4;background:radial-gradient(ellipse at top,#782d33,transparent 62%),#201330;padding:14px 20px 22px;text-align:center}
 #wish::backdrop{background:#09061bc9}
-#wish-close{position:absolute;top:10px;right:10px;padding:7px 14px;font-size:20px}
 #wish-preview canvas{display:block;width:clamp(68px,14dvh,126px);margin:0 auto -12px}
 #wish h2{font:600 25px Lora,serif;color:var(--gold)}
 #wish p{margin:8px 0 16px;font-size:14px}

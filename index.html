@@ -9,18 +9,18 @@
 function openLegacy(){if (/(?:^#|&)(?:gui|mau)=/.test(location.hash)) location.replace("tao-thiep.html"+location.hash);}
 openLegacy();addEventListener("hashchange",openLegacy);
 </script>
-<link rel="stylesheet" href="night.css?v=42">
+<link rel="stylesheet" href="night.css?v=43">
 <script defer src="playlist.js?v=18"></script>
 <script defer src="swallows.js?v=32"></script>
 <script defer src="receipts.js?v=35"></script>
 <script defer src="card-art.js?v=1"></script>
-<script defer src="keepsake.js?v=1"></script>
-<script defer src="greeting.js?v=40"></script>
+<script defer src="keepsake.js?v=2"></script>
+<script defer src="greeting.js?v=41"></script>
 <script defer src="wishes.js?v=6"></script>
 <script defer src="surprises.js?v=27"></script>
 <script defer src="secrets.js?v=31"></script>
 <script defer src="night-art.js?v=43"></script>
-<script defer src="night.js?v=49"></script>
+<script defer src="night.js?v=50"></script>
 </head>
 <body>
 <canvas class="skyline" aria-hidden="true"></canvas>
@@ -79,8 +79,8 @@ openLegacy();addEventListener("hashchange",openLegacy);
       <span>Menu</span>
     </summary>
     <div class="sky-actions">
-      <button id="wish-open" aria-haspopup="dialog">✦ Điều ước</button>
-      <button id="reply-open" aria-haspopup="dialog" hidden>♡ Hồi âm</button>
+      <button id="wish-open" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2Q13 11 22 12Q13 13 12 22Q11 13 2 12Q11 11 12 2Z"/></svg>Điều ước</button>
+      <button id="reply-open" aria-haspopup="dialog" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21 3.8 13A5.8 5.8 0 0 1 12 4.8 5.8 5.8 0 0 1 20.2 13Z"/></svg><span>Hồi âm</span></button>
       <button id="read">Đọc lại thư</button>
       <button id="back">Về đầu</button>
     </div>
@@ -123,13 +123,14 @@ openLegacy();addEventListener("hashchange",openLegacy);
 <button class="primary">
   <svg class="letter-icon" viewBox="0 0 28 28" aria-hidden="true">
     <g stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" fill="none">
+      <path d="M3 11H25" class="edge"/>
       <path d="M3 11 14 3 25 11" class="lid"/>
       <path d="M3 11V24H25V11L14 18Z"/>
       <path d="M3 24 11 16M25 24 17 16"/>
     </g>
     <path class="love" d="M14 14C1 5 11 1 14 6C17 1 27 5 14 14" fill="currentColor"/>
   </svg>
-  Nhận lời chúc <span aria-hidden="true">→</span>
+  Nhận lời chúc <svg class="next-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12H21M14 5 21 12 14 19"/></svg>
 </button>
 </form>
 <small></small>
@@ -151,7 +152,7 @@ openLegacy();addEventListener("hashchange",openLegacy);
   </div>
 </dialog>
 <dialog id="reply" aria-labelledby="reply-title">
-  <button id="reply-close" aria-label="Đóng">×</button>
+  <button id="reply-close" aria-label="Đóng"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18"/></svg></button>
   <div class="seal" aria-hidden="true">✦</div>
   <h2 id="reply-title">Cảm ơn bạn đã ghé Trạm Tết</h2>
   <p>Mình vui vì được cùng bạn ngắm pháo hoa, dù chỉ qua một màn hình. Mong năm mới chúng mình có dịp gặp nhau nhiều hơn.</p>
@@ -160,12 +161,12 @@ openLegacy();addEventListener("hashchange",openLegacy);
     <label for="reply-text">Nhắn lại cho Nguyên</label>
     <textarea id="reply-text" maxlength="240" rows="3" placeholder="Viết vài dòng hoặc chỉ gửi một trái tim…" aria-describedby="reply-note"></textarea>
     <small id="reply-note">Tối đa 240 ký tự. Khi bạn bấm gửi, chỉ Nguyên xem được hồi âm kèm tên bạn đã nhập.</small>
-    <button id="reply-send">Gửi trái tim ♥</button>
+    <button id="reply-send"><span>Gửi trái tim</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21 3.8 13A5.8 5.8 0 0 1 12 4.8 5.8 5.8 0 0 1 20.2 13Z"/></svg></button>
   </div>
   <p role="status" id="reply-status"></p>
 </dialog>
 <dialog id="wish" aria-labelledby="wish-title">
-  <button id="wish-close" aria-label="Đóng">×</button>
+  <button id="wish-close" aria-label="Đóng"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18"/></svg></button>
   <div id="wish-preview" aria-hidden="true"></div>
   <h2 id="wish-title">Điều ước đầu năm</h2>
   <p>Bạn mong điều gì khi mùa xuân này gõ cửa?</p>

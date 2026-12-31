@@ -18,7 +18,7 @@ dialog[open]{display:grid;grid-template-columns:1.06fr 1fr;align-items:center;ga
 button,a{font:inherit;cursor:pointer;border:1px solid #ffd9ce54;border-radius:40px;background:transparent;color:inherit}
 button:hover{background:#ffdecb14}
 :focus-visible,input:focus-visible+img{outline:3px solid #ffd888;outline-offset:4px}
-.close{position:absolute;top:13px;right:13px;width:38px;height:38px;font:23px Arial}
+.close{position:absolute;top:13px;right:13px;width:38px;height:38px;display:grid;place-items:center;padding:0}
 .art{aspect-ratio:3/4;position:relative;display:grid;place-items:center;background:#190d24;
   border-radius:14px;box-shadow:0 8px 32px #10041999;overflow:hidden;width:min(100%,60dvh);margin:auto}
 .art img{position:absolute;width:100%;height:100%;object-fit:contain}
@@ -37,6 +37,7 @@ input:checked+img{box-shadow:0 0 0 2px #211126,0 0 0 4px #ffca82}
 input:checked~i{display:grid;place-items:center;position:absolute;right:-4px;bottom:-4px;
   border-radius:50%;background:#ffcf86;color:#3c1825;width:20px;height:20px;font:bold 14px system-ui;pointer-events:none}
 i{display:none}
+i svg{width:16px;height:16px;stroke-width:2.6}
 .actions{margin-top:26px;display:grid;gap:10px}
 .actions>*{display:flex;align-items:center;justify-content:center;gap:9px;padding:12px 8px;text-decoration:none;font-weight:600}
 svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
@@ -73,7 +74,7 @@ textarea{width:100%;margin-top:10px;border:1px solid #f6ccb9;border-radius:8px;p
 }
 </style>
 <dialog aria-labelledby="save-title">
-  <button class="close" aria-label="Trở lại lá thư" autofocus>×</button>
+  <button class="close" aria-label="Trở lại lá thư" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18"/></svg></button>
   <div class="art">
     <div class="loading"><span role="status">Đang tạo ảnh…</span><br><button id="retry" hidden>Thử lại</button></div>
     <img alt="Ảnh thiệp" hidden>
@@ -86,7 +87,7 @@ textarea{width:100%;margin-top:10px;border:1px solid #f6ccb9;border-radius:8px;p
       <div class="models" role="radiogroup" aria-label="Mẫu thiệp">
         ${themes.map(([key,label],i)=>`<label title="${label}">
           <input type="radio" name="theme" value="${key}" aria-label="${label}" ${i===0?"checked":""}>
-          <img src="assets/${key}.webp" alt=""><i aria-hidden="true">✓</i></label>`).join("")}
+          <img src="assets/${key}.webp" alt=""><i aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12 10 17 19 7"/></svg></i></label>`).join("")}
       </div>
     </div>
     <div class="actions">

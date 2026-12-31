@@ -94,7 +94,13 @@ dialog>canvas,.rain{position:absolute;inset:0;width:100%;height:100%;transition:
 @media(prefers-reduced-motion:reduce){.petals{display:none}}
 button{font:inherit;font-weight:500;cursor:pointer;color:inherit;background:#210f1ee6;border:1px solid #ffc3df59;border-radius:40px;padding:10px 18px;transition:background .2s}
 button:focus:not(:focus-visible){outline:none} button:hover,button:focus-visible{background:#602342}
-#exit{position:absolute;top:max(16px,env(safe-area-inset-top));right:18px;font:24px/1 Arial;padding:8px;width:42px;z-index:5}
+#exit{position:absolute;top:max(16px,env(safe-area-inset-top));right:18px;padding:0;width:42px;height:42px;display:grid;place-items:center;z-index:5}
+#exit svg,.music-tools button svg,#again svg,#save svg{
+  flex:none;width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round
+}
+#exit svg{width:20px;height:20px}
+.music-tools button,#again:not([hidden]),#save:not([hidden]){display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.music-tools button{height:42px}
 nav{position:absolute;bottom:max(5%,env(safe-area-inset-bottom));display:flex;gap:12px}
 #more{background:#ffc3da;color:#52122e;font-weight:650}
 #mail{background:none;border:0;padding:0;border-radius:8px;position:relative;animation:arrive .65s both}
@@ -255,14 +261,14 @@ p{font:clamp(16px,1.5vw,19px)/1.6 Lora,serif;white-space:pre-line;margin:0}
  article{width:min(74vw,640px);margin-bottom:5vh} section{padding:20px 5% 20px 2%} #gift>svg{max-height:48dvh} main{max-height:51dvh} .unread:after{bottom:0} nav{bottom:2%} button{font-size:13px;padding:7px 13px} h1{font-size:23px} p{font-size:15px}
 }
 #save{color:#ffdfa3;border-color:#f0b97680}
-#save svg{vertical-align:-3px;margin-right:6px;width:17px;height:17px}
 @media(max-width:440px){
   nav{gap:6px;white-space:nowrap}
   nav button{padding-inline:10px}
 }
 @media(max-width:365px){
   nav button{padding-inline:8px;font-size:13px}
-  #save svg{display:none}
+  #save svg,#again svg{width:15px;height:15px}
+  #save:not([hidden]),#again:not([hidden]){gap:4px}
 }
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
 .still *,.still *:before,.still *:after{animation:none!important;transition:none!important}
@@ -345,7 +351,7 @@ p{font:clamp(16px,1.5vw,19px)/1.6 Lora,serif;white-space:pre-line;margin:0}
   </g>
   <use href="#crown" transform="rotate(180)"/>
 </svg>
-<button id="exit" aria-label="Đóng">×</button>
+<button id="exit" aria-label="Đóng"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18"/></svg></button>
 <button id="mail" hidden>
 <svg viewBox="0 0 300 230" aria-hidden="true">
 <rect x="10" y="66" width="280" height="158" rx="10" fill="#b13a63"/>
@@ -434,7 +440,7 @@ ${["pink","yellow"].map((color,i)=>`<svg class="corner ${i?"bottom":""}" viewBox
 <svg viewBox="0 0 116 14" aria-hidden="true"><path pathLength="1" d="M2 9Q33 4 58 10C36 -3 60 -2 58 6C65 -5 75 3 58 10Q81 5 114 9" fill="none" stroke="#d45563" stroke-width="1.45" stroke-linecap="round"/></svg></h2>
 <p><span id="ink"></span><span id="rest" aria-hidden="true"></span></p></main></div>
 </section></article>
-<nav><button id="skip">Bỏ qua</button><button id="again" hidden>↻ Xem lại</button><button id="save" aria-haspopup="dialog" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Lưu thư</button><button id="more" hidden></button></nav>
+<nav><button id="skip">Bỏ qua</button><button id="again" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10a8 8 0 1 0 0 5M20 4v6h-6"/></svg>Xem lại</button><button id="save" aria-haspopup="dialog" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Lưu thư</button><button id="more" hidden></button></nav>
 </dialog>`;
   document.body.append(host);
   const get = s => root.querySelector(s);
@@ -540,7 +546,9 @@ ${["pink","yellow"].map((color,i)=>`<svg class="corner ${i?"bottom":""}" viewBox
     const toggle=document.createElement("button");
     const tools=document.createElement("div");
     tools.className="music-tools";
-    const update=()=>toggle.textContent=music.paused?"♫ Bật nhạc":"♫ Tắt nhạc";
+    toggle.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5L21 3V16M9 9 21 7M9 18a3 3 0 1 1-6 0 3 3 0 1 1 6 0M21 16a3 3 0 1 1-6 0 3 3 0 1 1 6 0"/></svg><span></span>';
+    const label=toggle.querySelector("span");
+    const update=()=>label.textContent=music.paused?"Bật nhạc":"Tắt nhạc";
     toggle.onclick=()=>music.paused?music.play().catch(update):music.pause();
     const controller=new AbortController();
     for(const event of ["play","pause"]) music.addEventListener(event,update,{signal:controller.signal});
