@@ -36,7 +36,19 @@ const suggestions = [
   "Chúc cậu năm mới làm ăn có lộc, tiền tiết kiệm cứ đầy lên, còn danh sách những nơi muốn đi cứ ngắn dần sau mỗi chuyến về.",
   "Nếu điều ước đêm nay cần thêm thời gian mới thành, tớ chúc cậu trên đường chờ đợi vẫn gặp thật nhiều niềm vui bất ngờ.",
   "Đầu xuân, tớ gửi cậu một cái ôm thật lâu. Mong năm nay cậu cũng dịu dàng với chính mình như cách cậu vẫn dành cho những người cậu thương.",
-  "Chúc cậu đi xa có người nhớ, trở về có người mong. Dù đón Tết ở đâu, mong cậu vẫn được ăn món mình thích và nghe giọng người mình thương."
+  "Chúc cậu đi xa có người nhớ, trở về có người mong. Dù đón Tết ở đâu, mong cậu vẫn được ăn món mình thích và nghe giọng người mình thương.",
+  "Tớ định chúc cậu trăm điều như ý. Nghĩ lại, điều tớ mong nhất là đến Tết năm sau, cậu sẽ bảo “Năm vừa rồi vui thật đấy!”",
+  "Năm mới, chúc cậu đi xa có bạn đồng hành, về nhà có người để phần miếng bánh chưng rán giòn nhất đĩa.",
+  "Năm nay, nếu có hôm nào cậu bỗng thèm món hai đứa mình hay ăn, cứ nhắn tớ một tiếng. Chúc tụi mình còn được ngồi quán ấy với nhau thật lâu.",
+  "Tớ chúc cậu một năm ngủ ngon. Chỉ riêng đêm trước những chuyến đi chơi là được phép thao thức vì háo hức thôi nhé!",
+  "Tết này, chúc nhà cậu nhiều sức khỏe, nhiều lộc và nhiều tiếng cười. Mong cả năm, cứ mở cửa bước vào là thấy lòng mình nhẹ đi.",
+  "Chúc cậu năm nay có dịp nói câu “Tớ làm được rồi!” thật to. Tớ xin nhận phần vỗ tay to nhất.",
+  "Chúc cậu đầu năm mở cửa gặp may, mở bao lì xì gặp tờ mình thích. Còn mở điện thoại thì gặp ngay lời chúc của tớ đây!",
+  "Chúc cậu một năm rủng rỉnh. Tiền trong ví đủ để chiều mình một chút, tiền trong tài khoản đủ để yên tâm ngủ một giấc thật ngon.",
+  "Tớ mong năm nay có người nhớ hỏi cậu “Có mệt không?” vào cả những hôm cậu làm mọi việc thật giỏi. Thương cậu, chúc cậu năm mới bình an.",
+  "Dù năm nay mình đón Tết ở đâu, tớ vẫn muốn chúc cậu thật nhiều sức khỏe. Hẹn sớm gặp nhau để tớ còn mừng tuổi cậu tận tay nhé!",
+  "Chúc cậu một năm có nhiều ngày đẹp trời. Hôm nào trời đổ mưa thì mong cậu vừa kịp về nhà, trong bếp lại có món gì thơm phức.",
+  "Cảm ơn cậu đã làm cho năm vừa rồi của tớ vui hơn. Năm nay, tớ chúc cậu thật nhiều ngày cười đến đau cả bụng. Cho tớ góp vui với nhé!"
 ];
 const cleanName = text => text.normalize("NFC").replace(/\s+/g, " ").trim();
 const suggestedIndex = (name, count) => [...name.toLowerCase()].reduce((n, ch) => (n * 31 + ch.codePointAt(0)) % count, 0);

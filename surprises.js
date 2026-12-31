@@ -4,14 +4,14 @@ function createSurprises(lights,getName,burst,playEffect){
   const packet=document.querySelector("#packet");
   const shower=packet.querySelector(".shower");
   const fortunes=[
-    ["Như ý","Chúc điều đầu tiên bạn viết vào sổ đầu năm cũng là tin vui đầu tiên bạn báo về nhà."],
-    ["Sum vầy","Mong mâm cơm năm nay phải kê thêm ghế vì ai cũng về kịp Tết."],
-    ["Bình an","Chúc những chuyến đi đều thuận buồm xuôi gió, những lần trở về đều có người đón."],
-    ["Tài lộc","Chúc ví rủng rỉnh, hũ tiết kiệm mau đầy, thỉnh thoảng lục túi áo lại thấy tiền!"],
-    ["Duyên lành","Chúc bạn gặp một người mà ngồi bên nhau hết cả ấm trà vẫn chưa hết chuyện."],
-    ["Khởi sắc","Mong hạt mầm bạn lặng lẽ gieo năm cũ sẽ nhú chiếc lá đầu tiên vào mùa xuân này."],
-    ["An nhiên","Chúc bạn có những sáng thong thả bóc một quả quýt, pha ấm trà, ngồi hong nắng."],
-    ["May mắn","Đầu năm hái lộc, chúc bạn đi đâu cũng gặp người tốt, đến đâu cũng vừa kịp lúc."]
+    ["Như ý","Mong điều ước đêm giao thừa sớm thành tin vui để cả nhà cùng ăn mừng."],
+    ["Sum vầy","Chúc nhà mình Tết này phải kê thêm ghế vì ai cũng kịp về!"],
+    ["Bình an","Chúc mọi nẻo đường đều bình an, mọi chuyến về đều có người ra tận ngõ đón."],
+    ["Tài lộc","Chúc ví rủng rỉnh, hũ tiết kiệm mau đầy, lâu lâu lục túi áo lại thấy tiền!"],
+    ["Duyên lành","Chúc đầu năm gặp người hợp ý, trà đã châm ba lượt mà vẫn chưa hết chuyện."],
+    ["Khởi sắc","Mong việc ấp ủ từ năm cũ gặp thời thuận lợi ngay đầu xuân."],
+    ["An nhiên","Chúc một năm nhiều sáng thảnh thơi, trà còn nóng, nắng vừa lên bên thềm."],
+    ["May mắn","Chúc đi chợ chọn trúng quả ngọt, ra đường gặp bạn hiền, về nhà đón tin vui!"]
   ];
   let next=Math.floor(Math.random()*fortunes.length);
   const lean=()=>document.documentElement.hasAttribute("data-lean");
