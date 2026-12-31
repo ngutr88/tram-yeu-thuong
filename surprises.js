@@ -4,14 +4,14 @@ function createSurprises(lights,getName,burst,playEffect){
   const packet=document.querySelector("#packet");
   const shower=packet.querySelector(".shower");
   const fortunes=[
-    ["Như ý","Mong điều bạn âm thầm ước từ lâu bỗng thành tin vui trong một ngày rất đỗi bình thường."],
-    ["Sum vầy","Mong năm nay, những người bạn nhớ đều có mặt bên mâm cơm nhà."],
-    ["Bình an","Mong mỗi tối bạn ngủ thật ngon, mỗi sáng thức dậy đều có điều để mong chờ."],
-    ["Tài lộc","Chúc bạn đủ đầy để tự thưởng cho mình và rủ người thương đi một chuyến thật xa."],
-    ["Duyên lành","Chúc bạn gặp một người khiến những câu chuyện không đầu không cuối cũng thành niềm vui."],
-    ["Khởi sắc","Mong điều bạn vừa lấy hết can đảm để bắt đầu sẽ nở hoa rực rỡ trong năm nay."],
-    ["An nhiên","Mong bạn có thời gian thong thả uống một tách trà, ngắm hoa và nghe lòng mình thật nhẹ."],
-    ["May mắn","Chúc bạn gặp đúng người, đúng lúc và nhận được một lời đồng ý ngoài mong đợi."]
+    ["Như ý","Chúc điều đầu tiên bạn viết vào sổ đầu năm cũng là tin vui đầu tiên bạn báo về nhà."],
+    ["Sum vầy","Mong mâm cơm năm nay phải kê thêm ghế vì ai cũng về kịp Tết."],
+    ["Bình an","Chúc những chuyến đi đều thuận buồm xuôi gió, những lần trở về đều có người đón."],
+    ["Tài lộc","Chúc ví rủng rỉnh, hũ tiết kiệm mau đầy, thỉnh thoảng lục túi áo lại thấy tiền!"],
+    ["Duyên lành","Chúc bạn gặp một người mà ngồi bên nhau hết cả ấm trà vẫn chưa hết chuyện."],
+    ["Khởi sắc","Mong hạt mầm bạn lặng lẽ gieo năm cũ sẽ nhú chiếc lá đầu tiên vào mùa xuân này."],
+    ["An nhiên","Chúc bạn có những sáng thong thả bóc một quả quýt, pha ấm trà, ngồi hong nắng."],
+    ["May mắn","Đầu năm hái lộc, chúc bạn đi đâu cũng gặp người tốt, đến đâu cũng vừa kịp lúc."]
   ];
   let next=Math.floor(Math.random()*fortunes.length);
   const lean=()=>document.documentElement.hasAttribute("data-lean");

@@ -14,19 +14,33 @@ const art = $$(".choices img");
 const title = $("#calligraphy");
 const festival = createFestival(viewer, title);
 const themes = [["sum-vay","Xuân sum vầy"],["trang","Trăng an lành"],["mai","Mai vàng"],["hoi-an-doc","Phố Hội"]];
-const general = "Chúc cậu năm mới bình an,\ntràn đầy niềm vui và gặp thật nhiều\nmay mắn trên mọi hành trình!";
+const general = "Chúc cậu một năm mới\nsớm mai có điều mong đợi,\ntối về có chuyện vui để kể.";
+const legacyGeneral = "Chúc cậu năm mới bình an,\ntràn đầy niềm vui và gặp thật nhiều\nmay mắn trên mọi hành trình!";
 const defaultName = "Gửi cậu,";
-// The order of this list is part of the original link format.
+// Link indices are permanent. Name-only links used the first six entries.
+const legacyCount = 6;
 const suggestions = [
   "Chúc cậu một năm có thật nhiều chuyến đi vui, nhiều bữa cơm ngon và những buổi hẹn mà cả hai đứa cười đến đau bụng. Hẹn cậu ở chuyến đi đầu tiên của năm nhé!",
   "Năm mới, mong mọi điều cậu âm thầm cố gắng đều đơm hoa. Khi tin vui đầu tiên đến, nhớ kể tớ nghe để tụi mình có cớ đi ăn mừng nhé!",
   "Chúc cậu năm nay ngủ thật ngon, dậy thật vui và luôn có thời gian cho những điều mình yêu thích. Hôm nào trời đẹp, tụi mình đi uống cà phê nhé!",
   "Mong năm nay cậu đủ can đảm để bắt đầu điều mình vẫn ấp ủ. Nếu có lúc thấy khó, cứ gọi tớ. Tớ luôn sẵn lòng nghe cậu kể, dù là chuyện nhỏ nhất.",
   "Chúc cậu và gia đình một năm bình an, khỏe mạnh. Mong những ngày về nhà luôn có cơm nóng, có tiếng cười và có thật nhiều thời gian ngồi bên nhau.",
-  "Năm mới, chúc cậu gặp được những người khiến cậu thấy thoải mái khi là chính mình. Cảm ơn cậu vì đã là một người như thế với tớ!"
+  "Năm mới, chúc cậu gặp được những người khiến cậu thấy thoải mái khi là chính mình. Cảm ơn cậu vì đã là một người như thế với tớ!",
+  "Tết này, tớ muốn chúc cậu một điều rất nhỏ. Mỗi lần quay sang định kể một chuyện vui, mong cậu luôn có người ngồi cạnh, háo hức muốn nghe.",
+  "Mong năm nay, sau bao lần nhắn “hôm nào gặp nhé”, tụi mình có một tấm ảnh ngồi chung mâm, tay còn cầm đũa mà miệng đã cười toe.",
+  "Chúc cậu năm mới rủ ai đi chơi người ấy cũng rảnh, đặt vé thì trúng đợt giảm giá, gọi món cuối cùng thì quán vẫn còn. Khai xuân đi đâu đây?",
+  "Có những ngày chỉ một câu “về đến nhà chưa?” cũng đủ làm lòng ấm lên. Chúc cậu suốt năm nay luôn được thương bằng những điều giản dị như thế.",
+  "Tớ chúc cậu một năm có đủ can đảm để bắt đầu, đủ kiên nhẫn để đi tiếp và thật nhiều bạn tốt để ăn mừng cùng cậu ở từng cột mốc nhỏ.",
+  "Năm mới, chúc cậu có thêm nhiều buổi sáng tỉnh dậy trước cả chuông báo thức, chỉ vì hôm ấy có điều khiến cậu háo hức từ đêm qua.",
+  "Tớ thích nhất lúc cả nhà ngồi lại sau bữa cơm tất niên, đĩa mứt vơi dần mà chuyện cứ đầy thêm. Chúc nhà cậu một năm ấm cúng như thế.",
+  "Cảm ơn cậu vì những lần kiên nhẫn nghe tớ kể một chuyện đến lần thứ ba. Tết này, chúc cậu gặp thật nhiều chuyện vui đáng kể đi kể lại!",
+  "Chúc cậu năm mới làm ăn có lộc, tiền tiết kiệm cứ đầy lên, còn danh sách những nơi muốn đi cứ ngắn dần sau mỗi chuyến về.",
+  "Nếu điều ước đêm nay cần thêm thời gian mới thành, tớ chúc cậu trên đường chờ đợi vẫn gặp thật nhiều niềm vui bất ngờ.",
+  "Đầu xuân, tớ gửi cậu một cái ôm thật lâu. Mong năm nay cậu cũng dịu dàng với chính mình như cách cậu vẫn dành cho những người cậu thương.",
+  "Chúc cậu đi xa có người nhớ, trở về có người mong. Dù đón Tết ở đâu, mong cậu vẫn được ăn món mình thích và nghe giọng người mình thương."
 ];
 const cleanName = text => text.normalize("NFC").replace(/\s+/g, " ").trim();
-const suggestedIndex = name => [...name.toLowerCase()].reduce((n, ch) => (n * 31 + ch.codePointAt(0)) % suggestions.length, 0);
+const suggestedIndex = (name, count) => [...name.toLowerCase()].reduce((n, ch) => (n * 31 + ch.codePointAt(0)) % count, 0);
 let current;
 let custom = false;
 
@@ -47,7 +61,7 @@ function parseLink() {
   const index = params.get("loi");
   const choice = /^\d+$/.test(index) ? suggestions[Number(index)] : null;
   const body = (params.get("viet") || "").trim();
-  const text = body && body.length <= message.maxLength ? body : choice || (name ? suggestions[suggestedIndex(name)] : general);
+  const text = body && body.length <= message.maxLength ? body : choice || (name ? suggestions[suggestedIndex(name, legacyCount)] : legacyGeneral);
   return { name, text, template:selected < 0 ? 3 : selected };
 }
 function cardUrl(card) {
@@ -58,7 +72,7 @@ function cardUrl(card) {
   if (card.name) params.set("gui", card.name);
   const index = suggestions.indexOf(card.text);
   if (index >= 0) params.set("loi", index);
-  else if (card.name || card.text !== general) params.set("viet", card.text);
+  else if (card.name || card.text !== legacyGeneral) params.set("viet", card.text);
   url.hash = params.toString();
   return url.href;
 }
@@ -106,7 +120,7 @@ function compose(ctx, {name,text,template}, small = false) {
     let value = text.normalize("NFC");
     for (;size>=18;size--) {
       ctx.font = serif(size);
-      lines = linesFor(ctx,value,old && text !== general ? 780 : 866);
+      lines = linesFor(ctx,value,old && text !== general && text !== legacyGeneral ? 780 : 866);
       contentHeight = lines.length * size * 1.37 + headingHeight + 56;
       letteringWidth = Math.min(754,(end-top-contentHeight)*2);
       if (letteringWidth >= (size >= 36 ? 546 : 410)) break;
@@ -178,7 +192,7 @@ function populate(card) {
   recipient.value = card?.name || "";
   message.value = card?.text ?? general;
   options[card?.template || 0].checked = true;
-  custom = message.value !== general && !suggestions.includes(message.value);
+  custom = message.value !== general && message.value !== legacyGeneral && !suggestions.includes(message.value);
   refresh();
 }
 function valid() {
@@ -193,12 +207,16 @@ function valid() {
 }
 recipient.oninput = () => {
   const name = cleanName(recipient.value);
-  if (!custom) message.value = name ? suggestions[suggestedIndex(name)] : general;
+  if (!custom) {
+    const index = legacyCount + suggestedIndex(name, suggestions.length - legacyCount);
+    message.value = name ? suggestions[index] : general;
+  }
   refresh();
 };
 message.oninput = () => { custom = true; refresh(); };
 $("#another").onclick = () => {
-  message.value = suggestions[(suggestions.indexOf(message.value)+1)%suggestions.length];
+  const index = suggestions.indexOf(message.value);
+  message.value = suggestions[index < 0 ? legacyCount : (index+1)%suggestions.length];
   custom = false;
   refresh();
 };
