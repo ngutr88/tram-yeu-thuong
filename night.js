@@ -272,7 +272,7 @@ const art=createNightArt(sky,lights,surprises,playEffect,secrets.flower,tapSky);
 const shells=[];
 // Keep the regular layered renderer until the worker has its own working canvas.
 let fireworks,illustrations,lanternWorker,workerReady=false;
-const workerURL="fireworks-worker.js?v=31";
+const workerURL="fireworks-worker.js?v=32";
 const foreground=new Set(["moon","flower","dragon","shower","stroke"]);
 function renderer(key){
   return illustrations && foreground.has(key)?illustrations:fireworks;
@@ -395,7 +395,9 @@ function stopFireworks(restore=false){
 }
 async function prepareSky(worker){
   const lotus=prepareSprite(worker,"lotus",()=>art.lotus);
-  if(scene==="home" || !lights.getAnimations)return;
+  // On the smallest devices the background is already painted. Leave the
+  // worker asleep between bursts, but keep the lotus sprite ready for taps.
+  if(lowPower || scene==="home" || !lights.getAnimations)return;
   await Promise.all([lotus,prepareSprite(worker,"lantern",()=>lantern),prepareSprite(worker,"comet",()=>cometImage)]);
   if(worker!==fireworks || !["lotus","lantern","comet"].every(key=>sprites.has(key)))return;
   worker.postMessage({sky:{
@@ -477,7 +479,7 @@ function layer(x,y,width,height=width,ratio=1){
   return pen;
 }
 function floatLights(){
-  const quiet=lean && lowPower && scene!=="home" && !window.Worker;
+  const quiet=lean && lowPower && scene!=="home";
   for(const [i,s] of stars.entries()){
     if(quiet || (lean && i%12!==0)){
       bg.globalAlpha=.35+.26*Math.cos(s.phase);
@@ -639,6 +641,7 @@ function buildSky(){
   lean=layered && leanEffects;
   $("section p").textContent=still?"Chạm để chọn vị trí pháo hoa":"Chạm bắn pháo hoa · Kéo vẽ sao · Giữ để ước";
   document.documentElement.toggleAttribute("data-lean",lean);
+  document.documentElement.toggleAttribute("data-quiet-sky",lean && lowPower && show);
   w=innerWidth;h=innerHeight;horizon=Math.floor(.844*h);
   headingTop=show?0:$(".year").getBoundingClientRect().top;
   const d=Math.min(devicePixelRatio,compact?1.25:2);
@@ -649,7 +652,7 @@ function buildSky(){
   art.decorate(bg,w,h,horizon,{lean,still,show,headingTop});
   if(layered){
     floatLights();
-    if(lean && show)ambient=Array.from(lights.children);
+    if(lean && !lowPower && show)ambient=Array.from(lights.children);
     startFireworks();
     if(lean && !sharedSurface && show)document.fonts.ready.then(()=>{
       if(lean && scene!=="home")surprises.prepareWish();
@@ -911,11 +914,12 @@ document.addEventListener("visibilitychange",()=>{
   if(scene==="letter" && reading)prepareShow();
   if(scene!=="letter"){last=0;lastCue=null;render(performance.now());}
 });
-// Apply a late performance sample to the current sky as well as future scenes.
+// Rebuilding an active show would cut off the year and its reflection.
+// If the show already started, use the sample on the next scene change.
 window.addEventListener("tet-lean",()=>{
   if(!still && !lean){
-    if(scene!=="letter")resize();
-    else if(reading)prepareShow();
+    if(scene==="home")resize();
+    else if(scene==="letter" && reading)prepareShow();
   }
 },{once:true});
 reduced.addEventListener("change",syncMotion);

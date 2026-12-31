@@ -171,6 +171,7 @@ html[data-lean] form{backdrop-filter:none;background:#190f30f5}
 html[data-lean] .tassel{animation:none}
 html[data-lean] .lantern{will-change:transform;filter:none}
 html[data-lean] #music[aria-pressed=true] i{animation:none}
+html[data-quiet-sky] .lantern{animation:none;will-change:auto}
 /* Lay out the controls behind the modal before the first firework. */
 html[data-staged] :is(header,section){visibility:hidden}
 html[data-staged] :is(header,section) *{animation-play-state:paused!important}

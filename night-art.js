@@ -391,6 +391,7 @@ function createNightArt(sky,lights,surprises,playEffect,bloom,tapSky){
     if(!lean)flower.classList.add("flame-lit");
     flower.style.cssText=`width:${size}px;left:${x-size/2}px;top:${y-size*.58}px`;
     lights.append(flower);
+    if(!temporary && show && lean && lowPower)return;
     const dx=Math.min(36,w*.05)*(x<w/2?1:-1);
     const frames=[0,.25,.5,.75,1].map(t=>({
       transform:`translate(${dx*t}px,${3*Math.sin(t*3*Math.PI)}px) rotate(${3*Math.sin(t*tau)}deg)`,

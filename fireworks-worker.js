@@ -162,7 +162,9 @@ function drawEffect(b,age){
   switch(b.effect){
     case "trail":{
       const t=age/b.duration;
-      ctx.setTransform(sx,0,0,sy,sx*b.x,sy*(b.y+(horizon-b.y)*(1-t)**1.55));
+      const y=b.y+(horizon-b.y)*(1-t)**1.55;
+      if(partial)dirty.push(b.x,y,2,24);
+      ctx.setTransform(sx,0,0,sy,sx*b.x,sy*y);
       ctx.globalAlpha=1;
       ctx.fillStyle=image;
       ctx.fillRect(0,0,2,24);
@@ -243,13 +245,29 @@ function startEffect(data){
 // Limit full-surface redraws on the lean renderer. Positions use elapsed
 // time, so a skipped frame never delays a burst or its reflection.
 let nextPaint=0,burstRate=30;
+// Keep the previous frame's bounds even if a shell expired or was displaced
+// by a tap. Leave two physical pixels around each scaled image for filtering.
+const dirty=[];
+let partial=false,fullClear=false,guard=0;
+function clearPrevious(){
+  if(!partial || fullClear){
+    ctx.clearRect(0,0,w,h);
+  }else{
+    for(let i=0;i<dirty.length;i+=4){
+      ctx.clearRect(dirty[i]-guard,dirty[i+1]-guard,dirty[i+2]+2*guard,dirty[i+3]+2*guard);
+    }
+  }
+  dirty.length=0;
+  // Freehand drawing and rotating illustrations may span the whole screen.
+  fullClear=partial && (!!ink || effects.some(b=>b.effect!=="trail"));
+}
 function draw(now){
   if(now<nextPaint-1){frame=requestAnimationFrame(draw);return;}
   const fps=active.length || effects.length || ink?burstRate:20;
   const interval=1000/fps;
   if(now-nextPaint>=interval)nextPaint=now;
   nextPaint+=interval;
-  ctx.clearRect(0,0,w,h);
+  clearPrevious();
   if(sky)drawSky(now);
   while(active.length && now-active[0].start>=1800)active.shift();
   for(let i=0;i<active.length;i++){
@@ -257,12 +275,14 @@ function draw(now){
     if(t>=1.8)continue;
     const scale=(1-Math.exp(-2.65*t))*b.size/radius;
     const d=b.rays.width*scale, y=b.y+24*t*t;
-    const left=b.x+b.x0*scale;
+    const left=b.x+b.x0*scale,top=y+b.y0*scale;
+    const waterX=left+5*Math.sin(t*9),waterY=horizon+(horizon-y)*.16+b.waterTop*scale;
+    const height=b.rays.height*scale,waterHeight=b.water.height*scale;
+    if(partial)dirty.push(left,top,d,height,waterX,waterY,d,waterHeight);
     ctx.globalAlpha=(1-t/1.8)*(.94+.06*Math.cos(17*t));
-    ctx.drawImage(b.rays,left,y+b.y0*scale,d,b.rays.height*scale);
+    ctx.drawImage(b.rays,left,top,d,height);
     ctx.globalAlpha*=.46;
-    const ripple=5*Math.sin(t*9);
-    ctx.drawImage(b.water,left+ripple,horizon+(horizon-y)*.16+b.waterTop*scale,d,b.water.height*scale);
+    ctx.drawImage(b.water,waterX,waterY,d,waterHeight);
   }
   let alive=0;
   for(const effect of effects){
@@ -281,13 +301,15 @@ self.onmessage=({data})=>{
     ctx=data.canvas.getContext("2d");
     w=data.width;h=data.height;horizon=data.horizon;
     sx=data.canvas.width/w;sy=data.canvas.height/h;
+    partial=!!data.lowPower;
+    guard=2/Math.min(sx,sy);
     restoreScale();
     if(!data.overlay)paintRings();
     self.postMessage(typeof requestAnimationFrame==="function"?"ready":"unsupported");
     return;
   }
   if(data.sprite){sprites.set(data.sprite,data.bitmap);return;}
-  if(data.sky)sky=data.sky;
+  if(data.sky){sky=data.sky;partial=false;}
   if(data.paused!==undefined)paused=data.paused;
   if(data.sky || data.paused!==undefined){
     if(paused){cancelAnimationFrame(frame);frame=0;nextPaint=0;}

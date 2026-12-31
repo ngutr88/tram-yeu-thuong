@@ -1,22 +1,30 @@
 "use strict";
 // Screen width is not a measure of speed. Check wide displays too, including
 // browsers that don't expose either hardware hint.
-const lowPower=navigator.deviceMemory<=2 || navigator.hardwareConcurrency<=2;
-let leanEffects=navigator.deviceMemory<=4 || navigator.hardwareConcurrency<=4;
+const memoryGB=navigator.deviceMemory,threads=navigator.hardwareConcurrency;
+const lowPower=memoryGB<=2 || threads<=2;
+let leanEffects=lowPower || (memoryGB<=4 && threads<=4);
 if(!leanEffects){
-  let previous=0,misses=0,frames=0;
+  // A single conservative hardware hint or a busy first paint can be
+  // misleading. Require sustained slow frames in two visible samples.
+  // A stable 30 Hz display is common even with an eight-core CPU.
+  const frameBudget=memoryGB>=8 || threads>=8?38:25;
+  let previous=0,misses=0,frames=0,slowSamples=0;
   requestAnimationFrame(function sample(now){
-    if(document.hidden)previous=0;
-    else{
-      const gap=now-previous;
-      if(previous && gap>25 && gap<250)misses++;
-      previous=now;
+    if(!document.hidden && previous){
       frames++;
+      if(now-previous>frameBudget)misses++;
+      if(frames%24===0){
+        if(misses>=7)slowSamples++;
+        misses=0;
+      }
     }
-    if(misses>=7){
+    previous=document.hidden?0:now;
+    if(frames<48)requestAnimationFrame(sample);
+    else if(slowSamples===2){
       leanEffects=true;
       window.dispatchEvent(new Event("tet-lean"));
-    }else if(frames<30)requestAnimationFrame(sample);
+    }
   });
 }
 // A self-contained presentation shared by the standalone card and the editor.
