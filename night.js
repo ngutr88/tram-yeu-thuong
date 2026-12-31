@@ -94,8 +94,7 @@ function prepareShow(){
     if(scene!=="letter" || document.hidden || still || !mobile.matches)return;
     stageControls(true);
     buildSky();
-    flySwallows(lights,"sky",true);
-    flights=Array.from(lights.querySelectorAll(".swallow"),bird=>bird.getAnimations()[0]).filter(Boolean);
+    flights=art.welcomeGoat();
     for(const flight of flights)flight.pause();
     prepared=true;
   }
@@ -126,7 +125,7 @@ function setScene(next){
     launchScene();
   }else{
     resize();
-    if(next==="show" && !still)flySwallows(lights,"sky",lean);
+    if(next==="show" && !still)art.welcomeGoat();
   }
   if(next==="show" && music.paused)playPop(1,1,0);
   if(next==="show")recordReceipt?.(3);

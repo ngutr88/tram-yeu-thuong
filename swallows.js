@@ -1,12 +1,12 @@
 "use strict";
 
-// Two folded-paper swallows carry the same colours from the letter to the sky.
+// Two folded-paper swallows introduce the letter and settle on the envelope.
 // Each path is sampled once. The browser interpolates the flight and wing beats.
 function flySwallows(stage,scene,lean){
   if(!stage.animate || matchMedia("(prefers-reduced-motion: reduce)").matches ||
      document.documentElement.hasAttribute("data-still"))return;
-  const mail=scene==="mail", sky=scene==="sky";
-  const duration=mail?900:sky?3600:1210;
+  const mail=scene==="mail";
+  const duration=mail?900:1210;
   const size=mail?"min(17vw,90px,16vh)":"clamp(52px,15vmin,120px)";
   for(const dir of [1,-1]){
     const [paper,fold,shade]=dir===1?["#fff6c3","#ffca66","#e48836"]:["#ffe7d8","#ff9d93","#d73f65"];
@@ -34,7 +34,7 @@ function flySwallows(stage,scene,lean){
         </g>
       </g></svg>`;
     stage.append(bird);
-    const delay=dir===1?0:sky?290:80;
+    const delay=dir===1?0:80;
     const steps=lean?12:24;
     const frames=Array.from({length:steps+1},(_,i)=>{
       const t=i/steps;
@@ -46,8 +46,8 @@ function flySwallows(stage,scene,lean){
         angle=52*u-40;
       }else{
         x=(-68+136*t)+"vw";
-        y=(sky?24-51*t-12*Math.sin(2*Math.PI*t):13*Math.cos(Math.PI*t))+dir*6+"vh";
-        angle=sky?-18-26*Math.cos(2*Math.PI*t):-20*Math.sin(Math.PI*t);
+        y=13*Math.cos(Math.PI*t)+dir*6+"vh";
+        angle=-20*Math.sin(Math.PI*t);
       }
       return {transform:`translate(-50%,-50%) scaleX(${dir}) translate(${x},${y}) rotate(${angle}deg)`,
         opacity:Math.min(1,t*6,mail?1:(1-t)*6)};

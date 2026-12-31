@@ -177,6 +177,16 @@ section{position:relative;display:flex;align-items:center;background:linear-grad
 .corner{position:absolute;top:0;right:0;width:40px!important;height:40px!important}
 .corner.bottom{inset:auto auto 0 0;transform:rotate(180deg)}
 .corner{overflow:visible;pointer-events:none}
+/* A single glint follows the dashed edge, outside the scrollable message. */
+.margin-glint{display:none;position:absolute;right:12.5px;top:46px;bottom:46px;width:1px;pointer-events:none}
+.typing .margin-glint{display:block;animation:traceMargin var(--writing-time) .42s linear both}
+.margin-glint:before{content:"";position:absolute;bottom:100%;left:-.5px;width:2px;height:36px;background:linear-gradient(transparent,#efb451)}
+.margin-glint svg{position:absolute;left:-7px;top:-8px;width:15px;height:16px;background:radial-gradient(#ffcd7799,transparent 70%)}
+@keyframes traceMargin{
+  0%{opacity:0;transform:translateY(0)}
+  9%,91%{opacity:.9}
+  100%{opacity:0;transform:translateY(100%)}
+}
 .sprig{display:none;transform-origin:24px 16px}
 .complete .sprig{display:block;animation:grow .35s ease-out backwards}
 .sprig g{transform-box:fill-box;transform-origin:center;animation:blossom .3s .12s backwards}
@@ -362,6 +372,9 @@ p{font:clamp(16px,1.5vw,19px)/1.6 Lora,serif;white-space:pre-line;margin:0}
 </svg>
 <span>Chạm để mở thiệp</span></button>
 <article hidden><section>
+<span class="margin-glint" aria-hidden="true"><svg viewBox="-24 -24 48 48">
+  <use href="#spark" stroke="#ce7c29" stroke-width="2.5"/>
+</svg></span>
 <button id="gift" aria-label="Mở quà đầu năm" title="Mở quà đầu năm">
 <svg viewBox="-30 0 280 340" aria-hidden="true">
 <defs><linearGradient id="red" x2="1" y2=".6"><stop stop-color="#ff9092"/><stop offset=".54" stop-color="#f54755"/><stop offset="1" stop-color="#c81742"/></linearGradient></defs>
@@ -556,6 +569,8 @@ ${["pink","yellow"].map((color,i)=>`<svg class="corner ${i?"bottom":""}" viewBox
   get("#more").textContent=action;
   const chars=typeof Intl.Segmenter==="function" ?
     Array.from(new Intl.Segmenter("vi").segment(text), x=>x.segment) : Array.from(text);
+  const msPerChar=52;
+  get(".margin-glint").style.setProperty("--writing-time",chars.length*msPerChar+"ms");
   const ink=get("#ink"),rest=get("#rest"),paragraph=ink.parentElement;
   const cursor=document.createRange(),offsets=[0];
   for(const ch of chars)offsets.push(offsets.at(-1)+ch.length);
@@ -944,7 +959,7 @@ ${["pink","yellow"].map((color,i)=>`<svg class="corner ${i?"bottom":""}" viewBox
     const elapsed=now-t0;
     if(!layered && (!compact || phase!=="typing"))paint(now-startTime);
     if(phase==="opening" && elapsed>570){showLetter(false);return;}
-    if(phase==="typing")type(Math.min(chars.length,Math.max(0,Math.floor((elapsed-420)/52))));
+    if(phase==="typing")type(Math.min(chars.length,Math.max(0,Math.floor((elapsed-420)/msPerChar))));
   }
   let startTime;
   function start(){

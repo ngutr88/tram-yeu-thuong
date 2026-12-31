@@ -7,6 +7,99 @@ function createNightArt(sky,lights,surprises,playEffect,bloom,tapSky){
   let w,h,water,lean,show,stroke,pressed;
   const flowers=[];
 
+  // One Đinh Mùi greeting, above the skyline and clear of the controls.
+  function welcomeGoat(){
+    if(!show)return [];
+    // Wrapped names on short screens can occupy most of the lower half.
+    const ceiling=h<520?60:76;
+    const floor=h<520 || w<365?document.querySelector("body>section h2").getBoundingClientRect().top-12:h*.7;
+    const size=Math.min(238,w*.43,h*.35,(floor-ceiling)*.95);
+    if(size<64)return [];
+    const goat=document.createElement("div");
+    goat.className="spring-goat";
+    goat.setAttribute("aria-hidden","true");
+    goat.style.cssText=`position:absolute;left:0;top:0;width:${size}px;pointer-events:none;z-index:1`;
+    goat.innerHTML=`<svg viewBox="0 0 240 184" style="display:block;width:100%;overflow:visible" stroke-linejoin="round" stroke-linecap="round">
+      <defs>
+        <linearGradient id="kid-coat" x2=".15" y2="1">
+          <stop stop-color="#fffef1"/><stop offset=".64" stop-color="#fff1ca"/><stop offset="1" stop-color="#ffbd77"/>
+        </linearGradient>
+        <linearGradient id="kid-gold" x2=".3" y2="1">
+          <stop stop-color="#fff2a0"/><stop offset=".55" stop-color="#ffb532"/><stop offset="1" stop-color="#b44e26"/>
+        </linearGradient>
+        <linearGradient id="kid-cloud" x2="0" y2="1">
+          <stop stop-color="#fff8d5"/><stop offset=".53" stop-color="#ffcea1"/><stop offset="1" stop-color="#e56a70"/>
+        </linearGradient>
+        <path id="kid-star" d="M0 -8Q1 -1 7 0Q1 1 0 8Q-1 1 -7 0Q-1 -1 0 -8" fill="#fff4ae"/>
+      </defs>
+      <g fill="none" stroke="#ffdc8d">
+        <path d="M-24 147Q19 159 76 143M-4 162Q33 168 62 158" opacity=".7"/>
+        <path d="M7 133Q34 139 53 133" opacity=".45"/>
+      </g>
+      <use href="#kid-star" x="20" y="148"/><use href="#kid-star" x="52" y="119"/>
+      <use href="#kid-star" transform="translate(213 94) scale(.65)"/>
+      <g fill="#ffdf8c"><circle cx="4" cy="142" r="2"/><circle cx="38" cy="158" r="1.5"/><circle cx="42" cy="125" r="2"/></g>
+      <g stroke="#c87a45" stroke-width="1.6">
+        <path fill="#edaa6a" d="M93 102L115 120L108 144L98 141L101 125L81 116ZM123 112L144 142L152 138L143 103Z"/>
+        <path fill="#714044" d="M99 134L111 138L108 146L95 144ZM139 135L150 131L154 140L143 144Z"/>
+        <path class="tail" fill="url(#kid-coat)" d="M79 99Q52 96 56 71L63 78L64 71Q81 79 79 99Z"/>
+        <path fill="url(#kid-coat)" d="M143 65C127 94 91 68 73 91Q58 106 74 123L64 140L75 144L92 119Q107 127 132 120L148 128L170 117L165 108L149 114L145 108Q160 93 157 74Z"/>
+        <path fill="#794245" d="M67 134L79 139L74 147L61 143ZM162 110L170 106L176 115L168 119Z"/>
+        <path fill="#f9b14d" stroke="none" d="M74 92Q86 80 106 86Q99 89 96 99Q87 94 83 104Q77 104 74 92Z"/>
+        <path fill="none" stroke="#fff7c8" d="M86 96Q91 88 96 92"/>
+        <path fill="#c52642" stroke="#9c2c37" d="M139 81Q110 82 100 67Q87 53 67 62L79 53L66 46Q91 40 107 59Q119 72 141 66Z"/>
+        <path fill="none" stroke="#ffca59" d="M79 46L87 60M86 47L94 63"/>
+        <path fill="#e4383f" stroke="#b73138" d="M130 74Q132 93 156 95L151 104Q124 100 120 81Z"/>
+        <path fill="none" stroke="#ffcd65" d="M124 83Q131 97 152 100"/>
+        <circle cx="147" cy="105" r="7" fill="url(#kid-gold)"/>
+        <path fill="none" stroke="#90372c" d="M146 112L148 107"/>
+        <g class="kid-head">
+          <path fill="url(#kid-gold)" d="M170 48Q165 24 143 10Q172 9 183 44Z"/>
+          <path fill="#ffd48e" d="M178 52Q193 35 208 42Q203 61 181 63Z"/>
+          <path fill="#f89485" stroke="none" d="M186 56Q192 46 202 46Q197 55 186 56Z"/>
+          <path fill="url(#kid-coat)" d="M155 86Q156 100 174 106L172 99L180 102L177 84Z"/>
+          <path fill="url(#kid-coat)" d="M131 67C128 41 149 29 170 37Q191 41 192 62L200 72Q207 88 187 94Q158 102 137 83Z"/>
+          <path fill="url(#kid-gold)" d="M142 51Q137 28 103 21Q139 10 158 41Z"/>
+          <path fill="none" stroke="#b77138" d="M125 20L121 26M137 23L131 31M147 29L140 37M161 16L155 20M172 25L164 29"/>
+          <path fill="url(#kid-coat)" d="M146 51Q130 37 107 51Q116 72 138 65Z"/>
+          <path fill="#ffad91" stroke="none" d="M138 55Q131 49 115 53Q126 64 138 60Z"/>
+          <path fill="#fff8dc" d="M146 47Q139 36 153 31Q148 24 146 24Q156 21 166 30Q180 29 183 43L172 40Q164 52 157 44L151 49"/>
+          <ellipse cx="181" cy="80" rx="20" ry="13" fill="#ffd7ac" stroke="none"/>
+          <ellipse cx="149" cy="75" rx="8" ry="4" fill="#ff9e80" stroke="none"/>
+          <g fill="#442137" stroke="none">
+            <ellipse cx="160" cy="62" rx="5.6" ry="7"/><ellipse cx="187" cy="60" rx="3.3" ry="5.4"/>
+            <circle fill="white" cx="162" cy="59" r="2"/><circle fill="white" cx="188" cy="58" r="1.4"/>
+            <path fill="#81403a" d="M178 74Q185 70 191 73Q191 77 185 79Q179 78 178 74Z"/>
+          </g>
+          <path fill="none" stroke="#894331" d="M185 78V81M174 81Q179 87 185 81Q190 85 193 80"/>
+        </g>
+      </g>
+      <path fill="url(#kid-cloud)" stroke="#ffe4a3" stroke-width="2" d="M30 153Q57 152 64 142Q72 132 89 140Q100 130 117 143Q134 133 150 141C157 118 194 118 198 140Q218 134 224 151Q205 148 193 159Q181 170 161 164Q148 183 119 171Q98 173 91 163Q62 166 30 153Z"/>
+      <path fill="none" stroke="#fff8ce" stroke-width="3" d="M61 152H101Q120 152 128 161Q146 176 154 150C160 123 190 128 188 144C185 156 167 153 174 144M196 151L210 146"/>
+    </svg>`;
+    lights.append(goat);
+    const duration=5400;
+    const frames=Array.from({length:49},(_,i)=>{
+      const t=i/48,a=t*tau;
+      const x=(w+size*1.2)*t-size*1.1;
+      const path=h*(.46-.11*t-.05*Math.sin(a)) - size*.38 + size*.045*Math.sin(3*a);
+      const y=Math.max(ceiling,Math.min(floor-size*.81,path));
+      return {transform:`translate(${x}px,${y}px) rotate(${-3*Math.cos(a)}deg)`};
+    });
+    const ride=goat.animate(frames,{duration,fill:"both"});
+    ride.onfinish=()=>goat.remove();
+    const animations=[ride];
+    if(!lean){
+      for(const [part,pivot,angle,cycles] of [[".kid-head","144px 78px",8,6],[".tail","77px 94px",25,18]]){
+        const node=goat.querySelector(part);
+        node.style.transformOrigin=pivot;
+        animations.push(node.animate([{transform:"rotate(-4deg)"},{transform:`rotate(${angle}deg)`}],
+          {duration:duration/cycles,iterations:cycles,direction:"alternate",easing:"ease-in-out"}));
+      }
+    }
+    return animations;
+  }
+
   // Exactly 100 samples per silhouette, shared by all three firework renderers.
   function point(shape,i){
     if(shape==="heart"){
@@ -436,7 +529,7 @@ function createNightArt(sky,lights,surprises,playEffect,bloom,tapSky){
   sky.onclick=e=>{if(!window.PointerEvent || e.detail===0)tapSky(e);};
   sky.addEventListener("contextmenu",e=>{if(show)e.preventDefault();});
   return {
-    point,release,lotus,flowers,sparkle,
+    point,release,lotus,flowers,sparkle,welcomeGoat,
     finale:i=>patterns[Math.abs(i)%patterns.length],
     randomShape:()=>Math.random()<.54?"round":patterns[Math.floor(Math.random()*patterns.length)],
     reset(){
