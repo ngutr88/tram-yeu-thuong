@@ -14,10 +14,12 @@ const art = $$(".choices img");
 const title = $("#calligraphy");
 const festival = createFestival(viewer, title);
 const {themes,labelFor} = tetCardArt;
-const general = "Chúc cậu một năm mới\nsớm mai có điều mong đợi,\ntối về có chuyện vui để kể.";
+const general = "Tết này, chúc cậu và gia đình thật nhiều sức khỏe. Mong năm nay có thêm những bữa cơm đông đủ, những chuyến đi vui và những buổi gặp bạn cũ mà ngồi đến tối vẫn còn chuyện để kể.";
 const legacyGeneral = "Chúc cậu năm mới bình an,\ntràn đầy niềm vui và gặp thật nhiều\nmay mắn trên mọi hành trình!";
 // Link indices are permanent. Name-only links used the first six entries.
 const legacyCount = 6;
+// Start new drafts with the longer wishes. Keep all earlier IDs available for shared cards.
+const firstLongWish = 30;
 const suggestions = [
   "Chúc cậu một năm có thật nhiều chuyến đi vui, nhiều bữa cơm ngon và những buổi hẹn mà cả hai đứa cười đến đau bụng. Hẹn cậu ở chuyến đi đầu tiên của năm nhé!",
   "Năm mới, mong mọi điều cậu âm thầm cố gắng đều đơm hoa. Khi tin vui đầu tiên đến, nhớ kể tớ nghe để tụi mình có cớ đi ăn mừng nhé!",
@@ -48,7 +50,19 @@ const suggestions = [
   "Tớ mong năm nay có người nhớ hỏi cậu “Có mệt không?” vào cả những hôm cậu làm mọi việc thật giỏi. Thương cậu, chúc cậu năm mới bình an.",
   "Dù năm nay mình đón Tết ở đâu, tớ vẫn muốn chúc cậu thật nhiều sức khỏe. Hẹn sớm gặp nhau để tớ còn mừng tuổi cậu tận tay nhé!",
   "Chúc cậu một năm có nhiều ngày đẹp trời. Hôm nào trời đổ mưa thì mong cậu vừa kịp về nhà, trong bếp lại có món gì thơm phức.",
-  "Cảm ơn cậu đã làm cho năm vừa rồi của tớ vui hơn. Năm nay, tớ chúc cậu thật nhiều ngày cười đến đau cả bụng. Cho tớ góp vui với nhé!"
+  "Cảm ơn cậu đã làm cho năm vừa rồi của tớ vui hơn. Năm nay, tớ chúc cậu thật nhiều ngày cười đến đau cả bụng. Cho tớ góp vui với nhé!",
+  "Năm mới, tớ chúc cậu có một tin vui mà vừa đọc xong đã muốn gọi ngay cho ai đó. Nếu lúc ấy tớ đang bận, cứ gọi lần nữa nhé. Có những chuyện tớ muốn nghe ngay khi giọng cậu còn đang hào hứng.",
+  "Chúc cậu năm nay làm được điều mà Tết năm ngoái mới dám kể với vài người thân. Hôm ăn mừng, nhớ kể cả mấy lần suýt bỏ cuộc nhé. Tớ nghĩ đến lúc ấy, đấy lại là đoạn làm cả bàn cười to nhất.",
+  "Tết này, tớ chúc cậu và gia đình thật nhiều sức khỏe. Mong nhà cậu có thêm những bữa cơm đông đủ vào cả ngày thường, ăn xong vẫn ngồi quanh bàn, đĩa trái cây hết từ lâu mà chưa ai muốn đứng dậy.",
+  "Chúc cậu năm mới kiếm được nhiều hơn, ngủ ngon hơn và có một kỳ nghỉ thật đã. Mong đến hôm xếp đồ đi chơi, cậu yên tâm để máy tính ở nhà. Tớ sẵn lòng giúp cậu tìm quán ăn ngon ở bất cứ đâu!",
+  "Tớ chúc cậu một năm có nhiều buổi chiều tan làm đúng giờ. Hôm thì ghé chợ nấu món mình thèm, hôm thì đi gặp bạn cũ. Còn hôm chẳng có hẹn gì, mong cậu được thong thả đi đường vòng về nhà ngắm phố.",
+  "Năm mới, mong hai đứa mình gặp nhau thường hơn. Chẳng cần đợi sinh nhật hay có tin gì lớn, hôm nào một đứa thèm món quen là đủ lý do rồi. Chúc cậu năm nay luôn có thời gian cho những cuộc hẹn như thế.",
+  "Có những hôm cậu chỉ hỏi một câu “Rồi chuyện hôm nọ sao rồi?” mà tớ vui cả buổi vì có người nhớ. Năm mới, tớ chúc cậu cũng được quan tâm từ những chuyện nhỏ như thế. Cảm ơn cậu vì một năm vừa qua nhé!",
+  "Tớ chúc cậu năm nay gặp những người dễ làm việc cùng. Chỗ nào chưa rõ thì cứ hỏi, có gì chưa ổn thì góp ý thẳng với nhau. Mong hết giờ rồi, cả nhóm vẫn muốn rủ nhau đi ăn một bữa thật vui.",
+  "Chúc cậu năm mới thu xếp được chuyến đi mình vẫn nhắc đến. Mong cậu có đủ thời gian ở lại nơi mình thích thêm một hôm, ăn lại món ngon vừa tìm ra rồi thong thả về nhà, trong túi vẫn còn dư.",
+  "Tết này, chúc cậu có thời gian nghỉ ngơi cho đã. Mong sau mấy ngày đi chúc Tết, cậu còn nguyên một ngày để ngủ dậy muộn, đọc nốt cuốn sách đang dở hoặc cứ nằm nghe nhạc mà chẳng phải vội đi đâu.",
+  "Năm mới, tớ mong cậu có dịp thử điều vẫn để dành “đến lúc rảnh”. Thích thì mình theo lâu dài, còn thử xong thấy chẳng hợp thì đi ăn, kể tớ nghe hôm ấy vui thế nào. Tớ chúc cậu một năm có nhiều chuyện hay để kể!",
+  "Chúc cậu năm nay có nhiều ngày bình thường mà vui. Sáng ra đường trời mát, trưa ăn được món ngon, chiều về kịp tránh cơn mưa. Tối mở điện thoại thấy tin nhắn của đứa bạn lâu ngày, hẹn mai cà phê."
 ];
 const cleanName = text => text.normalize("NFC").replace(/\s+/g, " ").trim();
 const suggestedIndex = (name, count) => [...name.toLowerCase()].reduce((n, ch) => (n * 31 + ch.codePointAt(0)) % count, 0);
@@ -135,7 +149,7 @@ function valid() {
 recipient.oninput = () => {
   const name = cleanName(recipient.value);
   if (!custom) {
-    const index = legacyCount + suggestedIndex(name, suggestions.length - legacyCount);
+    const index = firstLongWish + suggestedIndex(name, suggestions.length - firstLongWish);
     message.value = name ? suggestions[index] : general;
   }
   refresh();
@@ -143,7 +157,7 @@ recipient.oninput = () => {
 message.oninput = () => { custom = true; refresh(); };
 $("#another").onclick = () => {
   const index = suggestions.indexOf(message.value);
-  message.value = suggestions[index < 0 ? legacyCount : (index+1)%suggestions.length];
+  message.value = suggestions[index < 0 ? firstLongWish : (index+1)%suggestions.length];
   custom = false;
   refresh();
 };
