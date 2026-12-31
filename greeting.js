@@ -143,7 +143,19 @@ article:before,article:after{content:"";position:absolute;inset:0;background:#ff
 article:after{background:#fff6f6;transform:rotate(3deg)}
 @keyframes fan{from{transform:rotate(0)}}
 article h1,article h2{animation:appear .3s .18s backwards}
-article h2{animation-delay:.28s}
+article h2{position:relative;animation-delay:.28s;margin-bottom:16px}
+h2 svg{position:absolute;width:116px;height:14px;left:50%;bottom:-14px;transform:translateX(-50%);pointer-events:none}
+h2 path{stroke-dasharray:1;animation:sign .95s .42s ease-out backwards}
+@keyframes sign{from{stroke-dashoffset:1}}
+.wish-lights{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.wish-lights svg{position:absolute;overflow:visible;animation:riseLight 3.9s ease-in-out both}
+@keyframes riseLight{
+  from{opacity:0;transform:translate(-50%,0) scale(.54) rotate(-8deg)}
+  16%{opacity:1}
+  42%{transform:translate(calc(-50% + var(--drift)),var(--rise)) scale(1) rotate(5deg)}
+  68%{opacity:1}
+  to{opacity:0;transform:translate(-50%,calc(-100% - var(--altitude))) scale(.62) rotate(-5deg)}
+}
 section{position:relative;display:flex;align-items:center;background:linear-gradient(115deg,#fff,#fff7f5);border-radius:16px;box-shadow:0 12px 42px #4c0d2529;outline:1px dashed #d5869299;outline-offset:-13px;padding:32px 5% 32px 2%;min-height:min(48vh,435px);color:#502335;text-align:center}
 .corner{position:absolute;top:0;right:0;width:40px!important;height:40px!important}
 .corner.bottom{inset:auto auto 0 0;transform:rotate(180deg)}
@@ -160,7 +172,14 @@ section{position:relative;display:flex;align-items:center;background:linear-grad
 #gift.revealed .balloons{animation:lift .38s ease-out both}
 @keyframes lift{55%{transform:translateY(-26px) rotate(6deg)}to{transform:translateY(-14px) rotate(-4deg)}}
 #gift{position:relative;display:block;width:29%;flex:none;padding:0;border:0;background:transparent;color:#a21c40;border-radius:16px}
-#gift>svg{width:100%;display:block;overflow:visible}
+#gift>svg{width:100%;display:block;overflow:visible;transform-origin:50% 0;transition:scale .32s ease}
+.complete #gift>svg{scale:.78}
+.gift-hint{display:none;position:absolute;bottom:0;left:50%;translate:-50% 0;white-space:nowrap;
+  padding:4px 12px;border-radius:30px;background:#fff2df;border:1px solid #db9149;color:#93263d;font:600 14px Lora,serif}
+.gift-hint:before{content:"✦";margin-right:5px;color:#b85a1a}
+.complete #fortune[hidden]+.gift-hint{display:block;animation:appear .35s .12s backwards}
+#gift:hover .gift-hint,#gift:focus-visible .gift-hint{background:#ffdeb7}
+@media(max-height:680px){.gift-hint{font-size:12px;padding:3px 9px}}
 #gift:focus-visible{outline:2px solid currentColor;outline-offset:3px}
 #gift .glints{transform-origin:112px 185px;animation:sparkle 2.4s ease-in-out infinite}
 #gift:hover .glints{animation-duration:1s}
@@ -231,6 +250,21 @@ p{font:clamp(16px,1.5vw,19px)/1.6 Lora,serif;white-space:pre-line;margin:0}
   <g id="yellow"><use href="#bloom" fill="url(#mai)" stroke="#ee9514"/></g>
   <g id="pink"><use href="#bloom" fill="url(#dao)" stroke="#ed5470"/></g>
   <path id="spark" fill="#ffedac" d="M0-24Q2-2 19 0Q2 2 0 24Q-2 2-19 0Q-2-2 0-24"/>
+  <radialGradient id="lamp-glow"><stop stop-color="#ffae37" stop-opacity=".8"/><stop offset="1" stop-color="#ff7524" stop-opacity="0"/></radialGradient>
+  <radialGradient id="lamp-paper" cx=".5" cy=".78" r=".84">
+    <stop stop-color="#fff9ac"/><stop offset=".4" stop-color="#ffac39"/><stop offset=".83" stop-color="#f14831"/><stop offset="1" stop-color="#b3193d"/>
+  </radialGradient>
+  <g id="wish-light">
+    <circle cy="10" r="68" fill="url(#lamp-glow)"/>
+    <path d="M-23 -24Q0 -34 23 -24Q28 -8 16 24Q0 30 -16 24Q-28 -8 -23 -24Z" fill="url(#lamp-paper)" stroke="#ffab55"/>
+    <path d="M-23 -24Q0 -15 23 -24M-13 -21L-8 25M13 -21L8 25M-18 17Q0 22 18 17" fill="none" stroke="#ffe897" opacity=".7"/>
+    <use href="#yellow" transform="translate(0 -3) scale(.4)"/>
+    <ellipse cy="24" rx="16" ry="3.6" fill="#fff4aa" stroke="#ff933b"/>
+    <path d="M0 26Q-9 24 0 11Q7 23 0 26" fill="#fffbd3"/>
+    <use href="#spark" transform="translate(-18 38) scale(.19)"/>
+    <use href="#spark" transform="translate(12 50) scale(.12)"/>
+    <circle cx="6" cy="34" r="1.6" fill="#ffda65"/>
+  </g>
   <g id="sunray">
     <use href="#spark" transform="translate(0 -39) scale(.28)"/>
     <circle cx="14" cy="-26" r="1.5" fill="#ffe8a9"/>
@@ -242,6 +276,7 @@ p{font:clamp(16px,1.5vw,19px)/1.6 Lora,serif;white-space:pre-line;margin:0}
 <div class="dial" hidden aria-hidden="true"><canvas></canvas><div class="right"></div><div class="left"></div><i></i></div>
 <div class="letters" aria-hidden="true"></div>
 <div class="petals" aria-hidden="true"></div>
+<div class="wish-lights" aria-hidden="true"></div>
 <div class="garden" aria-hidden="true" style="position:absolute;inset:0;pointer-events:none"></div>
 <div class="confetti" aria-hidden="true"></div>
 <div class="flock" aria-hidden="true"></div>
@@ -326,7 +361,7 @@ p{font:clamp(16px,1.5vw,19px)/1.6 Lora,serif;white-space:pre-line;margin:0}
   <use href="#glint" transform="translate(57 290) scale(.58)"/>
 </g>
 </svg>
-<span id="fortune" hidden role="status"></span>
+<span id="fortune" hidden role="status"></span><span class="gift-hint" aria-hidden="true">Mở quà</span>
 </button>
 ${["pink","yellow"].map((color,i)=>`<svg class="corner ${i?"bottom":""}" viewBox="0 0 40 40" aria-hidden="true">
   <g class="sprig">
@@ -337,7 +372,9 @@ ${["pink","yellow"].map((color,i)=>`<svg class="corner ${i?"bottom":""}" viewBox
     <g><use href="#pink" transform="translate(-39 11) scale(.29)"/><use href="#yellow" transform="translate(27 64) scale(.28)"/></g>
   </g>
   <use href="#${color}" transform="translate(24 16) scale(.62)"/></svg>`).join("")}
-<div class="message"><main tabindex="0"><h1>Happy New Year</h1><h2></h2><p><span id="ink"></span><span id="rest" aria-hidden="true"></span></p></main></div>
+<div class="message"><main tabindex="0"><h1>Happy New Year</h1><h2><span></span>
+<svg viewBox="0 0 116 14" aria-hidden="true"><path pathLength="1" d="M2 9Q33 4 58 10C36 -3 60 -2 58 6C65 -5 75 3 58 10Q81 5 114 9" fill="none" stroke="#d45563" stroke-width="1.45" stroke-linecap="round"/></svg></h2>
+<p><span id="ink"></span><span id="rest" aria-hidden="true"></span></p></main></div>
 </section></article>
 <nav><button id="skip">Bỏ qua</button><button id="again" hidden>↻ Xem lại</button><button id="more" hidden></button></nav>
 </dialog>`;
@@ -348,6 +385,32 @@ ${["pink","yellow"].map((color,i)=>`<svg class="corner ${i?"bottom":""}" viewBox
   address.textContent=name || "Gửi cậu";
   const blessingsInBox=["Bình an","Như ý","May mắn","An khang","Hạnh phúc","Vạn sự tốt lành"];
   let blessing=Math.floor(Math.random()*blessingsInBox.length),giftTimer;
+  const lights=get(".wish-lights");
+  function releaseLights(){
+    // Rise behind the page, using the side margins on short landscape screens.
+    const page=paper.getBoundingClientRect();
+    const sides=page.top<106 && page.left>45;
+    const count=lean?3:sides?4:compact?5:7;
+    for(let i=0;i<count;i++){
+      const lamp=document.createElementNS("http://www.w3.org/2000/svg","svg");
+      lamp.setAttribute("viewBox","-26 -30 52 60");
+      lamp.innerHTML='<use href="#wish-light"/>';
+      const side=i%2?1:-1;
+      const size=Math.min(60,w*.105,h*.078)*(i%3===0?1:.65);
+      const inset=page.left*(i<2?.46:.70);
+      const x=sides?(i%2?w-inset:inset):w*(.5+side*.82*Math.ceil(i/2)/count);
+      const y=sides?h*(i<2?.58:.84):page.top+10;
+      const target=sides?h*(i<2?.19:.43):Math.max(52,page.top*(.30+.075*(i%4))-size*.4);
+      lamp.style.width=size+"px";
+      lamp.style.left=x+"px";lamp.style.top=y+"px";
+      lamp.style.setProperty("--rise",target-y+"px");
+      lamp.style.setProperty("--altitude",y+"px");
+      lamp.style.setProperty("--drift",side*Math.min(w*.035,sides?5:26)+"px");
+      lamp.style.animationDelay=i*105+"ms";
+      lamp.onanimationend=()=>lamp.remove();
+      lights.append(lamp);
+    }
+  }
   function resetGift(){
     clearTimeout(giftTimer);
     gift.classList.remove("revealed");
@@ -356,10 +419,12 @@ ${["pink","yellow"].map((color,i)=>`<svg class="corner ${i?"bottom":""}" viewBox
   }
   gift.onclick=()=>{
     resetGift();
+    lights.replaceChildren();
     fortune.textContent=blessingsInBox[blessing++%blessingsInBox.length];
     fortune.hidden=false;
     if(!still && !reducedMotion.matches && gift.animate){
       gift.classList.add("revealed");
+      releaseLights();
       fortune.animate([{opacity:0,transform:"translate(-50%,8px) scale(.8)"},
         {opacity:1,transform:"translate(-50%,0) scale(1)"}],{duration:260,easing:"ease-out"});
       const count=lean?4:10;
@@ -467,7 +532,7 @@ ${["pink","yellow"].map((color,i)=>`<svg class="corner ${i?"bottom":""}" viewBox
   });
   const rain=get(".rain"), layered=compact && !!rain.animate;
   const dial=get(".dial"), letters=get(".letters");
-  get("h2").textContent="Gửi " + (name || "cậu") + ",";
+  get("h2 span").textContent="Gửi " + (name || "cậu") + ",";
   get("#more").textContent=action;
   const chars=typeof Intl.Segmenter==="function" ?
     Array.from(new Intl.Segmenter("vi").segment(text), x=>x.segment) : Array.from(text);
@@ -856,7 +921,7 @@ ${["pink","yellow"].map((color,i)=>`<svg class="corner ${i?"bottom":""}" viewBox
     word=null;clearLetters();
     startRain();
     flock.replaceChildren();
-    petals.replaceChildren();confetti.replaceChildren();garden.replaceChildren();
+    petals.replaceChildren();confetti.replaceChildren();garden.replaceChildren();lights.replaceChildren();
     ctx.clearRect(0,0,w,h);
     paper.hidden=mail.hidden=get("#again").hidden=get("#more").hidden=true;
     skip.hidden=false;skip.textContent="Bỏ qua";skip.focus();
