@@ -624,7 +624,7 @@ function buildSky(){
   background.width=w;background.height=h;
   nightLights();
   if(!still)secrets.start(w,h,moon,show);
-  art.decorate(bg,w,h,horizon,{lean,still,show});
+  art.decorate(bg,w,h,horizon,{lean,still,show,headingTop});
   if(layered){
     floatLights();
     if(lean && show)ambient=Array.from(lights.children);

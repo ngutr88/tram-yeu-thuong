@@ -67,6 +67,94 @@ function createNightArt(sky,lights,surprises,playEffect,bloom,tapSky){
     }
   }
 
+  // Paint the wood, buds and flowers once. Only the small canvases move.
+  function paintMai(pen){
+    function fill(d,color){pen.fillStyle=color;pen.fill(new Path2D(d));}
+    fill("M-6 196Q26 158 64 150L92 122Q119 119 150 89L178 83Q205 51 259 39Q211 54 182 87L152 95Q123 126 97 130L70 160Q32 174 -6 216Z","#461e36");
+    fill("M0 193L32 166L64 150L92 122L122 112L150 89L178 83Q205 51 259 39Q216 51 181 86L151 92L124 115L94 126L66 155L35 168Z","#d67b52");
+    fill("M29 175Q54 139 46 104L64 65L50 105Q59 139 37 174M95 128Q138 130 160 143L215 130L160 139Q127 123 102 123M145 97L137 65L154 20L141 65L151 94M199 68L231 72L273 60L231 69L202 65","#965044");
+    for(const [x,y,a,s] of [[48,115,-2,1],[48,104,-.8,.8],[79,142,.7,.9],[139,69,-2,.8],[161,141,-.5,.85],[193,72,-1.35,.9],[230,69,.8,.65],[62,76,-1.4,.7]]){
+      pen.save();pen.translate(x,y);pen.rotate(a);pen.scale(s,s);
+      fill("M0 0Q8 -17 32 -8Q17 6 0 0","#658777");
+      fill("M0 0Q8 -17 32 -8Q16 -10 0 0","#b5bb71");
+      pen.restore();
+    }
+    for(const [x,y,a] of [[64,65,.6],[154,21,.4],[215,130,1.3],[258,39,1.1],[272,60,1],[109,118,-.2]]){
+      pen.save();pen.translate(x,y);pen.rotate(a);
+      fill("M0 4C-10 -2 -5 -13 0 -13S9 -3 0 4","#ffac32");
+      fill("M0 3Q-6 -2 -5 -10L0 -5L5 -10Q6 -2 0 3","#b35832");
+      pen.restore();
+    }
+    const silk=pen.createLinearGradient(0,0,0,-23);
+    silk.addColorStop(0,"#df551c");silk.addColorStop(.54,"#ffbb26");silk.addColorStop(1,"#fff3a7");
+    const petal=new Path2D("M0 1C-16 -8 -12 -26 0 -22C13 -26 16 -8 0 1");
+    for(const [x,y,size,angle] of [[19,177,23,.3],[49,120,18,.7],[53,86,13,.5],[73,151,14,.6],[93,125,24,.1],[138,66,17,.5],[154,93,13,.6],[162,141,20,.2],[190,132,10,.7],[202,65,19,.8],[234,48,12,.2],[242,67,9,.4]]){
+      pen.save();pen.translate(x,y);pen.scale(size/22,size/22);pen.rotate(angle);
+      const halo=pen.createRadialGradient(0,0,5,0,0,38);
+      halo.addColorStop(0,"#ff971196");halo.addColorStop(1,"#ff850000");
+      pen.fillStyle=halo;pen.fillRect(-38,-38,76,76);
+      for(let i=0;i<5;i++){
+        pen.rotate(tau/5);
+        pen.fillStyle=silk;pen.fill(petal);
+        pen.strokeStyle="#ffe58a";pen.lineWidth=.75;pen.stroke(petal);
+        fill("M0 0L-3 -14L0 -5L3 -16Z","#e77f2280");
+      }
+      for(let i=0;i<10;i++){
+        pen.rotate(tau/10);
+        const length=i%2?7:10;
+        pen.fillStyle="#b34a22";pen.fillRect(-.45,0,.9,length);
+        pen.fillStyle="#fff7cc";pen.beginPath();pen.arc(0,length,1.25,0,tau);pen.fill();
+      }
+      pen.restore();
+    }
+  }
+
+  function maiBranches(still,headingTop){
+    const narrow=w<900;
+    // Reserve room for the year while the title font and entry animation settle.
+    const width=narrow?Math.min(w*.32,156,(h-480)*.5,(headingTop-92)/.75):Math.min((w-540)*.43,h*.39,360);
+    if(width<64)return;
+    const height=width*.75;
+    const moving=!still && !!sky.animate;
+    const ratio=Math.min(2,devicePixelRatio);
+    for(const right of [true,false]){
+      const top=right?(narrow?74:h*.29):h*.74-height;
+      if(!right && narrow)continue;
+      const branch=document.createElement("canvas");
+      branch.className="mai-branch";
+      branch.width=Math.round(width*ratio);branch.height=Math.round(height*ratio);
+      branch.style.cssText=`z-index:1;width:${width}px;height:${height}px;top:${top}px;${right?"right":"left"}:0;transform-origin:${right?"100% 10%":"0 90%"}`;
+      const pen=branch.getContext("2d");
+      if(right){pen.translate(branch.width,branch.height);pen.rotate(Math.PI);}
+      pen.scale(branch.width/288,branch.height/216);
+      paintMai(pen);
+      lights.append(branch);
+      if(!moving)continue;
+      branch.animate([{transform:"rotate(-1.2deg)"},{transform:"rotate(1.5deg)"}],
+        {duration:right?4200:5100,iterations:Infinity,direction:"alternate",easing:"ease-in-out"});
+      const count=lean?3:narrow?5:7;
+      for(let i=0;i<count;i++){
+        const petal=document.createElement("span");
+        petal.className="mai-petal";
+        const u=(i*.38+.24)%.72+.14, size=Math.max(4,width*(.025+.009*(i%3)));
+        const x=width*u, y=top+height*(right?u:1-u);
+        petal.style.cssText=`position:absolute;${right?"right":"left"}:${x}px;top:${y}px;width:${size}px;height:${size*1.35}px;border-radius:80% 45% 75% 35%;background:linear-gradient(135deg,#fff6ab,#ffae22 65%,#f06a24)`;
+        lights.append(petal);
+        const fall=Math.min(water-y,narrow?headingTop-y+104:h*.39);
+        const duration=5200+i*410;
+        const frames=Array.from({length:21},(_,j)=>{
+          const t=j/20, phase=t*tau*(1.2+i*.13);
+          const drift=narrow?-u*(1-(1-t)**2):.13*t;
+          const dx=(right?-1:1)*width*(.12*Math.sin(phase)+drift);
+          const dy=fall*(.62*t+.38*t*t)+4*Math.sin(phase*2);
+          return {transform:`translate(${dx}px,${dy}px) rotate(${phase*1.6}rad) scaleX(${.15+.85*Math.abs(Math.cos(phase))})`,
+            opacity:Math.min(.95,t*9,(1-t)*4)};
+        });
+        petal.animate(frames,{duration,delay:-duration*((i+.3)/count),iterations:Infinity});
+      }
+    }
+  }
+
   // A small floating lotus with a candle, folded paper petals and broken light on the water.
   const lotus=document.createElementNS("http://www.w3.org/2000/svg","svg");
   lotus.setAttribute("viewBox","0 0 100 90");
@@ -229,6 +317,7 @@ function createNightArt(sky,lights,surprises,playEffect,bloom,tapSky){
       show=options.show && !options.still && !!sky.animate;
       sky.classList.toggle("drawing",show && document.documentElement.scrollHeight<=h);
       aurora(bg,options.still || !sky.animate);
+      if(!options.show && h>=480)maiBranches(options.still,options.headingTop);
       if(options.still || !sky.animate || h<480)return;
       const size=Math.min(68,w*.13);
       const positions=show || w<700?[.085,.915]:[.06,.22,.75,.91];
