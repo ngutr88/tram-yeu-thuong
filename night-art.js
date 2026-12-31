@@ -98,17 +98,35 @@ function createNightArt(sky,lights,surprises,playEffect,bloom,tapSky){
         spark.width=spark.height=48;
         spark.style.cssText=`width:${24*unit}px;height:${24*unit}px;left:${(point.x/2-12)*unit}px;top:${(point.y/2-12)*unit}px`;
         const glow=spark.getContext("2d");
-        const r=(i+j)%3===0?7:4;
+        const bright=(i+j)%3===0;
+        const r=bright?7:4;
         glow.translate(24,24);glow.scale(2*r,2*r);
         glow.fillStyle="#fffce0";glow.shadowColor="#ffab39";glow.shadowBlur=10;glow.fill(star);
         group.append(spark);
         const dx=(x<38?-1:1)*(8+(i+j)%3*5)*unit;
         const dy=-(20+(i*3+j*7)%19)*unit;
+        const drift={duration:1450,delay:fade+200+j*70,easing:"ease-in-out",fill:"both"};
         lastSpark=spark.animate([
           {opacity:1,transform:"translate(0,0) scale(1)"},
           {opacity:.88,offset:.36},
           {opacity:0,transform:`translate(${dx}px,${dy}px) scale(.25)`}
-        ],{duration:1450,delay:fade+200+j*70,easing:"ease-in-out",fill:"forwards"});
+        ],drift);
+        // Only the six brightest stars leave short glints on the water.
+        if(bright){
+          const glint=document.createElement("span");
+          const level=(1-point.y/canvas.height)*depth;
+          const height=Math.max(4,6*unit);
+          const drop=-dy*depth/(canvas.height*unit);
+          glint.style.cssText=`position:absolute;left:calc(${group.style.left} + ${spark.style.left});
+            top:${level-height/2}px;width:${spark.style.width};height:${height}px;
+            background:radial-gradient(ellipse closest-side,#fff5ce 16%,#ffc36699 50%,transparent)`;
+          reflection.append(glint);
+          glint.animate([
+            {opacity:0,transform:"translate(0,0) scale(1)"},
+            {opacity:.34,offset:.26},
+            {opacity:0,transform:`translate(${dx}px,${drop}px) scale(.75)`}
+          ],drift);
+        }
       }
     }
     lights.append(reflection,year);
