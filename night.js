@@ -97,7 +97,29 @@ function cancelPreparation(){
   if(prepIdle!==undefined)window.cancelIdleCallback?.(prepIdle);
   prepTimer=prepIdle=undefined;
 }
+const skyMenu=$("#sky-menu");
+function closeSkyMenu(){
+  skyMenu.open=false;
+  skyMenu.querySelector("summary").focus({preventScroll:true});
+}
+function dismissSkyMenu(event){
+  if(skyMenu.open && !skyMenu.contains(event.target))skyMenu.open=false;
+}
+document.addEventListener("pointerdown",dismissSkyMenu);
+document.addEventListener("focusin",dismissSkyMenu);
+skyMenu.addEventListener("keydown",event=>{
+  if(event.key==="Escape" && skyMenu.open){
+    event.preventDefault();
+    closeSkyMenu();
+  }
+});
+// Restore focus before a dialog captures the element to return to.
+skyMenu.addEventListener("click",event=>{
+  if(event.target.closest("button"))closeSkyMenu();
+},true);
 function stageControls(staged){
+  skyMenu.open=false;
+  skyMenu.hidden=scene!=="show";
   document.documentElement.toggleAttribute("data-staged",staged);
   $("header").hidden=!staged && scene==="letter";
   $("section").hidden=!staged && scene!=="show";

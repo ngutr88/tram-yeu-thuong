@@ -17,7 +17,7 @@ body>canvas,#lights{position:fixed;inset:0;width:100%;height:100%;touch-action:m
 #lights i{background:linear-gradient(#fffde1,#ffc054,transparent);width:2px;height:24px;border-radius:50%}
 .skyline{pointer-events:none;background:linear-gradient(#070821,#211239 54%,#74355e 84%,#21122e)}
 header,main,section{position:relative}
-header{display:flex;gap:8px;align-items:center;justify-content:flex-end;padding:clamp(15px,3vw,36px) 5vw;pointer-events:none}
+header{z-index:1;display:flex;gap:8px;align-items:center;justify-content:flex-end;padding:clamp(15px,3vw,36px) 5vw;pointer-events:none}
 header button{pointer-events:auto}
 button,input,select{font:inherit;color:inherit;border-radius:14px;border:1px solid #ffcce445;padding:14px;background:#1c132fcc}
 button,select{cursor:pointer}
@@ -44,7 +44,7 @@ form{
   border-radius:22px;border:1px solid #ffdfab;box-shadow:0 16px 44px #14021761
 }
 form:before{content:"";position:absolute;inset:6px;border:1px solid #d49f6e99;border-radius:16px;pointer-events:none}
-.seal{position:absolute;left:50%;top:0;transform:translate(-50%,-50%);width:46px;color:var(--seal);filter:drop-shadow(0 3px 3px #651c2938);pointer-events:none}
+form .seal{position:absolute;left:50%;top:0;transform:translate(-50%,-50%);width:46px;color:var(--seal);filter:drop-shadow(0 3px 3px #651c2938);pointer-events:none}
 @media(pointer:coarse),(max-width:700px){
   .skyline{transform:translateZ(0)}
 }
@@ -73,12 +73,12 @@ form:valid .love{transform:translateY(-4px);opacity:1}
 small{display:block;margin-top:16px;color:#ffe5ed;text-shadow:0 1px 5px #140018}
 main small{min-height:4.35em;line-height:1.45}
 #receipt-notice{max-width:452px;margin-inline:auto;text-wrap:balance;line-height:1.45;text-shadow:0 1px 4px #140018,0 0 8px #140018;animation:none}
-section{margin:auto auto 0;padding:0 12px 5vh;pointer-events:none;text-shadow:0 2px 9px #11031a}
-section button{pointer-events:auto}
-section p{display:grid;font-size:clamp(13px,1.5vw,16px)}
+/* Water starts at 84.4% of the viewport in buildSky(). */
+body>section{position:fixed;inset:auto 0 18dvh;padding:0 12px;pointer-events:none;text-shadow:0 2px 9px #11031a}
+section p{display:grid;margin:10px auto 0;font-size:clamp(13px,1.5vw,16px)}
 section p span{grid-area:1/1;align-self:center}
 h2{font:600 clamp(24px,4vw,46px) Lora,serif;overflow-wrap:anywhere;margin:0}
-@media(max-width:500px){form{padding:24px 18px 18px;grid-template-columns:1fr 116px;gap:14px 9px}input,select{padding:9px}header button{padding:10px 12px}input::placeholder{font-size:14px}section p{margin-bottom:14px}}
+@media(max-width:500px){form{padding:24px 18px 18px;grid-template-columns:1fr 116px;gap:14px 9px}input,select{padding:9px}header button{padding:10px 12px}input::placeholder{font-size:14px}}
 @media(max-width:365px){
   form{padding:22px 14px 16px;grid-template-columns:1fr 108px}
   #age{font-size:15px;padding-left:7px;padding-right:24px;background-position:right 7px center}
@@ -94,7 +94,7 @@ h2{font:600 clamp(24px,4vw,46px) Lora,serif;overflow-wrap:anywhere;margin:0}
 @media(min-width:320px) and (max-width:500px) and (max-height:675px){
   main{padding:6px 0}
   #dedication{margin:6px auto 24px}
-  .seal{width:36px}
+  form .seal{width:36px}
   .relationship:after{bottom:13px}
   h1{font-size:36px;margin:9px auto}
   main p,small{margin:8px auto;font-size:13px}
@@ -104,7 +104,7 @@ h2{font:600 clamp(24px,4vw,46px) Lora,serif;overflow-wrap:anywhere;margin:0}
 }
 main{pointer-events:none}
 main form,main h1,main p,main small{pointer-events:auto}
-@media(max-height:500px){section p{margin:4px 0}section button{padding:7px 16px}}
+@media(max-height:500px){section p{margin:4px 0 0}}
 
 #lucky{position:absolute;top:0;left:5vw;width:clamp(52px,8vw,108px);padding:0;border:0;background:none;color:#ffe1a3}
 .lantern{display:block;width:100%;max-height:22svh;transform-origin:50% 0;filter:drop-shadow(0 4px 14px #ff401b55)}
@@ -175,7 +175,7 @@ input:focus,select:focus{border-color:var(--seal);background-color:white}
   .relationship,.primary{grid-column:auto}
   .primary{padding:9px;align-self:end;height:42px;font-size:16px}
   .relationship:after{bottom:11px}
-  .seal{display:none}
+  form .seal{display:none}
   #dedication{margin:5px auto 10px}
   main small{min-height:2.9em;margin-top:5px}
   #receipt-notice{max-width:560px;height:auto}
@@ -198,7 +198,7 @@ input:focus,select:focus{border-color:var(--seal);background-color:white}
   #music i:last-child{animation-delay:-.39s}
   main>*,section>*{animation:enter .3s var(--ease) backwards}
   h1,section p{animation-delay:55ms}
-  main p,section div{animation-delay:110ms}
+  main p{animation-delay:110ms}
   form,small{animation-delay:165ms}
   button,.primary span,#motion svg{transition:transform .15s var(--ease)}
   button:active{transform:scale(.96)}
@@ -239,9 +239,31 @@ html[data-staged] :is(header,section) *{animation-play-state:paused!important}
 @keyframes sheen{0%{transform:translateX(-100%)}16%,100%{transform:translateX(100%)}}
 @keyframes sway{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
 
-.sky-actions{display:flex;justify-content:center;gap:6px;flex-wrap:wrap}
+#sky-menu{position:relative;pointer-events:auto}
+#sky-menu summary{
+  display:flex;align-items:center;justify-content:center;gap:7px;height:44px;padding:0 15px;
+  list-style:none;cursor:pointer;border-radius:24px;font-size:14px;font-weight:650;
+  background:linear-gradient(120deg,#ffedb8,var(--gold));color:#501e19
+}
+#sky-menu summary::-webkit-details-marker{display:none}
+#sky-menu summary svg{width:20px;height:20px}
+#sky-menu[open] summary{background:var(--rose)}
+.sky-actions{
+  position:absolute;right:0;top:calc(100% + 9px);display:grid;grid-template-columns:repeat(2,1fr);
+  width:min(288px,90vw);padding:10px;gap:8px;border-radius:23px;background:#1c132ff7;
+  border:1px solid #ffd69866;box-shadow:0 8px 26px #10072180
+}
+.sky-actions button{padding:8px;min-height:44px}
+.sky-actions:has(#reply-open[hidden]) #wish-open{grid-column:1/-1}
+@media(max-width:540px){
+  #sky-menu summary{width:44px;padding:0}
+  #sky-menu summary span{display:none}
+}
+@media(max-width:460px){
+  header:has(#sky-menu:not([hidden])) #music{width:42px;padding:0}
+  header:has(#sky-menu:not([hidden])) #music-label{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+}
 #reply-open,#reply-send{background:linear-gradient(110deg,#ffe2b8,#ffacc3);color:#501631;font-weight:650}
-@media(max-width:390px){.sky-actions button{padding:11px 9px;font-size:13px}}
 #reply{width:min(410px,94vw);max-height:90dvh;padding:22px;border-radius:26px;border:1px solid #ffd69880;color:#fff6eb;text-align:center;background:radial-gradient(ellipse at top,#592442,transparent 65%),#1c1330}
 #reply::backdrop{background:#0d061ccd}
 #reply-close{position:absolute;right:9px;top:9px;font-size:20px;padding:6px 13px}
@@ -254,10 +276,6 @@ html[data-staged] :is(header,section) *{animation-play-state:paused!important}
 #reply-status:empty{margin:0}
 
 #wish-open,#wish-launch{background:linear-gradient(120deg,#ffedb8,#ffb068);color:#501e19;font-weight:650}
-@media(max-width:460px){
-  .sky-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-width:310px;margin:auto}
-  .sky-actions:has(#reply-open[hidden]) #wish-open{grid-column:1/-1}
-}
 #wish{width:min(410px,94vw);max-height:92dvh;border:1px solid #ffc37688;border-radius:26px;color:#ffefd4;background:radial-gradient(ellipse at top,#782d33,transparent 62%),#201330;padding:14px 20px 22px;text-align:center}
 #wish::backdrop{background:#09061bc9}
 #wish-close{position:absolute;top:10px;right:10px;padding:7px 14px;font-size:20px}

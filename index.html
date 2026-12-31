@@ -9,7 +9,7 @@
 function openLegacy(){if (/(?:^#|&)(?:gui|mau)=/.test(location.hash)) location.replace("tao-thiep.html"+location.hash);}
 openLegacy();addEventListener("hashchange",openLegacy);
 </script>
-<link rel="stylesheet" href="night.css?v=41">
+<link rel="stylesheet" href="night.css?v=42">
 <script defer src="playlist.js?v=18"></script>
 <script defer src="swallows.js?v=32"></script>
 <script defer src="receipts.js?v=35"></script>
@@ -20,7 +20,7 @@ openLegacy();addEventListener("hashchange",openLegacy);
 <script defer src="surprises.js?v=27"></script>
 <script defer src="secrets.js?v=31"></script>
 <script defer src="night-art.js?v=43"></script>
-<script defer src="night.js?v=48"></script>
+<script defer src="night.js?v=49"></script>
 </head>
 <body>
 <canvas class="skyline" aria-hidden="true"></canvas>
@@ -71,6 +71,20 @@ openLegacy();addEventListener("hashchange",openLegacy);
     <span class="meter" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
     <span id="music-label">Bật nhạc</span>
   </button>
+  <details id="sky-menu" hidden>
+    <summary aria-label="Menu đêm giao thừa" title="Điều ước, hồi âm và thư">
+      <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <path d="M4 6h16M4 12h16M4 18h16"/>
+      </svg>
+      <span>Menu</span>
+    </summary>
+    <div class="sky-actions">
+      <button id="wish-open" aria-haspopup="dialog">✦ Điều ước</button>
+      <button id="reply-open" aria-haspopup="dialog" hidden>♡ Hồi âm</button>
+      <button id="read">Đọc lại thư</button>
+      <button id="back">Về đầu</button>
+    </div>
+  </details>
 </header>
 <main>
 <div class="year"><span aria-hidden="true">✦</span> <strong style="letter-spacing:.09em;white-space:nowrap">Trạm Tết 2027</strong> <span aria-hidden="true">✦</span></div>
@@ -123,7 +137,6 @@ openLegacy();addEventListener("hashchange",openLegacy);
 <section hidden>
 <h2></h2>
 <p>Chạm bắn pháo hoa · Kéo vẽ sao · Giữ để ước</p>
-<div class="sky-actions"><button id="wish-open">✦ Điều ước</button><button id="reply-open" hidden>♡ Hồi âm</button><button id="read">Đọc lại thư</button> <button id="back">Về đầu</button></div>
 </section>
 <dialog id="packet" aria-labelledby="luck-title" aria-describedby="luck-text">
   <div class="shower" aria-hidden="true"></div>
