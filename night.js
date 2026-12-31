@@ -112,6 +112,7 @@ function prepareShow(){
   },500);
 }
 function setScene(next){
+  if(next!=="show")clearWish();
   const reuse=next==="show" && prepared && w===innerWidth && h===innerHeight && !still;
   cancelPreparation();
   reading=false;
@@ -626,7 +627,12 @@ function resize(){
   secrets.reset();
   art.reset();
   for(const shell of shells)for(const animation of shell.animations)animation.cancel();
-  lights.replaceChildren();shells.length=0;
+  // The mobile keyboard may resize the sky just after launch.
+  const flying=lights.querySelector(".wish-flight");
+  if(!flying)lights.replaceChildren();
+  else for(const child of Array.from(lights.children))if(child!==flying)child.remove();
+  if(still && flying)for(const animation of flying.getAnimations())animation.finish();
+  shells.length=0;
   if(scene==="letter"){
     stageControls(false);
     if(reading)prepareShow();
@@ -653,7 +659,7 @@ function buildSky(){
   art.decorate(bg,w,h,horizon,{lean,still,show,headingTop});
   if(layered){
     floatLights();
-    if(lean && !lowPower && show)ambient=Array.from(lights.children);
+    if(lean && !lowPower && show)ambient=Array.from(lights.children).filter(el=>!el.classList.contains("wish-flight"));
     startFireworks();
     if(lean && !sharedSurface && show)document.fonts.ready.then(()=>{
       if(lean && scene!=="home")surprises.prepareWish();
@@ -960,3 +966,48 @@ replySend.onclick=async()=>{
     replySend.disabled=replyText.disabled=false;
   }
 };
+
+const wishDialog=$("#wish"),wishText=$("#wish-text"),launchWish=$("#wish-launch");
+let wishSeal=art.blessings[0],wishTimer;
+function previewWish(word){
+  wishSeal=word;
+  $("#wish-preview").replaceChildren(art.paintLamp(word));
+  for(const button of $("#wish-seals").children)
+    button.setAttribute("aria-pressed",String(button.textContent===word));
+}
+for(const word of art.blessings){
+  const button=document.createElement("button");
+  button.textContent=word;
+  button.onclick=()=>previewWish(word);
+  $("#wish-seals").append(button);
+}
+function updateWish(){
+  $("#wish-count").textContent=wishText.value.length+"/100";
+  launchWish.disabled=!wishText.value.trim();
+}
+function clearWish(){
+  clearTimeout(wishTimer);
+  $("#wish-status").textContent="";
+  $(".wish-flight")?.remove();
+  wishText.value="";
+  wishSeal=art.blessings[0];
+  updateWish();
+}
+$("#wish-open").onclick=()=>{
+  previewWish(wishSeal);
+  updateWish();
+  wishDialog.showModal();
+};
+$("#wish-close").onclick=()=>wishDialog.close();
+wishText.oninput=updateWish;
+launchWish.onclick=()=>{
+  const message=wishText.value.trim().replace(/\s+/g," ");
+  if(!message || !wishDialog.open || scene!=="show")return;
+  const seal=wishSeal;
+  wishDialog.close();
+  clearWish();
+  art.wishLamp(seal,message,still);
+  $("#wish-status").textContent="Đã thả đèn "+seal+". Chúc điều ước của bạn thành hiện thực!";
+  wishTimer=setTimeout(()=>$("#wish-status").textContent="",8000);
+};
+window.addEventListener("pagehide",clearWish);

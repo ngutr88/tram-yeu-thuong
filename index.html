@@ -9,7 +9,7 @@
 function openLegacy(){if (/(?:^#|&)(?:gui|mau)=/.test(location.hash)) location.replace("tao-thiep.html"+location.hash);}
 openLegacy();addEventListener("hashchange",openLegacy);
 </script>
-<link rel="stylesheet" href="night.css?v=38">
+<link rel="stylesheet" href="night.css?v=39">
 <script defer src="playlist.js?v=18"></script>
 <script defer src="swallows.js?v=32"></script>
 <script defer src="receipts.js?v=35"></script>
@@ -19,8 +19,8 @@ openLegacy();addEventListener("hashchange",openLegacy);
 <script defer src="wishes.js?v=4"></script>
 <script defer src="surprises.js?v=27"></script>
 <script defer src="secrets.js?v=31"></script>
-<script defer src="night-art.js?v=42"></script>
-<script defer src="night.js?v=44"></script>
+<script defer src="night-art.js?v=43"></script>
+<script defer src="night.js?v=45"></script>
 </head>
 <body>
 <canvas class="skyline" aria-hidden="true"></canvas>
@@ -96,7 +96,7 @@ openLegacy();addEventListener("hashchange",openLegacy);
 <section hidden>
 <h2></h2>
 <p>Chạm bắn pháo hoa · Kéo vẽ sao · Giữ để ước</p>
-<div class="sky-actions"><button id="reply-open" hidden>♡ Hồi âm</button><button id="read">Đọc lại thư</button> <button id="back">Về đầu</button></div>
+<div class="sky-actions"><button id="wish-open">✦ Điều ước</button><button id="reply-open" hidden>♡ Hồi âm</button><button id="read">Đọc lại thư</button> <button id="back">Về đầu</button></div>
 </section>
 <dialog id="packet" aria-labelledby="luck-title" aria-describedby="luck-text">
   <div class="shower" aria-hidden="true"></div>
@@ -124,6 +124,21 @@ openLegacy();addEventListener("hashchange",openLegacy);
   </div>
   <p role="status" id="reply-status"></p>
 </dialog>
+<dialog id="wish" aria-labelledby="wish-title">
+  <button id="wish-close" aria-label="Đóng">×</button>
+  <div id="wish-preview" aria-hidden="true"></div>
+  <h2 id="wish-title">Điều ước đầu năm</h2>
+  <p>Bạn mong điều gì khi mùa xuân này gõ cửa?</p>
+  <fieldset><legend>Chọn chữ trên đèn</legend>
+    <div id="wish-seals"></div>
+  </fieldset>
+  <label for="wish-text">Điều mình mong trong năm 2027</label>
+  <textarea id="wish-text" rows="3" maxlength="100" autocomplete="off" spellcheck="false" placeholder="Mong cả nhà luôn khỏe mạnh…" aria-describedby="wish-note"></textarea>
+  <div id="wish-count">0/100</div>
+  <small id="wish-note">Lời ước hiện trên màn hình vài giây. Trang không lưu hay gửi lời ước cho Tuấn.</small>
+  <button id="wish-launch" disabled>Thả đèn trời</button>
+</dialog>
+<div id="wish-status" role="status"></div>
 <audio preload="auto"></audio>
 </body>
 </html>

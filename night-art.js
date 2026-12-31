@@ -449,6 +449,29 @@ function createNightArt(sky,lights,surprises,playEffect,bloom,tapSky){
     }
     return sheet;
   }
+  function wishLamp(word,text,still){
+    const active=lights.querySelectorAll(".river-lamp");
+    if(active.length>=(lean?2:5))active[0].remove();
+    const group=document.createElement("div");
+    group.className="river-lamp wish-flight";
+    group.setAttribute("aria-hidden","true");
+    const note=document.createElement("div");
+    note.textContent=text;
+    group.append(paintLamp(word),note);
+    lights.append(group);
+    const done=()=>group.remove();
+    if(still || !group.animate){
+      setTimeout(done,6000);
+    }else{
+      const flight=group.animate([
+        {transform:"translate(-50%,38dvh) scale(.7)",opacity:0},
+        {offset:.24,transform:"translate(-50%,3dvh)",opacity:1},
+        {offset:.7,transform:"translate(-48%,0)",opacity:1},
+        {transform:"translate(-52%,-65dvh) scale(.6)",opacity:0}
+      ],{duration:7800,easing:"ease-in-out",fill:"forwards"});
+      flight.onfinish=flight.oncancel=done;
+    }
+  }
   function releaseLamp(x,y,drift){
     if(lights.querySelectorAll(".river-lamp").length>=(lean?2:5))return;
     const word=blessings[lampIndex++%blessings.length];
@@ -585,7 +608,7 @@ function createNightArt(sky,lights,surprises,playEffect,bloom,tapSky){
   sky.onclick=e=>{if(!window.PointerEvent || e.detail===0)tapSky(e);};
   sky.addEventListener("contextmenu",e=>{if(show)e.preventDefault();});
   return {
-    point,release,lotus,flowers,sparkle,prepareYear,welcomeYear,
+    blessings,paintLamp,wishLamp,point,release,lotus,flowers,sparkle,prepareYear,welcomeYear,
     finale:i=>patterns[Math.abs(i)%patterns.length],
     randomShape:()=>Math.random()<.54?"round":patterns[Math.floor(Math.random()*patterns.length)],
     reset(){
