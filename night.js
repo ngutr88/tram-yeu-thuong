@@ -122,14 +122,13 @@ function setScene(next){
   }else{
     resize();
   }
-  if(next==="show" && !still)art.welcomeGoat();
+  if(next==="show" && !still)art.welcomeYear();
   if(next==="show" && music.paused)playPop(1,1,0);
   if(next==="show")recordReceipt?.(3);
   if(next==="home")recordReceipt=undefined;
 }
 function letter(){
   setScene("letter");
-  if(!still)art.prepareGoat();
   function revealSky(){
     if(!prepared || still)return false;
     setScene("show");

@@ -7,125 +7,58 @@ function createNightArt(sky,lights,surprises,playEffect,bloom,tapSky){
   let w,h,water,lean,show,stroke,pressed;
   const flowers=[];
 
-  // Load during the letter, so the first frame already has the goat and its cloud.
-  let goatImage;
-  function prepareGoat(){
-    if(!goatImage){
-      goatImage=new Image();
-      goatImage.alt="";
-      goatImage.decoding="async";
-      goatImage.src="assets/de-dinh-mui.webp";
-    }
-    return goatImage;
-  }
-  // Use coordinates from the 512px texture. Overlap at the nape and rump
-  // keeps the joints covered while the head and tail turn on separate axes.
-  function poseGoat(goat,image,duration){
-    const pose=document.createElement("div");
-    pose.style.cssText="position:absolute;width:60%;aspect-ratio:1;left:23%;top:2%;perspective:600px";
-    const pct=n=>100*n/512+"%";
-    function part(name,outline,x,y){
-      const layer=name==="body"?image:image.cloneNode();
-      layer.className="goat-"+name;
-      layer.style.cssText="position:absolute;inset:0;width:100%;height:100%";
-      layer.style.clipPath="polygon("+outline.map(([u,v])=>pct(u)+" "+pct(v)).join(",")+")";
-      layer.style.transformOrigin=pct(x)+" "+pct(y);
-      pose.append(layer);
-      return layer;
-    }
-    part("body",[[0,187],[78,176],[78,0],[270,0],[270,114],[361,114],
-      [396,129],[408,151],[409,204],[512,204],[512,512],[0,512]],0,0);
-    const tail=part("tail",[[0,88],[78,88],[78,179],[63,195],[46,201],[0,198]],55,187);
-    const head=part("head",[[274,0],[512,0],[512,201],[412,201],[410,151],
-      [391,162],[363,155],[342,144],[328,128],[274,108]],364,122);
-    goat.lastElementChild.before(pose);
-    function turn(node,axis,poses){
-      node.animate(poses.map(([offset,degrees])=>({
-        offset,transform:`rotate3d(${axis},${degrees}deg)`,easing:"ease-in-out"
-      })),{duration});
-    }
-    // Let the chin settle after the nod. Two brief tail flicks, with rests.
-    turn(head,"-.32,0,1",[[0,0],[.32,-1.6],[.425,6.8],[.535,-1.1],[.62,.6],[.75,-.7],[1,0]]);
-    turn(tail,".88,-.3,.54",[[0,0],[.15,0],[.2,16],[.26,-10],[.31,8],[.37,0],
-      [.61,0],[.67,-13],[.73,16],[.79,-5],[.84,0],[1,0]]);
-  }
-  function welcomeGoat(){
+  // The opening burst gives way to four constellations. Paint each numeral
+  // just once and let the browser handle the staggered rise and fade.
+  function welcomeYear(){
     if(!show)return;
-    // Wrapped names on short screens can occupy most of the lower half.
-    const ceiling=h<520?60:76;
-    const floor=h<520 || w<365?document.querySelector("body>section h2").getBoundingClientRect().top-12:h*.7;
-    const size=Math.min(250,w*.46,h*.35,(floor-ceiling)*.95);
-    if(size<64)return;
-    const goat=document.createElement("div");
-    goat.className="spring-goat";
-    goat.setAttribute("aria-hidden","true");
-    goat.style.cssText=`position:absolute;left:0;top:0;width:${size}px;pointer-events:none;z-index:1;opacity:0`;
-    goat.innerHTML=`<svg viewBox="0 0 240 184" style="display:block;width:100%;overflow:visible" stroke-linecap="round">
-      <defs>
-        <linearGradient id="goat-cloud" x2="0" y2="1">
-          <stop stop-color="#fffae1"/><stop offset=".45" stop-color="#ffdda8"/>
-          <stop offset=".8" stop-color="#e18973"/><stop offset="1" stop-color="#b75667"/>
-        </linearGradient>
-        <radialGradient id="goat-shadow">
-          <stop stop-color="#773427" stop-opacity=".72"/><stop offset="1" stop-color="#ad6850" stop-opacity="0"/>
-        </radialGradient>
-        <path id="goat-star" d="M0 -7Q1 -1 6 0Q1 1 0 7Q-1 1 -6 0Q-1 -1 0 -7" fill="#fff4ae"/>
-      </defs>
-      <g fill="none" stroke="#ffdc8d">
-        <path d="M-24 147Q19 159 76 143M-4 162Q33 168 62 158" opacity=".7"/>
-        <path d="M7 133Q34 139 53 133" opacity=".45"/>
-      </g>
-      <g class="cloud-trail">
-        <use href="#goat-star" x="26" y="148"/>
-        <use href="#goat-star" transform="translate(49 130) scale(.55)"/>
-        <g fill="#ffdf8c"><circle cx="8" cy="142" r="1.6"/><circle cx="38" cy="158" r="1.5"/><circle cx="42" cy="125" r="2"/></g>
-      </g>
-      <path fill="url(#goat-cloud)" stroke="#ffe4a3" stroke-width="1.6" d="M24 154Q41 154 49 142Q55 133 70 138Q80 124 98 135Q115 130 126 138Q148 123 167 138C176 119 202 123 202 141Q219 135 226 151Q205 148 193 159Q181 170 161 164Q148 183 119 171Q98 173 91 163Q62 166 24 154Z"/>
-      <g fill="url(#goat-shadow)">
-        <ellipse cx="78" cy="146" rx="37" ry="8"/><ellipse cx="145" cy="146" rx="38" ry="8"/>
-      </g>
-    </svg>
-    <svg viewBox="0 0 240 184" style="position:absolute;inset:0;width:100%" fill="none" stroke="#fff8d7" stroke-linecap="round">
-      <g transform="translate(163 75)">
-        <g class="bell-glint" opacity="0" stroke="none">
-          <circle r="9" fill="#ffdb80" opacity=".16"/>
-          <use href="#goat-star"/>
-        </g>
-      </g>
-      <path stroke-width="2.5" d="M47 152Q68 156 92 152T132 161C148 171 158 161 166 150C184 120 201 145 187 150Q180 152 181 145M199 153L214 148"/>
-      <path stroke-width="1.25" d="M76 158Q107 150 124 162M161 158Q171 142 176 142"/>
-    </svg>`;
-    const image=prepareGoat();
-    lights.append(goat);
-    const duration=5400;
-    const frames=Array.from({length:49},(_,i)=>{
-      const t=i/48,a=t*tau;
-      const x=(w+size*1.2)*t-size*1.1;
-      const path=h*(.46-.11*t-.05*Math.sin(a)) - size*.38 + size*.035*Math.sin(3*a);
-      const y=Math.max(ceiling,Math.min(floor-size*.81,path));
-      return {transform:`translate(${x}px,${y}px) rotate(${-1.5*Math.cos(a)}deg)`};
-    });
-    function launch(){
-      if(!goat.isConnected)return;
-      poseGoat(goat,image,duration);
-      goat.querySelector(".bell-glint").animate([
-        {opacity:0,transform:"scale(.25)"},{opacity:.9,transform:"scale(.93)",offset:.36},
-        {opacity:0,transform:"scale(.35)"}
-      ],{duration:610,delay:duration*.43,easing:"ease-in-out"});
-      goat.querySelector(".cloud-trail").animate([
-        {opacity:0,transform:"translate(15px,0)"},{opacity:.92,offset:.32},
-        {opacity:0,transform:"translate(-46px,10px)"}
-      ],{duration:duration/3,iterations:3});
-      goat.style.opacity="1";
-      const ride=goat.animate(frames,{duration,fill:"both"});
-      ride.onfinish=()=>goat.remove();
+    const floor=document.querySelector("body>section h2").getBoundingClientRect().top-16;
+    const width=Math.min(410,w*.72,h*.52,(floor-64)*2);
+    if(width<112)return;
+    const unit=width/400;
+    const top=Math.min(h*.51-61*unit,floor-124*unit);
+    const year=document.createElement("div");
+    year.className="star-year";
+    year.setAttribute("aria-hidden","true");
+    year.style.cssText=`position:absolute;pointer-events:none;left:${(w-width)/2}px;top:${top}px;width:${width}px;height:${124*unit}px;z-index:1`;
+    const digits={
+      2:"M10 35C11 6 65 5 64 35C63 57 21 72 9 101Q19 96 39 100T66 95",
+      0:"M39 14C77 14 73 102 36 102C-2 102 2 14 39 14Z",
+      7:"M8 32L12 15Q29 19 66 15C47 43 29 77 27 102"
+    };
+    const star=new Path2D("M0 -1.35Q.09 -.12 1 0Q.09 .12 0 1.35Q-.09 .12 -1 0Q-.09 -.12 0 -1.35");
+    for(const [i,digit] of [2,0,2,7].entries()){
+      const canvas=document.createElement("canvas");
+      canvas.width=200;canvas.height=248;
+      canvas.style.cssText=`left:${i*21+6}%;top:0;width:25%;height:100%`;
+      const pen=canvas.getContext("2d");
+      pen.scale(2,2);
+      pen.translate(18,3);pen.transform(1,0,-.09,1,0,0);
+      const curve=new Path2D(digits[digit]);
+      pen.lineCap="round";pen.lineJoin="round";
+      pen.shadowColor="#ffab39";pen.shadowBlur=14;
+      pen.lineWidth=4;pen.strokeStyle="#ffb14370";pen.stroke(curve);
+      pen.lineWidth=1.6;pen.strokeStyle="#ffdb7e";pen.stroke(curve);
+      pen.shadowBlur=0;
+      pen.lineWidth=3.5;pen.strokeStyle="#fff9d6";pen.setLineDash([.2,6]);pen.stroke(curve);
+      const points=digit===2?[[10,35],[61,46],[9,101],[64,96]]:
+        digit===0?[[39,14],[65,55],[36,102],[10,60]]:[[8,32],[66,15],[42,56],[27,102]];
+      for(const [j,[x,y]] of points.entries()){
+        pen.save();pen.translate(x,y);
+        const r=(i+j)%3===0?7:4;
+        pen.scale(r,r);pen.fillStyle="#fffce0";pen.shadowBlur=10;pen.fill(star);pen.restore();
+      }
+      year.append(canvas);
+      const rise=canvas.animate([
+        {opacity:0,transform:"translateY(12%)"},
+        {opacity:1,transform:"translateY(0)",offset:.22},
+        {opacity:1,transform:"translateY(-2%)",offset:.76},
+        {opacity:0,transform:"translateY(-12%)"}
+      ],{duration:3200,delay:650+i*170,easing:"ease-in-out",fill:"both"});
+      if(i===3)rise.onfinish=()=>year.remove();
     }
-    if(image.complete && image.naturalWidth)launch();
-    else image.decode().then(launch,()=>{
-      goat.remove();
-      if(goatImage===image)goatImage=null;
-    });
+    lights.append(year);
   }
+
   // Exactly 100 samples per silhouette, shared by all three firework renderers.
   function point(shape,i){
     if(shape==="heart"){
@@ -555,7 +488,7 @@ function createNightArt(sky,lights,surprises,playEffect,bloom,tapSky){
   sky.onclick=e=>{if(!window.PointerEvent || e.detail===0)tapSky(e);};
   sky.addEventListener("contextmenu",e=>{if(show)e.preventDefault();});
   return {
-    point,release,lotus,flowers,sparkle,prepareGoat,welcomeGoat,
+    point,release,lotus,flowers,sparkle,welcomeYear,
     finale:i=>patterns[Math.abs(i)%patterns.length],
     randomShape:()=>Math.random()<.54?"round":patterns[Math.floor(Math.random()*patterns.length)],
     reset(){
