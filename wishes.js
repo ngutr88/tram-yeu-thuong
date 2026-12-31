@@ -242,6 +242,21 @@ const newYearWish = (() => {
     }],
     ["brother", sibling],
     ["sister", sibling],
+    ["younger", {
+      bodies: [
+        "Tết này, anh chúc em có đủ can đảm để thử điều em vẫn hay kể bằng hai chữ “giá mà”. Cứ bắt đầu từ một việc nhỏ thôi. Hôm nào làm được, nhớ báo anh để anh còn mời em ăn mừng nhé!",
+        "Anh chúc em năm mới thật khỏe, đi đâu cũng gặp người tử tế. Có hôm nào thấy mọi chuyện hơi khó, em cứ gọi anh. Anh có thể chưa biết cách gỡ, nhưng lúc nào cũng sẵn lòng nghe em kể.",
+        "Năm mới, anh mong em bớt sốt ruột khi nhìn bạn bè đi xa. Em cứ đi theo nhịp của mình. Có những việc hồi đầu năm em còn thấy khó, đến cuối năm ngoảnh lại đã làm được từ bao giờ.",
+        "Chúc em năm nay có nhiều chuyện vui đến mức vừa về tới nhà đã muốn kể ngay. Anh mong trong những chuyện ấy có cả một chuyến đi em tự lên kế hoạch, đến nơi em đã muốn ghé từ lâu.",
+        "Tết đến, anh mong em dành cho mình vài ngày thật thảnh thơi. Ngủ một giấc cho đã, ăn món em thích rồi ngồi thật lâu bên những người em thương. Sang năm mới, mình lại cùng cố gắng nhé!",
+        "Có những điều em làm được mà chính em lại thấy bình thường. Anh mong năm nay, mỗi lần vượt qua một việc khó, em nhớ dừng lại một chút và tự khen mình. Em xứng đáng được nghe lời ấy."
+      ],
+      endings: [
+        "{name} ơi, ra đây ngắm pháo hoa cùng anh nhé!",
+        "Anh dành tặng em cả một trời pháo hoa, {name} ạ!",
+        "Đến giao thừa rồi, {name} ơi. Anh em mình cùng đón năm mới nhé!"
+      ]
+    }],
     ["love", {
       bodies: [
         "Điều mình mong cho hai đứa trong năm mới giản dị lắm. Có thêm nhiều bữa tối ăn cùng nhau, những đoạn đường được đi chậm lại và những lần vừa quay sang đã thấy người kia mỉm cười.",

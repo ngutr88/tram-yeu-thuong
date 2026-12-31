@@ -24,7 +24,7 @@ button,select{cursor:pointer}
 button{font:500 14px system-ui;border-radius:42px;padding:11px 18px}
 button:hover{background:#582942}
 :focus-visible{outline:2px solid #ffcbdd;outline-offset:3px}
-main{margin:auto;width:min(92vw,600px);padding:16px 0 clamp(32px,10vh,96px);isolation:isolate}
+main{margin:auto;width:min(92vw,600px);padding:12px 0 clamp(16px,4vh,48px);isolation:isolate}
 main:before{content:"";position:absolute;inset:-32px -4vw 0;pointer-events:none;background:radial-gradient(ellipse closest-side,#160e2adb 45%,transparent 100%);z-index:-1}
 @media(max-width:899px){
   main:before{background:linear-gradient(transparent,#150e29d9 16%,#211239b8 50%,transparent 85%);mask-image:linear-gradient(90deg,transparent,#000 16% 84%,transparent)}
@@ -32,22 +32,36 @@ main:before{content:"";position:absolute;inset:-32px -4vw 0;pointer-events:none;
 .year{display:flex;justify-content:center;align-items:center;gap:14px;font-size:15px;letter-spacing:.32em;color:var(--gold)}
 .year:before,.year:after{content:"";width:clamp(36px,6vw,78px);height:1px;background:linear-gradient(90deg,transparent,currentColor)}
 .year:after{transform:rotate(180deg)}
-h1{font:600 clamp(40px,min(7vw,8.3vh),84px)/1.1 Lora,serif;letter-spacing:-.045em;margin:18px 0;text-shadow:0 6px 32px #230623}
+h1{font:600 clamp(40px,min(7vw,8.3vh),84px)/1.1 Lora,serif;letter-spacing:-.045em;margin:12px 0;text-shadow:0 6px 32px #230623}
 em{color:var(--rose);font-weight:500}
 p{color:#fbe1ec;margin:12px auto 28px;font-size:clamp(14px,2vw,17px)}
-form{width:min(100%,452px);margin:auto;display:grid;grid-template-columns:1fr 135px;gap:20px 12px;text-align:left;padding:24px;background:#160d2cba;backdrop-filter:blur(14px);border-radius:24px;border:1px solid #ffdbe42e;box-shadow:0 16px 50px #14021755}
+#dedication{overflow-wrap:anywhere;text-wrap:balance;margin:10px auto 36px;line-height:1.45;text-shadow:0 1px 6px #180920}
+form{
+  --ink:#54232d;--muted:#7d524f;--line:#d8b79c;--seal:#ab283d;
+  position:relative;width:min(100%,452px);margin:auto;display:grid;grid-template-columns:1fr 138px;
+  gap:16px 12px;text-align:left;padding:28px 24px 24px;color:var(--ink);
+  background:linear-gradient(115deg,#fff8e9,#fff2e1 60%,#ffe8d8);
+  border-radius:22px;border:1px solid #ffdfab;box-shadow:0 16px 44px #14021761
+}
+form:before{content:"";position:absolute;inset:6px;border:1px solid #d49f6e99;border-radius:16px;pointer-events:none}
+.seal{position:absolute;left:50%;top:0;transform:translate(-50%,-50%);width:46px;color:var(--seal);filter:drop-shadow(0 3px 3px #651c2938);pointer-events:none}
 @media(pointer:coarse),(max-width:700px){
-  form{backdrop-filter:none;background:#190f30f5}
   .skyline{transform:translateZ(0)}
 }
 label{font-size:14px;font-weight:500;min-width:0}
-input,select{display:block;width:100%;height:52px;margin-top:9px;font-size:16px;background:#ffffff0c;color-scheme:dark}
-input::placeholder{color:#cfbfd6}
-option{background:#211638}
-.relationship{grid-column:1/-1}
-.relationship span{float:right;color:#decada;font-size:13px}
-.relationship select{padding-left:42px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffafca' stroke-width='1.7' stroke-linejoin='round'%3E%3Cpath d='M12 21C10 19 2 14 2 8a5.5 5.5 0 0 1 10-3 5.5 5.5 0 0 1 10 3c0 6-8 11-10 13Z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:14px center;background-size:19px}
-.primary{position:relative;overflow:hidden;grid-column:1/-1;background:linear-gradient(115deg,#ffd6c0,#ff9dbf);border:0;color:#51132e;font-size:17px;font-weight:650;padding:15px}
+form label{font-weight:600}
+input,select{display:block;width:100%;height:50px;margin-top:7px;font-size:16px;font-weight:500;background:#fffdfa;border-color:var(--line);border-radius:11px;color-scheme:light}
+input::placeholder,select:required:invalid{color:var(--muted);opacity:1}
+option{background:#fffdfa;color:var(--ink)}
+select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m3 6 5 5 5-5' fill='none' stroke='%23834b42' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-position:right 12px center;background-repeat:no-repeat;background-size:16px}
+form select{padding-right:32px}
+@media(forced-colors:active){select{appearance:auto}}
+.relationship{grid-column:1/-1;position:relative}
+.relationship span{float:right;color:var(--muted);font-weight:400;font-size:13px}
+.relationship select{padding-left:40px}
+.relationship:after{content:"";position:absolute;bottom:15px;left:13px;width:19px;height:19px;pointer-events:none;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ae3346' stroke-width='1.8' stroke-linejoin='round'%3E%3Cpath d='M12 21C10 19 2 14 2 8a5.5 5.5 0 0 1 10-3 5.5 5.5 0 0 1 10 3c0 6-8 11-10 13Z'/%3E%3C/svg%3E") center/contain no-repeat}
+.primary{position:relative;overflow:hidden;grid-column:1/-1;background:linear-gradient(115deg,#c53a40,var(--seal));box-shadow:0 4px 10px #8b122224,inset 0 0 0 1px #900e2636;border:0;color:#fffaf1;font-size:17px;font-weight:650;padding:15px}
 .primary span{display:inline-block;margin-left:6px}
 .letter-icon{width:24px;height:24px;vertical-align:middle;overflow:visible;margin:-4px 6px 0 0}
 .letter-icon .lid{transform-origin:14px 11px;transform:scaleY(-.88)}
@@ -55,26 +69,36 @@ option{background:#211638}
 form:valid .lid{transform:scaleY(1)}
 form:valid .love{transform:translateY(-4px);opacity:1}
 .primary:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 37%,#fff8,transparent 63%);transform:translateX(-100%)}
-.primary:hover{background:#ffd8df}
+.primary:hover{background:#981f34}
 small{display:block;margin-top:16px;color:#ffe5ed;text-shadow:0 1px 5px #140018}
-/* Let the extra lines use the empty space below the original status line. */
-#receipt-notice{height:1.35em;max-width:452px;margin-inline:auto;text-wrap:balance;line-height:1.45;text-shadow:0 1px 4px #140018,0 0 8px #140018;animation:none}
+main small{min-height:4.35em;line-height:1.45}
+#receipt-notice{max-width:452px;margin-inline:auto;text-wrap:balance;line-height:1.45;text-shadow:0 1px 4px #140018,0 0 8px #140018;animation:none}
 section{margin:auto auto 0;padding:0 12px 5vh;pointer-events:none;text-shadow:0 2px 9px #11031a}
 section button{pointer-events:auto}
 section p{display:grid;font-size:clamp(13px,1.5vw,16px)}
 section p span{grid-area:1/1;align-self:center}
 h2{font:600 clamp(24px,4vw,46px) Lora,serif;overflow-wrap:anywhere;margin:0}
-@media(max-width:500px){form{padding:18px;grid-template-columns:1fr 112px;gap:16px 9px}input,select{padding:9px}header button{padding:10px 12px}input::placeholder{font-size:14px}section p{margin-bottom:14px}}
+@media(max-width:500px){form{padding:24px 18px 18px;grid-template-columns:1fr 116px;gap:14px 9px}input,select{padding:9px}header button{padding:10px 12px}input::placeholder{font-size:14px}section p{margin-bottom:14px}}
 @media(max-width:365px){
-  form{padding:14px}
+  form{padding:22px 14px 16px;grid-template-columns:1fr 108px}
+  #age{font-size:15px;padding-left:7px;padding-right:24px;background-position:right 7px center}
   input{padding-inline:6px}
-  .relationship select{padding-left:33px;background-position:9px center;background-size:16px}
+  .relationship select{padding-left:32px;font-size:15px}
+  .relationship:after{left:9px;width:16px}
+  .relationship{font-size:13px}
+  .relationship span{font-size:12px}
+}
+@media(max-height:600px){
+  #dedication{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 }
 @media(min-width:320px) and (max-width:500px) and (max-height:675px){
-  main{padding:10px 0 80px}
+  main{padding:6px 0}
+  #dedication{margin:6px auto 24px}
+  .seal{width:36px}
+  .relationship:after{bottom:13px}
   h1{font-size:36px;margin:9px auto}
-  main p,small{margin:9px auto;font-size:13px}
-  form{padding:14px;gap:14px 8px}
+  main p,small{margin:8px auto;font-size:13px}
+  form{padding:18px 14px 15px;gap:11px 8px}
   input,select{height:46px;padding:5px;margin-top:6px}
   .primary{padding:12px}
 }
@@ -131,22 +155,29 @@ main form,main h1,main p,main small{pointer-events:auto}
 .meter i:nth-child(2){transform:scaleY(.88);animation-delay:-.28s}
 .meter i:nth-child(3){transform:scaleY(.58);animation-delay:-.16s}
 #music[aria-pressed=true] .meter{color:var(--rose)}
-form:focus-within{border-color:#ffbfda66}
-input:focus,select:focus{background-color:#ffbfda18;border-color:var(--rose)}
+form :focus-visible{outline-color:var(--seal)}
+input:focus,select:focus{border-color:var(--seal);background-color:white}
 @media(max-width:420px){header{gap:5px;padding-inline:12px}#lucky{left:3vw}#music{padding-inline:10px}}
 @media(min-width:366px) and (max-width:392px){#music{font-size:13px;gap:5px;padding-inline:7px}}
+@media(min-width:900px) and (max-height:780px){
+  header{padding-block:20px}
+  main{padding:4px 0 12px}
+}
 @media(max-height:500px) and (min-width:560px){
   header{padding:10px 4vw}
-  main{padding:0 0 8px}
+  main{padding:0}
   h1{font-size:32px;margin:6px auto}
   h1 br{display:none}
   h1 em:before{content:" "}
-  p,small{margin:8px auto}
+  p,small{margin:6px auto}
   form{width:min(100%,560px);grid-template-columns:1fr 220px;gap:8px 14px;padding:12px 16px}
   input,select{height:42px;padding:8px;margin-top:4px}
   .relationship,.primary{grid-column:auto}
   .primary{padding:9px;align-self:end;height:42px;font-size:16px}
-  .relationship select{padding-left:34px;background-position:9px center;background-size:17px}
+  .relationship:after{bottom:11px}
+  .seal{display:none}
+  #dedication{margin:5px auto 10px}
+  main small{min-height:2.9em;margin-top:5px}
   #receipt-notice{max-width:560px;height:auto}
 }
 @media(max-height:360px) and (min-width:560px){
@@ -185,7 +216,6 @@ input:focus,select:focus{background-color:#ffbfda18;border-color:var(--rose)}
   }
 }
 html[data-still] *,html[data-still] *:after{animation:none!important;transition:none!important}
-html[data-lean] form{backdrop-filter:none;background:#190f30f5}
 /* Let the entire lantern sway as one layer without repainting the SVG filter. */
 html[data-lean] .tassel{animation:none}
 html[data-lean] .lantern{will-change:transform;filter:none}

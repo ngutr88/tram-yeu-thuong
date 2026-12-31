@@ -4,6 +4,23 @@ const music=$("audio"), age=$("#age"), form=$("form"), sky=$("#sky");
 const ctx=sky.getContext("2d"), reduced=matchMedia("(prefers-reduced-motion: reduce)");
 let muted=false, scene="home", card, effects=true, still=false;
 for(let n=1;n<=120;n++)age.add(new Option(n+" tuổi",n));
+const recipient=$("#recipient"), dedication=$("#dedication");
+const invitation=dedication.textContent;
+function recipientName(){
+  return recipient.value.trim().replace(/\s+/g," ").normalize("NFC");
+}
+function addressLetter(){
+  const name=recipientName();
+  dedication.textContent=name ? "Nguyên gửi "+name+" một lá thư đầu năm." : invitation;
+}
+recipient.addEventListener("input",addressLetter);
+window.addEventListener("pageshow",addressLetter);
+for(const field of [recipient,age]){
+  field.addEventListener("invalid",()=>{
+    field.setCustomValidity(field===age ? "Bạn chọn tuổi để nhận thư nhé." : "Bạn nhập tên hoặc biệt danh nhé.");
+  });
+  field.addEventListener("input",()=>field.setCustomValidity(""));
+}
 const saveReceipt=window.tetReceipts?.attach(form);
 let recordReceipt;
 $("#accept").addEventListener("click",()=>recordReceipt?.(4));
@@ -153,7 +170,7 @@ function letter(){
 form.onsubmit=e=>{
   e.preventDefault();
   if(scene!=="home" || !form.matches(":valid"))return;
-  const name=$("input").value.trim().replace(/\s+/g," ").normalize("NFC");
+  const name=recipientName();
   if(!name)return;
   card={name,text:newYearWish(name,Number(age.value),$("#relationship").value),music};
   recordReceipt=saveReceipt?.({name,age:Number(age.value),text:card.text});
@@ -163,7 +180,7 @@ form.onsubmit=e=>{
   letter();
 };
 $("#read").onclick=letter;
-$("#back").onclick=()=>{setScene("home");$("input").select();};
+$("#back").onclick=()=>{setScene("home");recipient.select();};
 
 // Draw the skyline once per resize and reflect the fireworks in the water.
 const background=$(".skyline"), bg=background.getContext("2d");
