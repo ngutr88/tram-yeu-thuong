@@ -38,7 +38,8 @@ function setSession(res,login) {
   res.setHeader("Set-Cookie",cookie+"="+value+"; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age="+(login?lifetime:0));
 }
 async function read() {
-  const file = await get(path,{access:"private",useCache:false});
+  // Compressed responses can have a weak ETag that Blob rejects for ifMatch.
+  const file = await get(path,{access:"private",useCache:false,headers:{"Accept-Encoding":"identity"}});
   if (!file) return {rows:[],etag:null};
   if (!file.blob.etag) throw Error("Missing version");
   const rows = await new Response(file.stream).json();
