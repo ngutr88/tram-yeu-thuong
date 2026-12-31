@@ -112,11 +112,27 @@ nav{position:absolute;bottom:max(5%,env(safe-area-inset-bottom));display:flex;ga
 .opening #flap{transform:scaleY(0);transition:transform .18s ease-in}
 .opening #lining{transform:scaleY(-.83);transition:transform .18s .18s ease-out}
 .opening #insert{transform:translateY(-46px);transition:transform .24s .25s ease-out}
+#insert text{opacity:0}
+.opening #insert text{opacity:1;transition:opacity .14s .18s ease-out}
 .opening #mail{animation:vanish .18s .39s both;pointer-events:none;outline:none}
 .opening #mail span{opacity:0;transition:opacity .15s}
 @keyframes vanish{from{opacity:1}to{opacity:0;transform:translateY(8px)}}
-.confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden}
-.confetti svg{position:absolute;left:50%;top:50%;width:var(--size);overflow:visible;animation:scatter 1.15s ease-out both}
+/* Follow the fold from the wax seal, then light the paper as it rises. */
+#gold-seam,#paper-light{opacity:0;pointer-events:none}
+.opening #gold-seam{stroke-dasharray:1;animation:unfoldGold .34s ease-out}
+@keyframes unfoldGold{
+  from{stroke-dashoffset:1;opacity:0}
+  20%{opacity:1}
+  70%{stroke-dashoffset:0;opacity:1}
+  to{stroke-dashoffset:0;opacity:0}
+}
+#paper-light{transform-origin:150px 73px}
+.opening #paper-light{animation:paperLight .4s .14s ease-out}
+@keyframes paperLight{
+  from{opacity:0;transform:scale(.35,.18)}
+  48%{opacity:.95}
+  to{opacity:0;transform:translateY(-28px) scale(1.08,1)}
+}
 .touch-bloom{position:absolute;pointer-events:none;width:86px;height:86px;margin:-43px;overflow:visible}
 .touch-bloom .flower{animation:touchFlower 1.1s both}
 .touch-bloom .rays{animation:touchRays .9s both}
@@ -139,12 +155,6 @@ button:active:not(#mail){transform:scale(.97)}
 @keyframes blossom{from{opacity:0;scale:.35;rotate:-45deg}}
 @keyframes rock{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
 @keyframes heartbeat{0%,30%,100%{transform:scale(1)}9%,21%{transform:scale(1.16)}15%{transform:scale(1.03)}}
-@keyframes scatter{
-  0%{opacity:0;transform:scale(.2)}
-  16%{opacity:1}
-  60%{opacity:1;transform:translate(var(--x),var(--y)) rotate(var(--turn))}
-  100%{opacity:0;transform:translate(calc(1.08 * var(--x)),calc(var(--y) + 52px)) rotate(220deg) scale(.5)}
-}
 article{width:min(82vw,820px);position:relative;animation:arrive .7s both;isolation:isolate}
 article:before,article:after{content:"";position:absolute;inset:0;background:#ffe7ec;border-radius:16px;transform:rotate(-6deg);z-index:-1;box-shadow:0 10px 32px #0003;animation:fan .38s .22s backwards}
 article:after{background:#fff6f6;transform:rotate(3deg)}
@@ -244,6 +254,11 @@ p{font:clamp(16px,1.5vw,19px)/1.6 Lora,serif;white-space:pre-line;margin:0}
   <linearGradient id="mai"><stop stop-color="#ffb219"/><stop offset="1" stop-color="#ffeb83"/></linearGradient>
   <linearGradient id="dao"><stop stop-color="#ed4266"/><stop offset="1" stop-color="#ffb5bc"/></linearGradient>
   <linearGradient id="silkFlap" x2="0" y2="1"><stop stop-color="#ffe1e2"/><stop offset="1" stop-color="#ffb0c2"/></linearGradient>
+  <radialGradient id="paper-glow">
+    <stop stop-color="#fffbd8"/>
+    <stop offset=".48" stop-color="#ffd47e" stop-opacity=".72"/>
+    <stop offset="1" stop-color="#ffad65" stop-opacity="0"/>
+  </radialGradient>
   <linearGradient id="wax" x2=".4" y2="1"><stop stop-color="#fb5d75"/><stop offset="1" stop-color="#b60e3c"/></linearGradient>
   <g id="apricot-petal">
     <path fill="url(#mai)" d="M0 9C-3 6-10-3-5-8C-2-11 5-10 6-5Q8 2 0 9"/>
@@ -295,7 +310,6 @@ p{font:clamp(16px,1.5vw,19px)/1.6 Lora,serif;white-space:pre-line;margin:0}
 <div class="petals" aria-hidden="true"></div>
 <div class="wish-lights" aria-hidden="true"></div>
 <div class="garden" aria-hidden="true" style="position:absolute;inset:0;pointer-events:none"></div>
-<div class="confetti" aria-hidden="true"></div>
 <div class="flock" aria-hidden="true"></div>
 <svg class="halo" hidden viewBox="-200 -200 400 400" aria-hidden="true">
   <circle r="162" fill="none" stroke="#ffce813d" stroke-dasharray="1 6" stroke-width="2"/>
@@ -317,6 +331,7 @@ p{font:clamp(16px,1.5vw,19px)/1.6 Lora,serif;white-space:pre-line;margin:0}
 <svg viewBox="0 0 300 230" aria-hidden="true">
 <rect x="10" y="66" width="280" height="158" rx="10" fill="#b13a63"/>
 <use id="lining" href="#lid" fill="#e987a9"/>
+<ellipse id="paper-light" cx="150" cy="65" rx="184" ry="102" fill="url(#paper-glow)"/>
 <g id="insert"><rect x="23" y="71" width="254" height="147" rx="6" fill="#fff6ef"/>
 <text x="150" y="112" text-anchor="middle" font-family="Lora" font-style="italic" fill="#ba4762">Happy New Year</text>
 </g>
@@ -332,6 +347,10 @@ p{font:clamp(16px,1.5vw,19px)/1.6 Lora,serif;white-space:pre-line;margin:0}
   <circle cx="150" cy="149" r="18" stroke="#ffde97" fill="none" stroke-dasharray="1 3" stroke-linecap="round"/>
   <path fill="#fff0ae" d="M150 160C119 138 145 134 150 143C155 134 181 138 150 160"/>
 </g>
+</g>
+<g id="gold-seam" stroke="#fff4b6" stroke-width="3" stroke-linecap="round">
+  <path pathLength="1" d="M150 157L12 75"/>
+  <path pathLength="1" d="M150 157L288 75"/>
 </g>
 <path d="M13 217Q42 213 78 173M46 201L40 177M58 190L88 190" stroke="#963642" fill="none" stroke-width="2"/>
 <use href="#leaf" transform="translate(33 208) rotate(-78) scale(.56)"/>
@@ -462,28 +481,11 @@ ${["pink","yellow"].map((color,i)=>`<svg class="corner ${i?"bottom":""}" viewBox
   };
   // A separate layer behind the opaque paper keeps the wish clear at every size.
   const petals=get(".petals");
-  const confetti=get(".confetti");
   function unseal(){
     if(phase!=="mail")return;
     phase="opening";t0=performance.now();
     if(layered)phaseTimer=setTimeout(()=>showLetter(false),570);
     box.classList.add("opening");
-    scatterPetals();
-    const reach=Math.min(w*.46,h*.42,360);
-    const pieces=lean?7:compact?18:32;
-    for(let i=0;i<pieces;i++){
-      const piece=document.createElementNS("http://www.w3.org/2000/svg","svg");
-      const shape=document.createElementNS(piece.namespaceURI,"use");
-      shape.setAttribute("href",["#pink","#spark","#yellow","#spark"][i%4]);
-      piece.setAttribute("viewBox","-24 -24 48 48");
-      const angle=Math.PI*2*i/pieces, r=reach*(.68+Math.random()*.42);
-      piece.style.setProperty("--x",Math.cos(angle)*r+"px");
-      piece.style.setProperty("--y",Math.sin(angle)*r-36+"px");
-      piece.style.setProperty("--turn",Math.random()*180+"deg");
-      piece.style.setProperty("--size",9+Math.random()*13+"px");
-      piece.append(shape);confetti.append(piece);
-      piece.onanimationend=()=>piece.remove();
-    }
   }
   function scatterPetals(){
     if(petals.childElementCount || still || reducedMotion.matches)return;
@@ -956,7 +958,7 @@ ${["pink","yellow"].map((color,i)=>`<svg class="corner ${i?"bottom":""}" viewBox
     word=null;clearLetters();
     startRain();
     flock.replaceChildren();
-    petals.replaceChildren();confetti.replaceChildren();garden.replaceChildren();lights.replaceChildren();
+    petals.replaceChildren();garden.replaceChildren();lights.replaceChildren();
     ctx.clearRect(0,0,w,h);
     paper.hidden=mail.hidden=get("#again").hidden=get("#save").hidden=get("#more").hidden=true;
     skip.hidden=false;skip.textContent="Bỏ qua";skip.focus();
