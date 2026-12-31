@@ -22,7 +22,13 @@ window.tetReceipts=(()=>{
       }finally{busy=false;report?.(sent===data.flags);}
     }
     void sync();
-    return flag=>{data.flags|=flag;void sync();};
+    function record(flag){data.flags|=flag;void sync();}
+    record.reply=async reply=>{
+      const response=await fetch("/api/receipts",{method:"POST",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({...data,reply}),signal:AbortSignal.timeout(12000)});
+      return response.ok && (await response.json()).saved===true;
+    };
+    return record;
   }
   function attach(form){
     if(!enabled)return;

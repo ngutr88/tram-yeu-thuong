@@ -134,7 +134,7 @@ function setScene(next){
   if(next==="show" && !still)art.welcomeYear();
   if(next==="show" && music.paused)playPop(1,1,0);
   if(next==="show")recordReceipt?.(3);
-  if(next==="home")recordReceipt=undefined;
+  if(next==="home"){recordReceipt=undefined;resetReply();}
 }
 function letter(){
   setScene("letter");
@@ -156,6 +156,7 @@ form.onsubmit=e=>{
   if(!name)return;
   card={name,text:newYearWish(name,Number(age.value)),music};
   recordReceipt=saveReceipt?.({name,age:Number(age.value),text:card.text});
+  resetReply();
   $("h2").textContent="Chúc mừng năm mới, "+name+"!";
   if(!muted&&music.paused)play();
   letter();
@@ -924,3 +925,38 @@ window.addEventListener("tet-lean",()=>{
 },{once:true});
 reduced.addEventListener("change",syncMotion);
 syncMotion();
+
+const replyDialog=$("#reply"),replyText=$("#reply-text"),replySend=$("#reply-send");
+function resetReply(){
+  replyDialog.close();
+  $("#reply-open").hidden=!recordReceipt?.reply;
+  $("#reply-open").textContent="♡ Hồi âm";
+  $("#reply-compose").hidden=false;
+  $("#reply-status").textContent="";
+  replyText.value="";
+  replyText.disabled=replySend.disabled=false;
+  replySend.textContent="Gửi trái tim ♥";
+}
+$("#reply-open").onclick=()=>replyDialog.showModal();
+$("#reply-close").onclick=()=>replyDialog.close();
+replyText.oninput=()=>{
+  replySend.textContent=replyText.value.trim()?"Gửi lời nhắn":"Gửi trái tim ♥";
+};
+replySend.onclick=async()=>{
+  const current=recordReceipt;
+  if(!current?.reply || replySend.disabled)return;
+  replySend.disabled=replyText.disabled=true;
+  $("#reply-status").textContent="Đang gửi…";
+  let saved=false;
+  try{saved=await current.reply(replyText.value.trim() || "♥");}catch{}
+  if(current!==recordReceipt)return;
+  if(saved){
+    $("#reply-compose").hidden=true;
+    $("#reply-open").textContent="♥ Đã gửi";
+    $("#reply-status").textContent="Đã gửi đến Tuấn. Cảm ơn bạn đã nhắn lại!";
+    if(replyDialog.open)$("#reply-close").focus();
+  }else{
+    $("#reply-status").textContent="Chưa xác nhận được. Bạn thử gửi lại nhé.";
+    replySend.disabled=replyText.disabled=false;
+  }
+};

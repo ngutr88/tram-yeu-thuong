@@ -189,3 +189,17 @@ html[data-staged] :is(header,section) *{animation-play-state:paused!important}
 @keyframes pulse{from{transform:scaleY(.22)}to{transform:scaleY(1)}}
 @keyframes sheen{0%{transform:translateX(-100%)}16%,100%{transform:translateX(100%)}}
 @keyframes sway{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
+
+.sky-actions{display:flex;justify-content:center;gap:6px;flex-wrap:wrap}
+#reply-open,#reply-send{background:linear-gradient(110deg,#ffe2b8,#ffacc3);color:#501631;font-weight:650}
+@media(max-width:390px){.sky-actions button{padding:11px 9px;font-size:13px}}
+#reply{width:min(410px,94vw);max-height:90dvh;padding:22px;border-radius:26px;border:1px solid #ffd69880;color:#fff6eb;text-align:center;background:radial-gradient(ellipse at top,#592442,transparent 65%),#1c1330}
+#reply::backdrop{background:#0d061ccd}
+#reply-close{position:absolute;right:9px;top:9px;font-size:20px;padding:6px 13px}
+#reply .seal,#reply b,#reply h2{color:var(--gold);font:600 22px Lora,serif;margin:10px auto;max-width:94%;text-shadow:none}
+#reply p{font:16px/1.55 Lora,serif;margin:12px auto}
+#reply-compose{text-align:left;margin-top:20px}
+#reply textarea{display:block;resize:vertical;width:100%;color:inherit;background:#120e2380;border:1px solid #ffcce46b;border-radius:14px;padding:12px;font:16px system-ui;margin:8px 0}
+#reply textarea::placeholder,#reply small{color:#deccde}
+#reply-send{width:100%;margin-top:16px}
+#reply-status:empty{margin:0}

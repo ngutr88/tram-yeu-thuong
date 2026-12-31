@@ -9,10 +9,10 @@
 function openLegacy(){if (/(?:^#|&)(?:gui|mau)=/.test(location.hash)) location.replace("tao-thiep.html"+location.hash);}
 openLegacy();addEventListener("hashchange",openLegacy);
 </script>
-<link rel="stylesheet" href="night.css?v=37">
+<link rel="stylesheet" href="night.css?v=38">
 <script defer src="playlist.js?v=18"></script>
 <script defer src="swallows.js?v=32"></script>
-<script defer src="receipts.js?v=34"></script>
+<script defer src="receipts.js?v=35"></script>
 <script defer src="card-art.js?v=1"></script>
 <script defer src="keepsake.js?v=1"></script>
 <script defer src="greeting.js?v=40"></script>
@@ -20,7 +20,7 @@ openLegacy();addEventListener("hashchange",openLegacy);
 <script defer src="surprises.js?v=27"></script>
 <script defer src="secrets.js?v=31"></script>
 <script defer src="night-art.js?v=42"></script>
-<script defer src="night.js?v=43"></script>
+<script defer src="night.js?v=44"></script>
 </head>
 <body>
 <canvas class="skyline" aria-hidden="true"></canvas>
@@ -96,7 +96,7 @@ openLegacy();addEventListener("hashchange",openLegacy);
 <section hidden>
 <h2></h2>
 <p>Chạm bắn pháo hoa · Kéo vẽ sao · Giữ để ước</p>
-<div><button id="read">Đọc lại thư</button> <button id="back">Về đầu</button></div>
+<div class="sky-actions"><button id="reply-open" hidden>♡ Hồi âm</button><button id="read">Đọc lại thư</button> <button id="back">Về đầu</button></div>
 </section>
 <dialog id="packet" aria-labelledby="luck-title" aria-describedby="luck-text">
   <div class="shower" aria-hidden="true"></div>
@@ -109,6 +109,20 @@ openLegacy();addEventListener("hashchange",openLegacy);
     <div class="fold" aria-hidden="true"><span>Tết</span></div>
     <button id="accept" autofocus>Nhận lộc</button>
   </div>
+</dialog>
+<dialog id="reply" aria-labelledby="reply-title">
+  <button id="reply-close" aria-label="Đóng">×</button>
+  <div class="seal" aria-hidden="true">✦</div>
+  <h2 id="reply-title">Cảm ơn bạn đã ghé Trạm Tết</h2>
+  <p>Mình vui vì được cùng bạn ngắm pháo hoa, dù chỉ qua một màn hình. Mong năm mới chúng mình có dịp gặp nhau nhiều hơn.</p>
+  <b>Tuấn</b>
+  <div id="reply-compose">
+    <label for="reply-text">Nhắn lại cho Tuấn</label>
+    <textarea id="reply-text" maxlength="240" rows="3" placeholder="Viết vài dòng hoặc chỉ gửi một trái tim…" aria-describedby="reply-note"></textarea>
+    <small id="reply-note">Tối đa 240 ký tự. Khi bạn bấm gửi, chỉ Tuấn xem được hồi âm kèm tên bạn đã nhập.</small>
+    <button id="reply-send">Gửi trái tim ♥</button>
+  </div>
+  <p role="status" id="reply-status"></p>
 </dialog>
 <audio preload="auto"></audio>
 </body>

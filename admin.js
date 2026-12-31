@@ -13,7 +13,7 @@ function lock(){
   rows=filtered=[];selected=null;
   dialog.close();
   $("tbody").replaceChildren();
-  for(const key of ["#person","#date","blockquote","#count"])$(key).textContent="";
+  for(const key of ["#person","#date","blockquote","#response","#count"])$(key).textContent="";
   $("#query").value="";$("#filter").value="0";
   login.hidden=false;
   dashboard.hidden=$("#logout").hidden=true;
@@ -37,20 +37,22 @@ function fail(error){
   notice(error instanceof TypeError?"Lỗi kết nối. Vui lòng thử lại.":error.message);
 }
 function state(row){
-  return (row.flags&2?"Đã ngắm pháo hoa":row.flags&1?"Đã mở thư":"Đã nhận")+(row.flags&4?" · Đã nhận lì xì":"");
+  return (row.reply?"Có hồi âm · ":"")+(row.flags&2?"Đã ngắm pháo hoa":row.flags&1?"Đã mở thư":"Đã nhận")+(row.flags&4?" · Đã nhận lì xì":"");
 }
 function view(row){
   selected=row.id;
   $("#person").textContent=row.name;
   $("#date").textContent=format.format(row.at)+" · "+state(row);
   $("blockquote").textContent=row.text;
+  $("#response").hidden=!row.reply;
+  $("#response").textContent=row.reply?"Hồi âm · "+format.format(row.replyAt)+"\n"+row.reply:"";
   dialog.showModal();
 }
 function render(){
   const query=$("#query").value.trim().toLocaleLowerCase("vi").normalize();
   const flag=Number($("#filter").value);
   filtered=rows.filter(row=>row.name.toLocaleLowerCase("vi").normalize().includes(query) &&
-    (flag<0 ? !(row.flags&1) : (!flag || row.flags&flag)));
+    (flag===8 ? !!row.reply : flag<0 ? !(row.flags&1) : (!flag || row.flags&flag)));
   page=Math.min(page,Math.max(0,Math.ceil(filtered.length/pageSize)-1));
   const start=page*pageSize, items=filtered.slice(start,start+pageSize);
   const body=$("tbody");

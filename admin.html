@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <title>Người nhận · Trạm Tết</title>
 <link rel="stylesheet" href="/admin.css?v=1">
-<script defer src="/admin.js?v=2"></script>
+<script defer src="/admin.js?v=3"></script>
 </head>
 <body>
 <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -43,7 +43,7 @@
   <div class="filters">
    <label class="search"><svg><use href="#search"/></svg><input id="query" type="search" placeholder="Tìm theo tên" aria-label="Tìm theo tên"></label>
    <select id="filter" aria-label="Lọc trạng thái">
-    <option value="0">Tất cả trạng thái</option><option value="-1">Chưa mở thư</option><option value="1">Đã mở thư</option><option value="2">Đã ngắm pháo hoa</option><option value="4">Đã nhận lì xì</option>
+    <option value="0">Tất cả trạng thái</option><option value="8">Có hồi âm</option><option value="-1">Chưa mở thư</option><option value="1">Đã mở thư</option><option value="2">Đã ngắm pháo hoa</option><option value="4">Đã nhận lì xì</option>
    </select>
   </div>
   <table><thead><tr><th>Người nhận</th><th>Tuổi</th><th>Thời gian nhận</th><th>Trạng thái</th><th>Lời chúc</th></tr></thead><tbody></tbody></table>
@@ -53,7 +53,7 @@
 </section>
 </main>
 <dialog aria-labelledby="person"><button class="close" aria-label="Đóng">×</button>
- <span class="kicker">LỜI CHÚC ĐÃ NHẬN</span><h2 id="person"></h2><p id="date"></p><blockquote></blockquote>
+ <span class="kicker">LỜI CHÚC ĐÃ NHẬN</span><h2 id="person"></h2><p id="date"></p><blockquote></blockquote><blockquote id="response" hidden></blockquote>
  <button id="remove">Xóa lượt này</button>
 </dialog>
 </body></html>

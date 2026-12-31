@@ -95,18 +95,25 @@ module.exports = async (req,res)=>{
     }
     if (b.action==="record") {
       if (!valid(b)) return send(400);
+      const reply=b.reply;
+      if (reply!==undefined && (b.age===null || typeof reply!=="string" || !reply.trim() ||
+          reply.length>240 || /[\x00-\x08\x0b-\x1f]/.test(reply))) return send(400);
+      let conflict=false;
       if (!allowed(req,"record")) return send(429);
       await update(rows=>{
-        const row=rows.find(r=>r.id===b.id);
+        let row=rows.find(r=>r.id===b.id);
+        if (reply && row?.reply && row.reply!==reply) {conflict=true;return false;}
         if (row) {
-          if ((row.flags|b.flags)===row.flags) return false;
+          if ((row.flags|b.flags)===row.flags && (!reply || row.reply)) return false;
           row.flags|=b.flags;
         } else {
-          rows.unshift({id:b.id,name:b.name.trim(),age:b.age,text:b.text,flags:b.flags,at:Date.now()});
+          row={id:b.id,name:b.name.trim(),age:b.age,text:b.text,flags:b.flags,at:Date.now()};
+          rows.unshift(row);
         }
+        if(reply && !row.reply){row.reply=reply;row.replyAt=Date.now();}
         return true;
       });
-      return send(200);
+      return conflict ? send(409) : send(200,{saved:!!reply});
     }
     if (!authorized(req)) return send(401);
     if (b.action==="list") return send(200,{rows:(await read()).rows});
