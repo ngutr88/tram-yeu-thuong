@@ -7,8 +7,7 @@ function createNightArt(sky,lights,surprises,playEffect,bloom,tapSky){
   let w,h,water,lean,show,stroke,pressed;
   const flowers=[];
 
-  // The opening burst gives way to four constellations. Paint each numeral
-  // just once and let the browser handle the staggered rise and fade.
+  // The sixteen bright points stay in place until the connecting lines fade.
   function welcomeYear(){
     if(!show)return;
     const floor=document.querySelector("body>section h2").getBoundingClientRect().top-16;
@@ -26,10 +25,17 @@ function createNightArt(sky,lights,surprises,playEffect,bloom,tapSky){
       7:"M8 32L12 15Q29 19 66 15C47 43 29 77 27 102"
     };
     const star=new Path2D("M0 -1.35Q.09 -.12 1 0Q.09 .12 0 1.35Q-.09 .12 -1 0Q-.09 -.12 0 -1.35");
+    const start=650,stagger=170,rise=950,hold=3000;
+    const dissolve=start+3*stagger+rise+hold;
+    let lastSpark;
     for(const [i,digit] of [2,0,2,7].entries()){
+      const group=document.createElement("div");
+      group.style.cssText=`position:absolute;left:${i*21+6}%;top:0;width:25%;height:100%`;
+      year.append(group);
       const canvas=document.createElement("canvas");
       canvas.width=200;canvas.height=248;
-      canvas.style.cssText=`left:${i*21+6}%;top:0;width:25%;height:100%`;
+      canvas.style.cssText="inset:0;width:100%;height:100%";
+      group.append(canvas);
       const pen=canvas.getContext("2d");
       pen.scale(2,2);
       pen.translate(18,3);pen.transform(1,0,-.09,1,0,0);
@@ -42,21 +48,35 @@ function createNightArt(sky,lights,surprises,playEffect,bloom,tapSky){
       pen.lineWidth=3.5;pen.strokeStyle="#fff9d6";pen.setLineDash([.2,6]);pen.stroke(curve);
       const points=digit===2?[[10,35],[61,46],[9,101],[64,96]]:
         digit===0?[[39,14],[65,55],[36,102],[10,60]]:[[8,32],[66,15],[42,56],[27,102]];
-      for(const [j,[x,y]] of points.entries()){
-        pen.save();pen.translate(x,y);
-        const r=(i+j)%3===0?7:4;
-        pen.scale(r,r);pen.fillStyle="#fffce0";pen.shadowBlur=10;pen.fill(star);pen.restore();
-      }
-      year.append(canvas);
-      const rise=canvas.animate([
+      group.animate([
         {opacity:0,transform:"translateY(12%)"},
-        {opacity:1,transform:"translateY(0)",offset:.22},
-        {opacity:1,transform:"translateY(-2%)",offset:.76},
-        {opacity:0,transform:"translateY(-12%)"}
-      ],{duration:3200,delay:650+i*170,easing:"ease-in-out",fill:"both"});
-      if(i===3)rise.onfinish=()=>year.remove();
+        {opacity:1,transform:"translateY(0)"}
+      ],{duration:rise,delay:start+i*stagger,easing:"ease-in-out",fill:"both"});
+      canvas.animate([{opacity:1},{opacity:0}],
+        {duration:650,delay:dissolve+i*70,easing:"ease-in-out",fill:"forwards"});
+      // Use the same slant and origin as the strokes, even on narrow screens.
+      const matrix=pen.getTransform();
+      for(const [j,[x,y]] of points.entries()){
+        const point=matrix.transformPoint({x,y});
+        const spark=document.createElement("canvas");
+        spark.width=spark.height=48;
+        spark.style.cssText=`width:${24*unit}px;height:${24*unit}px;left:${(point.x/2-12)*unit}px;top:${(point.y/2-12)*unit}px`;
+        const glow=spark.getContext("2d");
+        const r=(i+j)%3===0?7:4;
+        glow.translate(24,24);glow.scale(2*r,2*r);
+        glow.fillStyle="#fffce0";glow.shadowColor="#ffab39";glow.shadowBlur=10;glow.fill(star);
+        group.append(spark);
+        const dx=(x<38?-1:1)*(8+(i+j)%3*5)*unit;
+        const dy=-(20+(i*3+j*7)%19)*unit;
+        lastSpark=spark.animate([
+          {opacity:1,transform:"translate(0,0) scale(1)"},
+          {opacity:.88,offset:.36},
+          {opacity:0,transform:`translate(${dx}px,${dy}px) scale(.25)`}
+        ],{duration:1450,delay:dissolve+i*70+200+j*70,easing:"ease-in-out",fill:"forwards"});
+      }
     }
     lights.append(year);
+    lastSpark.onfinish=()=>year.remove();
   }
 
   // Exactly 100 samples per silhouette, shared by all three firework renderers.
