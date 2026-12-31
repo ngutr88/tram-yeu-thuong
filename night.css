@@ -73,7 +73,7 @@ h2{font:600 clamp(24px,4vw,46px) Lora,serif;overflow-wrap:anywhere;margin:0}
 }
 main{pointer-events:none}
 main form,main h1,main p,main small{pointer-events:auto}
-@media(max-height:500px){section{padding-bottom:8px}section p{margin:4px 0}section button{padding:7px 16px}}
+@media(max-height:500px){section p{margin:4px 0}section button{padding:7px 16px}}
 
 #lucky{position:absolute;top:0;left:5vw;width:clamp(52px,8vw,108px);padding:0;border:0;background:none;color:#ffe1a3}
 .lantern{display:block;width:100%;max-height:22svh;transform-origin:50% 0;filter:drop-shadow(0 4px 14px #ff401b55)}

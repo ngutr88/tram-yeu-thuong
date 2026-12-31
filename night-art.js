@@ -7,6 +7,35 @@ function createNightArt(sky,lights,surprises,playEffect,bloom,tapSky){
   let w,h,water,lean,show,stroke,pressed;
   const flowers=[];
 
+  // Sample the lit strokes once in broken, inverted strips. Only move the
+  // resulting small canvas while the fireworks are running.
+  const fadeDuration=650;
+  function reflectDigit(source,i,start,rise,fade){
+    const ripple=document.createElement("canvas");
+    ripple.width=source.width;
+    ripple.height=80;
+    ripple.style.cssText=source.parentElement.style.cssText;
+    const pen=ripple.getContext("2d");
+    pen.translate(0,ripple.height);
+    pen.scale(1,-1);
+    const scale=source.height/ripple.height;
+    for(let y=0;y<ripple.height;y+=4){
+      const wave=Math.sin(y*.49+i)*4+Math.sin(y*1.1)*2;
+      pen.globalAlpha=(.38+.62*y/ripple.height)*(.83+.17*Math.cos(y*1.2+i));
+      pen.drawImage(source,0,y*scale,source.width,4*scale,wave,y,ripple.width,3);
+    }
+    const duration=fade+fadeDuration-start;
+    ripple.animate([
+      {opacity:0},{opacity:.38,offset:rise/duration},
+      {opacity:.38,offset:(fade-start)/duration},{opacity:0}
+    ],{delay:start,duration,fill:"both"});
+    ripple.animate([
+      {transform:"translateX(-1px) skewX(-4deg)"},
+      {transform:"translateX(1px) skewX(4deg)"}
+    ],{duration:1550,delay:-i*350,direction:"alternate",easing:"ease-in-out",iterations:6});
+    return ripple;
+  }
+
   // The sixteen bright points stay in place until the connecting lines fade.
   function welcomeYear(){
     if(!show)return;
@@ -19,6 +48,11 @@ function createNightArt(sky,lights,surprises,playEffect,bloom,tapSky){
     year.className="star-year";
     year.setAttribute("aria-hidden","true");
     year.style.cssText=`position:absolute;pointer-events:none;left:${(w-width)/2}px;top:${top}px;width:${width}px;height:${124*unit}px;z-index:1`;
+    const reflection=document.createElement("div");
+    reflection.className="year-reflection";
+    reflection.setAttribute("aria-hidden","true");
+    const depth=Math.min(h*.05,unit*46);
+    reflection.style.cssText=`position:absolute;left:${(w-width)/2}px;top:${h*.95}px;width:${width}px;height:${depth}px;pointer-events:none`;
     const digits={
       2:"M10 35C11 6 65 5 64 35C63 57 21 72 9 101Q19 96 39 100T66 95",
       0:"M39 14C77 14 73 102 36 102C-2 102 2 14 39 14Z",
@@ -48,12 +82,14 @@ function createNightArt(sky,lights,surprises,playEffect,bloom,tapSky){
       pen.lineWidth=3.5;pen.strokeStyle="#fff9d6";pen.setLineDash([.2,6]);pen.stroke(curve);
       const points=digit===2?[[10,35],[61,46],[9,101],[64,96]]:
         digit===0?[[39,14],[65,55],[36,102],[10,60]]:[[8,32],[66,15],[42,56],[27,102]];
+      const appear=start+i*stagger,fade=dissolve+i*70;
+      reflection.append(reflectDigit(canvas,i,appear,rise,fade));
       group.animate([
         {opacity:0,transform:"translateY(12%)"},
         {opacity:1,transform:"translateY(0)"}
-      ],{duration:rise,delay:start+i*stagger,easing:"ease-in-out",fill:"both"});
+      ],{duration:rise,delay:appear,easing:"ease-in-out",fill:"both"});
       canvas.animate([{opacity:1},{opacity:0}],
-        {duration:650,delay:dissolve+i*70,easing:"ease-in-out",fill:"forwards"});
+        {duration:fadeDuration,delay:fade,easing:"ease-in-out",fill:"forwards"});
       // Use the same slant and origin as the strokes, even on narrow screens.
       const matrix=pen.getTransform();
       for(const [j,[x,y]] of points.entries()){
@@ -72,11 +108,11 @@ function createNightArt(sky,lights,surprises,playEffect,bloom,tapSky){
           {opacity:1,transform:"translate(0,0) scale(1)"},
           {opacity:.88,offset:.36},
           {opacity:0,transform:`translate(${dx}px,${dy}px) scale(.25)`}
-        ],{duration:1450,delay:dissolve+i*70+200+j*70,easing:"ease-in-out",fill:"forwards"});
+        ],{duration:1450,delay:fade+200+j*70,easing:"ease-in-out",fill:"forwards"});
       }
     }
-    lights.append(year);
-    lastSpark.onfinish=()=>year.remove();
+    lights.append(reflection,year);
+    lastSpark.onfinish=()=>{year.remove();reflection.remove();};
   }
 
   // Exactly 100 samples per silhouette, shared by all three firework renderers.
