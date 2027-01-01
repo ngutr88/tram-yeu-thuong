@@ -176,10 +176,13 @@ function setScene(next){
   }else{
     resize();
   }
-  if(next==="show" && !still)art.welcomeYear();
+  if(next==="show"){
+    if(still)spring.displayName();
+    else art.welcomeYear();
+  }
   if(next==="show" && music.paused)playPop(1,1,0);
   if(next==="show")recordReceipt?.(3);
-  if(next==="home"){recordReceipt=undefined;resetReply();}
+  if(next==="home"){spring.reset();recordReceipt=undefined;resetReply();}
 }
 function letter(){
   setScene("letter");
@@ -313,8 +316,13 @@ function atmosphere(time){
 // On phones the compositor moves small luminous layers, leaving the full sky untouched.
 const lights=$("#lights");
 const surprises=createSurprises(lights,()=>card?.name,burst,playEffect);
-const secrets=createSecrets(lights,$("section p"),playEffect);
-const art=createNightArt(sky,lights,surprises,playEffect,secrets.flower,tapSky);
+const spring=createSpring({
+  lights,burst,surprises,paintMai:pen=>art.paintMai(pen),
+  getName:()=>scene==="show"?card.name:"",
+  isStill:()=>still,isLean:()=>lean
+});
+const secrets=createSecrets(lights,$("section p"),playEffect,spring.find);
+const art=createNightArt(sky,lights,surprises,playEffect,secrets.flower,tapSky,spring);
 const shells=[];
 // Keep the regular layered renderer until the worker has its own working canvas.
 let fireworks,illustrations,lanternWorker,workerReady=false;
@@ -668,6 +676,7 @@ function resize(){
   clearTimeout(launchTimer);
   cancelAnimationFrame(raf);
   stopFireworks();
+  spring.clearSky();
   secrets.reset();
   art.reset();
   for(const shell of shells)for(const animation of shell.animations)animation.cancel();
@@ -930,6 +939,7 @@ function render(now){
 let tap=0;
 function tapSky(e){
   if(scene==="letter" || (still && scene==="home"))return;
+  spring.clearName();
   if(!still && secrets.tap(e.clientX,e.clientY,e.clientY>=horizon))return;
   if(!still && e.clientY>=horizon){
     art.release(e.clientX,e.clientY);
@@ -1055,6 +1065,7 @@ launchWish.onclick=()=>{
   const seal=wishSeal;
   wishDialog.close();
   clearWish();
+  spring.find("lamp");
   art.wishLamp(seal,message,still);
   $("#wish-status").textContent="Đã thả đèn "+seal+". Chúc điều ước của bạn thành hiện thực!";
   wishTimer=setTimeout(()=>$("#wish-status").textContent="",8000);

@@ -1,6 +1,6 @@
 "use strict";
 
-function createNightArt(sky,lights,surprises,playEffect,bloom,tapSky){
+function createNightArt(sky,lights,surprises,playEffect,bloom,tapSky,spring){
   const patterns=["heart","star","butterfly","planet","bloom","round"];
   const tau=Math.PI*2;
   const gold="#fff2c9",pink="#ff90cf",blue="#90e8ff";
@@ -46,7 +46,7 @@ function createNightArt(sky,lights,surprises,playEffect,bloom,tapSky){
     if(!show)return;
     const start=preparedYear || buildYear(false);
     preparedYear=null;
-    start?.();
+    if(start)start();else spring.displayName();
   }
   function buildYear(staged){
     const floor=document.querySelector("body>section h2").getBoundingClientRect().top-16;
@@ -148,7 +148,11 @@ function createNightArt(sky,lights,surprises,playEffect,bloom,tapSky){
         }
       }
     }
-    lastSpark.onfinish=()=>{year.remove();reflection.remove();};
+    lastSpark.onfinish=()=>{
+      if(!year.isConnected)return;
+      year.remove();reflection.remove();
+      spring.displayName();
+    };
     return ()=>{
       lights.append(reflection,year);
       for(const animation of waiting)animation.play();
@@ -338,10 +342,13 @@ function createNightArt(sky,lights,surprises,playEffect,bloom,tapSky){
       pen.scale(branch.width/288,branch.height/216);
       paintMai(pen);
       lights.append(branch);
-      if(!moving)continue;
       branch.style.pointerEvents="auto";
       branch.style.cursor="pointer";
-      branch.onclick=e=>flutter(e.clientX,e.clientY,right);
+      branch.onclick=e=>{
+        if(moving)flutter(e.clientX,e.clientY,right);
+        spring.harvest();
+      };
+      if(!moving)continue;
       if(right)flutter(w-width*.55,top+height*.55,right,true);
       branch.animate([{transform:"rotate(-1.2deg)"},{transform:"rotate(1.5deg)"}],
         {duration:right?4200:5100,iterations:Infinity,direction:"alternate",easing:"ease-in-out"});
@@ -485,6 +492,7 @@ function createNightArt(sky,lights,surprises,playEffect,bloom,tapSky){
     y=Math.max(h*.49,Math.min(y,h*.74));
     lamp.style.cssText=`width:${size}px;left:${x-size/2}px;top:${y-size*.53}px;z-index:2`;
     lights.append(lamp);
+    spring.find("lamp");
     const travel=Math.max(size*.28-x,Math.min(w-size*.28-x,drift*.65+(w*.5-x)*.22));
     const frames=Array.from({length:49},(_,i)=>{
       const t=i/48,wave=Math.sin(t*tau*1.45);
@@ -502,6 +510,7 @@ function createNightArt(sky,lights,surprises,playEffect,bloom,tapSky){
     if(!e.isPrimary || e.button!==0)return;
     pressed=e.pointerId;
     if(!show)return;
+    spring.clearName();
     const x=e.clientX,y=e.clientY;
     if(!sky.hasPointerCapture(e.pointerId))sky.setPointerCapture(e.pointerId);
     if(y>=water){
@@ -589,6 +598,7 @@ function createNightArt(sky,lights,surprises,playEffect,bloom,tapSky){
       const closed=Math.hypot(e.clientX-x0,e.clientY-y0)<Math.max(46,Math.min(dx,dy)*.46);
       if(closed && Math.min(dx,dy)>52 && Math.abs(area)>dx*dy*.7){
         bloom((left+right)/2,(top+bottom)/2,Math.max(dx,dy));
+        spring.find("flower");
         flowering=true;
       }
     }
@@ -608,7 +618,7 @@ function createNightArt(sky,lights,surprises,playEffect,bloom,tapSky){
   sky.onclick=e=>{if(!window.PointerEvent || e.detail===0)tapSky(e);};
   sky.addEventListener("contextmenu",e=>{if(show)e.preventDefault();});
   return {
-    blessings,paintLamp,wishLamp,point,release,lotus,flowers,sparkle,prepareYear,welcomeYear,
+    paintMai,blessings,paintLamp,wishLamp,point,release,lotus,flowers,sparkle,prepareYear,welcomeYear,
     finale:i=>patterns[Math.abs(i)%patterns.length],
     randomShape:()=>Math.random()<.54?"round":patterns[Math.floor(Math.random()*patterns.length)],
     reset(){

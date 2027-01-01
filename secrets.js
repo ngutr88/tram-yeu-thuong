@@ -2,7 +2,7 @@
 
 // Illustrate each secret once in its own local coordinates. Only placement,
 // scale and opacity change during playback, even when several overlap.
-function createSecrets(lights,hint,playEffect){
+function createSecrets(lights,hint,playEffect,find){
   const tau=Math.PI*2;
   const gold="#ffdc82",cream="#fff7d4",rose="#ff7093";
   const art=new Map();
@@ -297,7 +297,7 @@ function createSecrets(lights,hint,playEffect){
   function tap(x,y,water){
     if(!enabled)return false;
     if(moon && Math.hypot(x-moon.x,y-moon.y)<=Math.max(31,moon.r*1.45)){
-      taps=0;moonrise();return true;
+      taps=0;moonrise();if(show)find("moon");return true;
     }
     const now=performance.now();
     taps=water===lastSurface && now-lastTap<575?taps+1:1;
@@ -306,6 +306,7 @@ function createSecrets(lights,hint,playEffect){
       taps=0;
       if(water)ascend();
       else shower();
+      if(show)find(water?"dragon":"stars");
     }
     return false;
   }

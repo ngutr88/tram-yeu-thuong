@@ -9,7 +9,7 @@
 function openLegacy(){if (/(?:^#|&)(?:gui|mau)=/.test(location.hash)) location.replace("tao-thiep.html"+location.hash);}
 openLegacy();addEventListener("hashchange",openLegacy);
 </script>
-<link rel="stylesheet" href="night.css?v=44">
+<link rel="stylesheet" href="night.css?v=45">
 <script defer src="playlist.js?v=19"></script>
 <script defer src="swallows.js?v=32"></script>
 <script defer src="receipts.js?v=35"></script>
@@ -17,10 +17,11 @@ openLegacy();addEventListener("hashchange",openLegacy);
 <script defer src="keepsake.js?v=3"></script>
 <script defer src="greeting.js?v=42"></script>
 <script defer src="wishes.js?v=6"></script>
-<script defer src="surprises.js?v=27"></script>
-<script defer src="secrets.js?v=31"></script>
-<script defer src="night-art.js?v=43"></script>
-<script defer src="night.js?v=51"></script>
+<script defer src="surprises.js?v=28"></script>
+<script defer src="secrets.js?v=32"></script>
+<script defer src="night-art.js?v=44"></script>
+<script defer src="spring.js?v=1"></script>
+<script defer src="night.js?v=52"></script>
 </head>
 <body>
 <canvas class="skyline" aria-hidden="true"></canvas>
@@ -72,7 +73,7 @@ openLegacy();addEventListener("hashchange",openLegacy);
     <span id="music-label">Bật nhạc</span>
   </button>
   <details id="sky-menu" hidden>
-    <summary aria-label="Menu đêm giao thừa" title="Điều ước, hồi âm và thư">
+    <summary aria-label="Menu đêm giao thừa" title="Hái lộc, khám phá, điều ước, hồi âm và thư">
       <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
         <path d="M4 6h16M4 12h16M4 18h16"/>
       </svg>
@@ -81,6 +82,8 @@ openLegacy();addEventListener("hashchange",openLegacy);
     <div class="sky-actions">
       <button id="wish-open" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2Q13 11 22 12Q13 13 12 22Q11 13 2 12Q11 11 12 2Z"/></svg><span>Điều ước</span></button>
       <button id="reply-open" aria-haspopup="dialog" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21 3.8 13A5.8 5.8 0 0 1 12 4.8 5.8 5.8 0 0 1 20.2 13Z"/></svg><span>Hồi âm</span></button>
+      <button id="harvest-open" aria-haspopup="dialog">Hái lộc</button>
+      <button id="journey-open" aria-haspopup="dialog">Khám phá <span id="journey-count">0/5</span></button>
       <button id="read">Đọc lại thư</button>
       <button id="back">Về đầu</button>
     </div>
@@ -154,11 +157,49 @@ openLegacy();addEventListener("hashchange",openLegacy);
       <span>✦ &nbsp; LỘC ĐẦU NĂM &nbsp; ✦</span>
       <h2 id="luck-title"></h2>
       <p id="luck-text"></p>
+      <div id="luck-number"></div>
     </div>
     <div class="fold" aria-hidden="true"><span>Tết</span></div>
-    <button id="accept" autofocus>Nhận lộc</button>
+    <div class="luck-actions">
+      <button id="save-luck">Lưu ảnh</button>
+      <button id="accept" autofocus>Nhận lộc</button>
+    </div>
   </div>
 </dialog>
+<dialog id="harvest" class="spring" aria-labelledby="harvest-title">
+  <button class="spring-close" aria-label="Đóng">×</button>
+  <div class="spring-label">TRẠM TẾT · 2027</div>
+  <h2 id="harvest-title">Hái lộc đầu năm</h2>
+  <p>Chọn một bao lì xì trên cành mai nhé!</p>
+  <div class="bough">
+    <canvas width="576" height="432" aria-hidden="true"></canvas>
+    <button data-loc="0"><b>Yêu</b>Tình duyên</button>
+    <button data-loc="1"><b>Trí</b>Học tập</button>
+    <button data-loc="2"><b>Lộc</b>Công việc</button>
+    <button data-loc="3"><b>An</b>Sức khỏe</button>
+  </div>
+  <p class="spring-foot">Quẻ vui đón xuân, chỉ để giải trí.</p>
+</dialog>
+<dialog id="journey" class="spring" aria-labelledby="journey-title">
+  <button class="spring-close" id="journey-close" aria-label="Đóng">×</button>
+  <div class="spring-label">ĐÊM GIAO THỪA</div>
+  <h2 id="journey-title">Năm điều bí mật</h2>
+  <div id="quest">
+    <p id="progress" aria-live="polite"></p>
+    <div id="tasks"></div>
+    <button id="prize" hidden>Mở quà của Nguyên</button>
+    <button id="replay-name">Xem lại pháo hoa tên bạn</button>
+  </div>
+  <div id="reward" hidden>
+    <div class="gold-seal" aria-hidden="true">Tết</div>
+    <h3></h3>
+    <p>Giữa bao nhiêu điều rực rỡ đêm nay, điều Nguyên thích nhất là bạn đã ở lại đến tận ngôi sao cuối cùng.</p>
+    <p>Mong năm nay, những hôm bạn thấy mình bé xíu cũng sẽ có ai đó nhìn ra ánh sáng của bạn. Cảm ơn bạn đã ghé chơi!</p>
+    <em>Nguyên</em>
+    <button id="encore">Bắn pháo hoa mừng xuân</button>
+  </div>
+</dialog>
+<div id="discovery" role="status"></div>
 <dialog id="reply" aria-labelledby="reply-title">
   <button id="reply-close" aria-label="Đóng"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18"/></svg></button>
   <div class="seal" aria-hidden="true">✦</div>

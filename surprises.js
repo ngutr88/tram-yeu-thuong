@@ -20,8 +20,10 @@ function createSurprises(lights,getName,burst,playEffect){
     animation.onfinish=()=>node.remove();
     return animation;
   }
-  document.querySelector("#lucky").onclick=()=>{
-    const [title,text]=fortunes[next++%fortunes.length];
+  document.querySelector("#lucky").onclick=()=>openPacket(...fortunes[next++%fortunes.length]);
+  function openPacket(title,text){
+    const luckyNumber=String(1+Math.floor(Math.random()*99)).padStart(2,"0");
+    packet.querySelector("#luck-number").textContent="Số may mắn · "+luckyNumber;
     packet.querySelector("h2").textContent=title;
     packet.querySelector("p").textContent=text;
     packet.showModal();
@@ -242,7 +244,7 @@ function createSurprises(lights,getName,burst,playEffect){
       animateOnce(splash,[{transform:"scale(.15)",opacity:1},{transform:"scale(1.6)",opacity:0}],{delay:i?1440:0,duration:670});
     }
   }
-  return {charge,cancelCharge,koi,fish:makeFish,prepareWish,reset(){
+  return {openPacket,charge,cancelCharge,koi,fish:makeFish,prepareWish,reset(){
     preparedWish?.cancel();
     preparedWish=null;
     wishUntil=0;

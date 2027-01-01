@@ -210,7 +210,7 @@ h2 {font:600 1.75rem/1.3 var(--serif);letter-spacing:-.02em;color:var(--wine);ov
   .stage {width:min(100%,456px);grid-template-columns:44px minmax(0,min(68vw,34svh)) 44px;gap:10px}
   .stage .round {position:static}
   .art {grid-column:2;border-radius:12px}
-  .preview {grid-column:2}
+  .stage .preview {display:none}
   form {width:min(100%,460px);gap:20px}
   .mobile {display:inline-flex;margin-top:-8px}
   .choices {gap:12px}
