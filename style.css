@@ -91,10 +91,12 @@ legend {width:100%}
 .choices svg {width:15px;height:15px;stroke-width:3}
 .choices :checked ~ i {display:grid}
 .field {min-width:0}
-#recipient,.box,#sharing textarea {background:var(--surface);border:1px solid #d9c7b6;border-radius:var(--radius);width:100%;margin-top:8px;display:block}
-#recipient {height:48px;padding:0 16px}
+.names{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,182px),1fr));gap:14px}
+#qr-image{display:block;width:min(100%,320px);height:auto;margin:2px auto 14px;image-rendering:pixelated}
+#sender,#recipient,.box,#sharing textarea {background:var(--surface);border:1px solid #d9c7b6;border-radius:var(--radius);width:100%;margin-top:8px;display:block}
+#sender,#recipient {height:48px;padding:0 16px}
 input::placeholder {color:var(--muted)}
-#recipient:focus,.box:focus-within {border-color:var(--accent);outline:3px solid #bc3c231e}
+#sender:focus,#recipient:focus,.box:focus-within {border-color:var(--accent);outline:3px solid #bc3c231e}
 .row {justify-content:space-between;flex-wrap:wrap;gap:6px}
 #another {font-size:.9rem;color:var(--accent);min-height:44px;margin:-10px 0;gap:6px}
 #another svg {width:17px}

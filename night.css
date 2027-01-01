@@ -322,7 +322,7 @@ html[data-staged] :is(header,section) *{animation-play-state:paused!important}
 }
 
 /* Spring activities share the existing sky menu. */
-.sky-actions{max-height:calc(84dvh - 85px);overflow:auto}
+.sky-actions{max-height:calc(84dvh - 90px);overflow:auto}
 #journey-count{color:var(--gold);font-size:12px}
 .spring{
   width:min(420px,94vw);max-height:92dvh;overflow:auto;padding:28px 20px 20px;
@@ -404,3 +404,37 @@ html[data-staged] :is(header,section) *{animation-play-state:paused!important}
   .bough button{font-size:11px}
   #harvest .spring-foot{margin:0}
 }
+
+#send-on{display:flex;align-items:center;justify-content:center;min-height:44px;padding:6px;border-radius:24px;font:600 14px system-ui;background:var(--gold);color:#48152c;text-decoration:none}
+.sky-actions:has(#river-open[hidden]) #send-on{grid-column:1/-1}
+#river{width:min(450px,94vw);background:radial-gradient(ellipse at 50% -10%,#792e49,transparent 60%),#190f2b}
+#lotuses{
+  position:relative;height:clamp(124px,24dvh,182px);margin:16px -20px 0;overflow:hidden;
+  background:radial-gradient(ellipse 60% 30% at 50% 42%,#ff975452,transparent),
+    radial-gradient(circle at 74% 20%,#ffefba 0 9px,#ffba5730 10px,transparent 35px),
+    linear-gradient(#2e164000 0%,#93425f 42%,#281634 43%,#171632 83%,transparent)
+}
+#lotuses:before,#lotuses:after{content:"";position:absolute;inset:44% 0 0;background:repeating-linear-gradient(178deg,transparent 0 8px,#ffd49816 9px,transparent 10px)}
+#lotuses:after{inset:43% 18% 10% 66%;background:repeating-linear-gradient(1deg,#ffbe742e 0 2px,transparent 3px 7px);clip-path:polygon(40% 0,60% 0,100% 100%,0 100%)}
+#lotuses button,#lotuses>svg{position:absolute;width:25%;max-width:100px;left:50%;top:62%;padding:0;transform:translate(-50%,-50%);background:none;border:0;z-index:1}
+#lotuses button svg{width:100%;display:block}
+#lotuses button:nth-child(2){left:18%;top:52%}
+#lotuses button:nth-child(3){left:82%;top:50%}
+#lotuses button:nth-child(4){left:35%;top:33%;width:19%}
+#lotuses button:nth-child(5){left:63%;top:30%;width:17%}
+#lotuses button[aria-pressed=true] svg,#lotuses button:hover svg{filter:drop-shadow(0 0 9px #ffb22c);transform:scale(1.12)}
+html:not([data-still]) #lotuses svg .flame{transform-origin:50px 38px;animation:flicker 1.6s ease-in-out infinite alternate}
+#river-reading blockquote{margin:6px 0 14px;text-wrap:balance;font:500 18px/1.5 Lora,serif;color:#fff0ce;overflow-wrap:anywhere}
+#river-status:empty{display:none}
+#river-status{color:#ffda91}
+#river-view>button,#river-write button{width:100%;margin-top:10px}
+#heart{min-width:108px;color:#ffc8d1}
+#heart[aria-pressed=true]{background:#89304b;color:#fff}
+#compose-wish,#publish{background:linear-gradient(115deg,#ffebba,#ffb377);color:#551928;font-weight:650}
+#publish:disabled{opacity:.55;cursor:default}
+#river-write{text-align:left;font-size:14px;line-height:1.5}
+#river-write p{text-align:center}
+#river-write textarea{margin-top:6px;padding:12px;font:16px/1.5 system-ui;color:white;background:#160e24;border:1px solid #ffd69888;border-radius:14px;width:100%;resize:vertical}
+#river-write small{margin:4px 0 14px;font-size:13px;color:#ffcdb3}
+#river-write .consent{display:flex;gap:10px;cursor:pointer}
+#consent{flex:none;accent-color:#bb2243;width:19px;height:19px;margin:1px 0}

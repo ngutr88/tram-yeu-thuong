@@ -120,7 +120,7 @@ skyMenu.addEventListener("keydown",event=>{
 });
 // Restore focus before a dialog captures the element to return to.
 skyMenu.addEventListener("click",event=>{
-  if(event.target.closest("button"))closeSkyMenu();
+  if(event.target.closest("button,a"))closeSkyMenu();
 },true);
 function stageControls(staged){
   skyMenu.open=false;
@@ -323,6 +323,7 @@ const spring=createSpring({
 });
 const secrets=createSecrets(lights,$("section p"),playEffect,spring.find);
 const art=createNightArt(sky,lights,surprises,playEffect,secrets.flower,tapSky,spring);
+setupRiver(art.lotus);
 const shells=[];
 // Keep the regular layered renderer until the worker has its own working canvas.
 let fireworks,illustrations,lanternWorker,workerReady=false;

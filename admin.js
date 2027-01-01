@@ -12,6 +12,12 @@ function lock(){
   session++;
   rows=filtered=[];selected=null;
   dialog.close();
+  $("#moderation").replaceChildren();
+  $("#moderation").hidden=true;
+  $("#records").hidden=false;
+  $("#unread").textContent="";
+  $("#mark-read").hidden=true;
+  document.querySelectorAll(".metrics strong").forEach(el=>el.textContent="0");
   $("tbody").replaceChildren();
   for(const key of ["#person","#date","blockquote","#response","#count"])$(key).textContent="";
   $("#query").value="";$("#filter").value="0";
@@ -46,23 +52,44 @@ function view(row){
   $("blockquote").textContent=row.text;
   $("#response").hidden=!row.reply;
   $("#response").textContent=row.reply?"Hồi âm · "+format.format(row.replyAt)+"\n"+row.reply:"";
+  $("#mark-read").hidden=!row.reply;
+  $("#mark-read").textContent=row.read?"Đánh dấu chưa đọc":"Đánh dấu đã đọc";
   dialog.showModal();
 }
 function render(){
   const query=$("#query").value.trim().toLocaleLowerCase("vi").normalize();
   const flag=Number($("#filter").value);
-  filtered=rows.filter(row=>row.name.toLocaleLowerCase("vi").normalize().includes(query) &&
-    (flag===8 ? !!row.reply : flag<0 ? !(row.flags&1) : (!flag || row.flags&flag)));
+  const inbox=flag>=8;
+  $("#unread").textContent=rows.filter(r=>r.reply&&!r.read).length+" chưa đọc";
+  $("#query").placeholder=inbox?"Tìm tên hoặc nội dung hồi âm":"Tìm theo tên";
+  $("#query").setAttribute("aria-label",$("#query").placeholder);
+  $("#all").setAttribute("aria-pressed",String(!inbox&&$("#moderation").hidden));
+  $("#inbox").setAttribute("aria-pressed",String(inbox&&$("#moderation").hidden));
+  $("#review-wishes").setAttribute("aria-pressed",String(!$("#moderation").hidden));
+  $("#export").hidden=!$("#moderation").hidden;
+  const headings=document.querySelectorAll("thead th");
+  headings[2].textContent=inbox?"Giờ hồi âm":"Thời gian nhận";
+  headings[3].textContent=inbox?"Tin nhắn":"Trạng thái";
+  headings[4].textContent=inbox?"Hồi âm":"Lời chúc";
+  filtered=rows.filter(row=>{
+    const haystack=row.name+(inbox?" "+(row.reply||""):"");
+    if(!haystack.toLocaleLowerCase("vi").normalize().includes(query))return false;
+    if(inbox)return row.reply && (flag===8 || !!row.read===(flag===10));
+    return flag<0 ? !(row.flags&1) : (!flag || row.flags&flag);
+  });
+  if(inbox)filtered.sort((a,b)=>b.replyAt-a.replyAt);
   page=Math.min(page,Math.max(0,Math.ceil(filtered.length/pageSize)-1));
   const start=page*pageSize, items=filtered.slice(start,start+pageSize);
   const body=$("tbody");
   body.replaceChildren();
   for(const row of items){
     const line=body.insertRow();
-    for(const value of [row.name,row.age??"—",format.format(row.at),state(row)])line.insertCell().textContent=value;
+    line.classList.toggle("fresh",inbox&&!row.read);
+    const summary=inbox?row.reply:state(row);
+    for(const value of [row.name,row.age??"—",format.format(inbox?row.replyAt:row.at),summary])line.insertCell().textContent=value;
     const button=document.createElement("button");
-    button.textContent="Xem thư";
-    button.setAttribute("aria-label","Xem lời chúc của "+row.name);
+    button.textContent=inbox?(row.read?"Đã đọc":"Chưa đọc"):"Xem thư";
+    button.setAttribute("aria-label",(inbox?"Xem hồi âm của ":"Xem lời chúc của ")+row.name);
     button.onclick=()=>view(row);
     line.insertCell().append(button);
   }
@@ -110,7 +137,71 @@ $("#logout").onclick=async()=>{
 $("#query").oninput=$("#filter").onchange=()=>{page=0;render();};
 $("#prev").onclick=()=>{page--;render();};
 $("#next").onclick=()=>{page++;render();};
-$("#refresh").onclick=load;
+$("#refresh").onclick=()=>$("#moderation").hidden?load():reviewWishes();
+function switchView(value){
+  $("#moderation").hidden=true;
+  $("#moderation").replaceChildren();
+  $("#records").hidden=false;
+  $("#query").value="";
+  $("#filter").value=value;
+  page=0;notice();render();
+}
+$("#inbox").onclick=()=>switchView("8");
+$("#all").onclick=()=>switchView("0");
+$("#mark-read").onclick=async()=>{
+  const row=rows.find(r=>r.id===selected);
+  if(!row?.reply)return;
+  const current=session,read=!row.read;
+  $("#mark-read").disabled=true;
+  try{
+    if(!await request("inbox",{id:row.id,read}) || current!==session)return;
+    row.read=read;
+    if(selected===row.id)$("#mark-read").textContent=read?"Đánh dấu chưa đọc":"Đánh dấu đã đọc";
+    render();
+  }catch(error){dialog.close();fail(error);}
+  finally{$("#mark-read").disabled=false;}
+};
+let reviewVersion=0;
+async function reviewWishes(){
+  const panel=$("#moderation"),current=session,version=++reviewVersion;
+  $("#records").hidden=true;panel.hidden=false;
+  render();notice();panel.textContent="Đang tải điều ước…";
+  try{
+    const result=await request("moderation");
+    if(!result || current!==session || version!==reviewVersion || panel.hidden)return;
+    const items=result.rows.sort((a,b)=>a.approved-b.approved||b.at-a.at);
+    const pending=items.filter(r=>!r.approved).length;
+    const title=document.createElement("h2");
+    title.textContent=pending+" chờ duyệt · "+(items.length-pending)+" trên sông";
+    const note=document.createElement("p");
+    note.textContent="Chỉ duyệt lời ước phù hợp, không chứa thông tin cá nhân. Duyệt xong, mọi người đều có thể đọc.";
+    panel.replaceChildren(title,note);
+    for(const row of items){
+      const card=document.createElement("article");
+      const text=document.createElement("div"),info=document.createElement("small");
+      text.textContent=row.text;
+      info.textContent=format.format(row.at)+(row.approved?" · Đã đăng · "+row.hearts+" tim":" · Chờ duyệt");
+      card.append(info,text);
+      for(const decision of (row.approved?["remove"]:["approve","remove"])){
+        const button=document.createElement("button");
+        button.dataset.decision=decision;
+        button.textContent=decision==="approve"?"Duyệt đăng":row.approved?"Gỡ khỏi sông":"Từ chối";
+        if(decision==="approve")button.className="primary";
+        button.onclick=async()=>{
+          if(decision==="remove"&&!confirm("Xóa điều ước này vĩnh viễn?"))return;
+          for(const item of card.querySelectorAll("button"))item.disabled=true;
+          try{
+            if(await request("moderate",{id:row.id,decision}) && current===session && !panel.hidden)await reviewWishes();
+          }catch(error){fail(error);}
+          finally{for(const item of card.querySelectorAll("button"))item.disabled=false;}
+        };
+        card.append(button);
+      }
+      panel.append(card);
+    }
+  }catch(error){panel.textContent="";fail(error);}
+}
+$("#review-wishes").onclick=reviewWishes;
 $(".close").onclick=()=>dialog.close();
 $("#remove").onclick=async()=>{
   if(!confirm("Xóa vĩnh viễn lượt nhận này?"))return;
@@ -126,8 +217,8 @@ $("#export").onclick=()=>{
     if(/^\s*[=+\-@]/.test(s))s="'"+s;
     return '"'+s.replaceAll('"','""')+'"';
   }
-  const grid=[["Tên","Tuổi","Thời gian (Việt Nam)","Trạng thái","Lời chúc"],
-    ...filtered.map(row=>[row.name,row.age,format.format(row.at),state(row),row.text])];
+  const grid=[["Tên","Tuổi","Thời gian (Việt Nam)","Trạng thái","Hồi âm","Giờ hồi âm (Việt Nam)","Trạng thái đọc","Lời chúc"],
+    ...filtered.map(row=>[row.name,row.age,format.format(row.at),state(row),row.reply,row.reply?format.format(row.replyAt):"",row.reply?(row.read?"Đã đọc":"Chưa đọc"):"",row.text])];
   const csv="\uFEFF"+grid.map(line=>line.map(cell).join(",")).join("\r\n");
   const link=document.createElement("a");
   link.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));

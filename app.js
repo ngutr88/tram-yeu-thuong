@@ -2,6 +2,8 @@
 const $ = selector => document.querySelector(selector);
 const $$ = selector => [...document.querySelectorAll(selector)];
 const recipient = $("#recipient");
+const sender = $("#sender");
+const signedText = card => card.text + (card.sender ? "\n\n— "+card.sender : "");
 const message = $("#message");
 const viewer = $("#viewer");
 const sharing = $("#sharing");
@@ -73,11 +75,23 @@ let custom = false;
 const choice = () => options.findIndex(radio => radio.checked);
 const draft = () => ({
   name: cleanName(recipient.value),
+  sender: cleanName(sender.value),
   text: message.value.trim(),
   template: choice()
 });
 function parseLink() {
   const params = new URLSearchParams(location.hash.slice(1));
+  if(params.has("thu")){
+    const raw=params.get("thu");
+    if(raw.length>2200)return null;
+    try{
+      const bytes=Uint8Array.from(atob(raw.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0));
+      const parts=new TextDecoder("utf-8",{fatal:true}).decode(bytes).split("\0");
+      if(parts.length!==3)return null;
+      for(const [i,key] of ["gui","ky","viet"].entries())params.set(key,parts[i]);
+    }catch{return null;}
+  }
+  const signature=cleanName(params.get("ky")||"");
   const name = cleanName(params.get("gui") || "");
   if (name.length > recipient.maxLength) return null;
   const selected = themes.findIndex(([key]) => key === params.get("mau"));
@@ -86,17 +100,24 @@ function parseLink() {
   const choice = /^\d+$/.test(index) ? suggestions[Number(index)] : null;
   const body = (params.get("viet") || "").trim();
   const text = body && body.length <= message.maxLength ? body : choice || (name ? suggestions[suggestedIndex(name, legacyCount)] : legacyGeneral);
-  return { name, text, template:selected < 0 ? 3 : selected };
+  return { name, text, sender:signature.length<=sender.maxLength?signature:"", template:selected < 0 ? 3 : selected };
 }
 function cardUrl(card) {
   // Stay on the origin being reviewed. Never point a local card at production.
   const url = new URL(location.href);
   url.search = "";
   const params = new URLSearchParams({mau:themes[card.template][0]});
+  if (card.sender) params.set("ky",card.sender);
   if (card.name) params.set("gui", card.name);
   const index = suggestions.indexOf(card.text);
   if (index >= 0) params.set("loi", index);
   else if (card.name || card.text !== legacyGeneral) params.set("viet", card.text);
+  // Keep old links readable. Compact long percent-encoded messages for QR scanning.
+  if(params.toString().length>800){
+    const bytes=new TextEncoder().encode([card.name,card.sender||"",card.text].join("\0"));
+    for(const key of ["gui","ky","viet","loi"])params.delete(key);
+    params.set("thu",btoa(String.fromCharCode(...bytes)).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,""));
+  }
   url.hash = params.toString();
   return url.href;
 }
@@ -121,15 +142,16 @@ function refresh() {
   const card = draft();
   $("#counter").textContent = message.value.length + "/320";
   $("#selected").textContent = themes[card.template][1];
-  $("#reset").hidden = !card.name && card.text === general && !card.template;
+  $("#reset").hidden = !card.name && !card.sender && card.text === general && !card.template;
   $("#error").textContent = "";
   message.removeAttribute("aria-invalid");
   if (ready) {
-    tetCardArt.compose(pen,card,{art,title,rubyTitle,festival,wide:card.text===general || card.text===legacyGeneral});
+    tetCardArt.compose(pen,{...card,text:signedText(card)},{art,title,rubyTitle,festival,wide:card.text===general || card.text===legacyGeneral});
     festival.theme(themes[card.template][0]);
   }
 }
 function populate(card) {
+  sender.value = card?.sender || "";
   recipient.value = card?.name || "";
   message.value = card?.text ?? general;
   options[card?.template || 0].checked = true;
@@ -146,6 +168,7 @@ function valid() {
   if (!ready) $("#error").textContent = "Tranh chưa tải xong. Vui lòng thử lại.";
   return ready;
 }
+sender.oninput = refresh;
 recipient.oninput = () => {
   const name = cleanName(recipient.value);
   if (!custom) {
@@ -208,7 +231,7 @@ function openViewer(guest=false) {
   $("#for-you").textContent = name;
   viewer.setAttribute("aria-labelledby","for-you");
   $("#salutation").textContent = name;
-  $("#wish-text").textContent = card.text;
+  $("#wish-text").textContent = signedText(card);
   $("#edit").lastChild.textContent = guest ? "Viết thiệp" : "Sửa thiệp";
   $(".intro").hidden = false;
   $(".opened").hidden = true;
@@ -221,7 +244,7 @@ function openViewer(guest=false) {
   $("#open").focus({preventScroll:true});
   if (moving) {
     festival.enable(false);
-    playGreeting({...card, music: soundtrack}, proceed => {
+    playGreeting({...card, text:signedText(card), music: soundtrack}, proceed => {
       festival.enable(moving);
       if (!viewer.open) return;
       if (proceed) reveal();
@@ -306,7 +329,9 @@ function showSharing() {
   const card = draft();
   $("#guest-link").href = cardUrl(card);
   $("#sharing-title").textContent = card.name ? "Thiệp gửi " + card.name : "Chia sẻ thiệp";
-  if (local) $("#share-hint").textContent = "Bản duyệt trên máy này. Liên kết chứa tên và lời chúc. Để gửi ngay, hãy tải ảnh thiệp.";
+  $("#qr-area").hidden=true;
+  $("#show-qr").setAttribute("aria-expanded","false");
+  if (local) $("#share-hint").textContent = "Bản duyệt trên máy này. Mã QR và liên kết chỉ mở trên máy này. Để gửi ngay, hãy tải ảnh thiệp.";
   feedback.textContent = "";
   fallback.hidden = true;
   sharePage.hidden = !navigator.share || local;
@@ -319,7 +344,31 @@ $("[data-share]").onclick = showSharing;
 $("#copy-link").onclick = ()=>copyText(cardUrl(draft()),"Đã sao chép liên kết!");
 $("#copy-wish").onclick = ()=>{
   const card=draft();
-  copyText([labelFor(card.name),card.text,"Chúc mừng năm mới 2027!"].join("\n\n"),"Đã sao chép lời chúc!");
+  copyText([labelFor(card.name),signedText(card),"Chúc mừng năm mới 2027!"].join("\n\n"),"Đã sao chép lời chúc!");
+};
+$("#show-qr").onclick=()=>{
+  const area=$("#qr-area"),image=$("#qr-image");
+  if(area.hidden){
+    try{
+      const url=$("#guest-link").href;
+      const qr=qrcode(0,url.length>1500?"L":"M");
+      qr.addData(url);qr.make();
+      const n=qr.getModuleCount(),unit=Math.max(6,Math.ceil(960/(n+8)));
+      image.width=image.height=(n+8)*unit;
+      const ctx=image.getContext("2d");
+      ctx.fillStyle="white";ctx.fillRect(0,0,image.width,image.height);
+      ctx.fillStyle="#321523";
+      for(let i=0;i<n;i++)for(let j=0;j<n;j++)
+        if(qr.isDark(i,j))ctx.fillRect((j+4)*unit,(i+4)*unit,unit,unit);
+    }catch{feedback.textContent="Chưa tạo được mã QR. Bạn có thể sao chép liên kết.";return;}
+  }
+  area.hidden=!area.hidden;
+  $("#show-qr").setAttribute("aria-expanded",String(!area.hidden));
+  if(!area.hidden)area.scrollIntoView({block:"nearest"});
+};
+$("#save-qr").onclick=()=>{
+  const a=document.createElement("a");
+  a.download="QR-thiep-Tet-2027.png";a.href=$("#qr-image").toDataURL();a.click();
 };
 sharePage.onclick = async()=>{
   try {await navigator.share({title:document.title,url:cardUrl(draft())});}

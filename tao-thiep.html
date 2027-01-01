@@ -7,14 +7,15 @@
   <title>Trạm Tết 2027 • Viết thiệp</title>
   <meta name="description" content="Một tấm thiệp năm mới dành cho cậu. Cảm ơn cậu vì đã luôn ở đây!">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='12' fill='%23a21211'/%3E%3Cpath fill='%23ffe09a' d='M24 39 8 22C0 11 17 3 24 15 31 3 48 11 40 22Z'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="style.css?v=6">
+  <link rel="stylesheet" href="style.css?v=7">
   <script defer src="festive.js?v=6"></script>
   <script defer src="playlist.js?v=19"></script>
   <script defer src="swallows.js?v=32"></script>
   <script defer src="receipts.js?v=35"></script>
   <script defer src="card-art.js?v=1"></script>
   <script defer src="greeting.js?v=42"></script>
-  <script defer src="app.js?v=37"></script>
+  <script defer src="qrcode.js?v=1"></script>
+  <script defer src="app.js?v=38"></script>
 </head>
 <body>
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -107,9 +108,15 @@
             </label>
           </div>
         </fieldset>
+        <div class="names">
         <div class="field">
           <label for="recipient">Tên người nhận</label>
           <input id="recipient" maxlength="36" placeholder="Nhập tên người nhận" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="sender">Chữ ký</label>
+          <input id="sender" maxlength="36" placeholder="Tên bạn (tùy chọn)" autocomplete="off">
+        </div>
         </div>
         <div class="field">
           <div class="row">
@@ -166,8 +173,13 @@
     <button type="button" class="round close" aria-label="Đóng"><svg aria-hidden="true"><use href="#close"/></svg></button>
     <svg aria-hidden="true"><use href="#flower"/></svg>
     <h2 id="sharing-title">Chia sẻ thiệp</h2>
-    <p id="share-hint">Ai có liên kết cũng xem được tên và lời chúc.</p>
+    <p id="share-hint">Ai có liên kết hoặc mã QR đều xem được tên, lời chúc và chữ ký.</p>
     <button id="copy-link" class="btn primary"><svg aria-hidden="true"><use href="#copy"/></svg>Sao chép liên kết</button>
+    <button id="show-qr" class="btn secondary" aria-expanded="false" aria-controls="qr-area">Mã QR của thiệp</button>
+    <div id="qr-area" hidden>
+      <canvas id="qr-image" role="img" aria-label="Mã QR mở thiệp"></canvas>
+      <button id="save-qr" class="btn secondary">Tải mã QR</button>
+    </div>
     <button id="share-page" class="btn secondary" hidden><svg aria-hidden="true"><use href="#send"/></svg>Gửi qua ứng dụng</button>
     <button id="copy-wish" class="btn secondary"><svg aria-hidden="true"><use href="#mail"/></svg>Sao chép lời chúc</button>
     <button class="btn secondary" data-download><svg aria-hidden="true"><use href="#download"/></svg>Tải ảnh thiệp</button>

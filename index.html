@@ -9,7 +9,7 @@
 function openLegacy(){if (/(?:^#|&)(?:gui|mau)=/.test(location.hash)) location.replace("tao-thiep.html"+location.hash);}
 openLegacy();addEventListener("hashchange",openLegacy);
 </script>
-<link rel="stylesheet" href="night.css?v=45">
+<link rel="stylesheet" href="night.css?v=46">
 <script defer src="playlist.js?v=19"></script>
 <script defer src="swallows.js?v=32"></script>
 <script defer src="receipts.js?v=35"></script>
@@ -21,7 +21,8 @@ openLegacy();addEventListener("hashchange",openLegacy);
 <script defer src="secrets.js?v=32"></script>
 <script defer src="night-art.js?v=44"></script>
 <script defer src="spring.js?v=1"></script>
-<script defer src="night.js?v=52"></script>
+<script defer src="river.js?v=1"></script>
+<script defer src="night.js?v=53"></script>
 </head>
 <body>
 <canvas class="skyline" aria-hidden="true"></canvas>
@@ -84,6 +85,8 @@ openLegacy();addEventListener("hashchange",openLegacy);
       <button id="reply-open" aria-haspopup="dialog" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21 3.8 13A5.8 5.8 0 0 1 12 4.8 5.8 5.8 0 0 1 20.2 13Z"/></svg><span>Hồi âm</span></button>
       <button id="harvest-open" aria-haspopup="dialog">Hái lộc</button>
       <button id="journey-open" aria-haspopup="dialog">Khám phá <span id="journey-count">0/5</span></button>
+      <button id="river-open" aria-haspopup="dialog" hidden>Sông điều ước</button>
+      <a id="send-on" href="tao-thiep.html" target="_blank" rel="noopener">Gửi thiệp mới</a>
       <button id="read">Đọc lại thư</button>
       <button id="back">Về đầu</button>
     </div>
@@ -227,6 +230,32 @@ openLegacy();addEventListener("hashchange",openLegacy);
   <div id="wish-count">0/100</div>
   <small id="wish-note">Lời ước hiện trên màn hình vài giây. Trang không lưu hay gửi lời ước cho Nguyên.</small>
   <button id="wish-launch" disabled>Thả đèn trời</button>
+</dialog>
+<dialog id="river" class="spring" aria-labelledby="river-title">
+  <button id="river-close" class="spring-close" aria-label="Đóng">×</button>
+  <div class="spring-label">TRẠM TẾT · 2027</div>
+  <h2 id="river-title">Sông điều ước</h2>
+  <div id="river-view">
+    <div id="lotuses" aria-label="Hoa đăng của mọi người"></div>
+    <div id="river-reading" hidden>
+      <blockquote></blockquote>
+      <button id="heart" aria-pressed="false"></button>
+    </div>
+    <p id="river-hint">Chạm một hoa đăng để đọc lời ước.</p>
+    <button id="river-next" hidden>Đèn tiếp theo</button>
+    <button id="compose-wish">Viết điều ước công khai</button>
+  </div>
+  <div id="river-write" hidden>
+    <p>Một lời ước gửi đến mọi người</p>
+    <label for="public-text">Điều ước ẩn danh · tối đa 100 ký tự</label>
+    <textarea id="public-text" maxlength="100" rows="3" autocomplete="off" spellcheck="false" placeholder="Mong năm nay ai cũng kịp về nhà ăn Tết…"></textarea>
+    <small>Đừng ghi tên, địa chỉ hay thông tin riêng. Nguyên sẽ đọc để duyệt trước khi đăng.</small>
+    <label class="consent"><input id="consent" type="checkbox" autocomplete="off">Tôi đồng ý cho mọi người đọc lời ước này sau khi duyệt.</label>
+    <button id="publish" disabled>Gửi duyệt</button>
+    <button id="river-cancel">Quay lại</button>
+  </div>
+  <p id="river-status" role="status"></p>
+  <button id="retry-river" hidden>Thử lại</button>
 </dialog>
 <div id="wish-status" role="status"></div>
 <audio preload="auto"></audio>

@@ -3,7 +3,8 @@ const {get, put, BlobPreconditionFailedError} = require("@vercel/blob");
 const {createHmac, timingSafeEqual, randomUUID} = require("node:crypto");
 const {setTimeout: delay} = require("node:timers/promises");
 
-const path = "tet-2027/receipts.json";
+const riverPath="tet-2027/river.json";
+const receiptPath = "tet-2027/receipts.json";
 const secret = process.env.TET_ADMIN_SECRET?.trim();
 const cookie = "__Host-tet-admin";
 const lifetime = 8 * 3600;
@@ -18,7 +19,7 @@ function allowed(req, action) {
     bucket = {count:0, until:now + 60000};
     limits.set(key, bucket);
   }
-  return ++bucket.count <= (action === "login" ? 8 : 90);
+  return ++bucket.count <= (action==="publish" ? 5 : action==="login" ? 8 : 90);
 }
 function sign(input) {
   return createHmac("sha256",secret).update(input).digest("base64url");
@@ -37,7 +38,7 @@ function setSession(res,login) {
   const value = login ? payload+"."+sign("session:"+payload) : "";
   res.setHeader("Set-Cookie",cookie+"="+value+"; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age="+(login?lifetime:0));
 }
-async function read() {
+async function read(path=receiptPath) {
   // Compressed responses can have a weak ETag that Blob rejects for ifMatch.
   const file = await get(path,{access:"private",useCache:false,headers:{"Accept-Encoding":"identity"}});
   if (!file) return {rows:[],etag:null};
@@ -47,9 +48,9 @@ async function read() {
   return {rows,etag:file.blob.etag};
 }
 // Keep simultaneous opens and late events from overwriting each other.
-async function update(change) {
+async function update(change,path=receiptPath) {
   for (let i=0;i<6;i++) {
-    const {rows,etag} = await read();
+    const {rows,etag} = await read(path);
     if (!change(rows)) return;
     try {
       await put(path,JSON.stringify(rows),{
@@ -115,7 +116,66 @@ module.exports = async (req,res)=>{
       });
       return conflict ? send(409) : send(200,{saved:!!reply});
     }
+    if (b.action==="river") {
+      if (!allowed(req,"river")) return send(429);
+      const {rows}=await read(riverPath);
+      return send(200,{rows:rows.filter(r=>r.approved).map(({id,text,votes})=>({id,text,hearts:votes.length}))});
+    }
+    if (b.action==="publish") {
+      if (b.consent!==true || typeof b.id!=="string" || !idFormat.test(b.id) ||
+          typeof b.text!=="string" || !b.text.trim() || b.text.length>100 || /[\x00-\x1f]/.test(b.text)) return send(400);
+      if (!allowed(req,"publish")) return send(429);
+      const key=sign("wish:"+b.id);
+      let status=200;
+      await update(rows=>{
+        if (rows.some(r=>r.key===key)) return false;
+        if (rows.length>=500 || rows.filter(r=>!r.approved).length>=150) {status=429;return false;}
+        rows.unshift({id:randomUUID(),key,text:b.text.trim(),at:Date.now(),approved:false,votes:[]});
+        return true;
+      },riverPath);
+      return send(status,{queued:status===200});
+    }
+    if (b.action==="heart") {
+      if (typeof b.id!=="string" || !idFormat.test(b.id) || typeof b.viewer!=="string" || !idFormat.test(b.viewer)) return send(400);
+      if (!allowed(req,"heart")) return send(429);
+      const token=sign("heart:"+b.id+":"+b.viewer);
+      let count;
+      await update(rows=>{
+        const row=rows.find(r=>r.id===b.id && r.approved);
+        if (!row) {count=undefined;return false;}
+        count=row.votes.length;
+        if (row.votes.includes(token)) return false;
+        if (count>=1000) {count=-1;return false;}
+        count=row.votes.push(token);
+        return true;
+      },riverPath);
+      if (count===undefined) return send(404);
+      return count<0 ? send(429) : send(200,{hearts:count});
+    }
     if (!authorized(req)) return send(401);
+    if (b.action==="moderation") {
+      const {rows}=await read(riverPath);
+      return send(200,{rows:rows.map(({id,text,at,approved,votes})=>({id,text,at,approved,hearts:votes.length}))});
+    }
+    if (b.action==="moderate" && idFormat.test(b.id) && ["approve","remove"].includes(b.decision)) {
+      await update(rows=>{
+        const index=rows.findIndex(r=>r.id===b.id);
+        if(index<0)return false;
+        if(b.decision==="approve")rows[index].approved=true;
+        else rows.splice(index,1);
+        return true;
+      },riverPath);
+      return send(200);
+    }
+    if (b.action==="inbox" && idFormat.test(b.id) && typeof b.read==="boolean") {
+      await update(rows=>{
+        const row=rows.find(r=>r.id===b.id);
+        if(!row?.reply || !!row.read===b.read)return false;
+        row.read=b.read;
+        return true;
+      });
+      return send(200);
+    }
     if (b.action==="list") return send(200,{rows:(await read()).rows});
     if (b.action==="remove" && idFormat.test(b.id)) {
       await update(rows=>{

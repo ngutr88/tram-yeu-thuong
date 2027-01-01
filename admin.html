@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>Người nhận · Trạm Tết</title>
-<link rel="stylesheet" href="/admin.css?v=2">
-<script defer src="/admin.js?v=3"></script>
+<link rel="stylesheet" href="/admin.css?v=3">
+<script defer src="/admin.js?v=4"></script>
 </head>
 <body>
 <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -39,11 +39,17 @@
    <div>Tổng lượt nhận<strong>0</strong></div><div>Đã mở thư<strong>0</strong></div>
    <div>Đã ngắm pháo hoa<strong>0</strong></div><div>Đã nhận lì xì<strong>0</strong></div>
  </div>
- <div class="panel">
+ <nav aria-label="Quản lý">
+   <button id="all" aria-pressed="true">Lượt nhận</button>
+   <button id="inbox" aria-pressed="false">Hồi âm <span id="unread"></span></button>
+   <button id="review-wishes" aria-pressed="false">Duyệt điều ước</button>
+ </nav>
+ <div id="moderation" class="panel" hidden></div>
+ <div class="panel" id="records">
   <div class="filters">
    <label class="search"><svg><use href="#search"/></svg><input id="query" type="search" placeholder="Tìm theo tên" aria-label="Tìm theo tên"></label>
    <select id="filter" aria-label="Lọc trạng thái">
-    <option value="0">Tất cả trạng thái</option><option value="8">Có hồi âm</option><option value="-1">Chưa mở thư</option><option value="1">Đã mở thư</option><option value="2">Đã ngắm pháo hoa</option><option value="4">Đã nhận lì xì</option>
+    <option value="0">Tất cả trạng thái</option><option value="8">Có hồi âm</option><option value="9">Hồi âm chưa đọc</option><option value="10">Hồi âm đã đọc</option><option value="-1">Chưa mở thư</option><option value="1">Đã mở thư</option><option value="2">Đã ngắm pháo hoa</option><option value="4">Đã nhận lì xì</option>
    </select>
   </div>
   <table><thead><tr><th>Người nhận</th><th>Tuổi</th><th>Thời gian nhận</th><th>Trạng thái</th><th>Lời chúc</th></tr></thead><tbody></tbody></table>
@@ -54,6 +60,7 @@
 </main>
 <dialog aria-labelledby="person"><button class="close" aria-label="Đóng"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18"/></svg></button>
  <span class="kicker">LỜI CHÚC ĐÃ NHẬN</span><h2 id="person"></h2><p id="date"></p><blockquote></blockquote><blockquote id="response" hidden></blockquote>
+ <button id="mark-read" class="primary" hidden></button>
  <button id="remove">Xóa lượt này</button>
 </dialog>
 </body></html>

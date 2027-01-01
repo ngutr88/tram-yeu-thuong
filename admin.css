@@ -80,3 +80,19 @@ blockquote{font:16px/1.75 Lora,serif;white-space:pre-wrap;margin:20px 0;padding:
  #login{padding:24px}
  .bar{height:64px}header a{font-size:16px;gap:8px}.logo{width:30px;height:30px}
 }
+
+nav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+nav [aria-pressed=true]{background:var(--button);color:white;border-color:transparent}
+nav [aria-pressed=true]:hover:enabled{background:#891635}
+#unread{font-size:12px}
+#mark-read{margin:0 0 12px}
+.fresh{background:var(--wash)}
+.fresh button{background:var(--button);color:white}
+.fresh button:hover:enabled{background:#891635}
+#moderation{padding:20px}
+#moderation article{border-top:1px solid var(--edge);padding:16px 0;overflow-wrap:anywhere}
+#moderation small{color:var(--muted)}
+#moderation article div{font:17px/1.5 Lora,serif;margin:8px 0 14px}
+#moderation button{display:inline-flex;margin-right:6px}
+@media(min-width:761px){td:nth-child(4){max-width:350px}}
+@media(max-width:480px){nav button{flex:auto;padding-inline:9px}#moderation{padding:14px}}
