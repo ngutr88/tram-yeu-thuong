@@ -101,6 +101,7 @@ button:focus:not(:focus-visible){outline:none} button:hover,button:focus-visible
 #exit svg{width:20px;height:20px}
 .music-tools button,#again:not([hidden]),#save:not([hidden]){display:inline-flex;align-items:center;justify-content:center;gap:6px}
 .music-tools button{height:42px}
+.music-tools button span,#again span,#save span{text-box:trim-both cap alphabetic}
 nav{position:absolute;bottom:max(5%,env(safe-area-inset-bottom));display:flex;gap:12px}
 #more{background:#ffc3da;color:#52122e;font-weight:650}
 #mail{background:none;border:0;padding:0;border-radius:8px;position:relative;animation:arrive .65s both}
@@ -440,7 +441,7 @@ ${["pink","yellow"].map((color,i)=>`<svg class="corner ${i?"bottom":""}" viewBox
 <svg viewBox="0 0 116 14" aria-hidden="true"><path pathLength="1" d="M2 9Q33 4 58 10C36 -3 60 -2 58 6C65 -5 75 3 58 10Q81 5 114 9" fill="none" stroke="#d45563" stroke-width="1.45" stroke-linecap="round"/></svg></h2>
 <p><span id="ink"></span><span id="rest" aria-hidden="true"></span></p></main></div>
 </section></article>
-<nav><button id="skip">Bỏ qua</button><button id="again" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10a8 8 0 1 0 0 5M20 4v6h-6"/></svg>Xem lại</button><button id="save" aria-haspopup="dialog" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Lưu thư</button><button id="more" hidden></button></nav>
+<nav><button id="skip">Bỏ qua</button><button id="again" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10a8 8 0 1 0 0 5M20 4v6h-6"/></svg><span>Xem lại</span></button><button id="save" aria-haspopup="dialog" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg><span>Lưu thư</span></button><button id="more" hidden></button></nav>
 </dialog>`;
   document.body.append(host);
   const get = s => root.querySelector(s);

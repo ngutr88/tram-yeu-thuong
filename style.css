@@ -48,7 +48,8 @@ header {border-bottom:1px solid var(--line);background:var(--paper)}
 .brand svg {width:39px;height:39px;color:var(--accent);transform:rotate(-9deg)}
 .effects {gap:24px}
 .effects button {font-size:.91rem;font-weight:500;min-height:44px}
-.effects svg {color:var(--accent);width:18px}
+.effects svg {color:var(--accent);width:18px;height:18px}
+.effects span {text-box:trim-both cap alphabetic}
 .effects i {display:inline-block;position:relative;border-radius:20px;width:32px;height:19px;background:#b3a59a}
 .effects i:after {content:"";position:absolute;top:3px;left:3px;width:13px;height:13px;background:white;border-radius:50%;transition:transform .18s}
 .effects [aria-pressed=true] i {background:var(--accent)}
@@ -332,7 +333,7 @@ h2 {font:600 1.75rem/1.3 var(--serif);letter-spacing:-.02em;color:var(--wine);ov
 .opening .seal {animation:unlock .3s both}
 @keyframes unlock {to{opacity:0;transform:translate(-50%,-70%) scale(1.38) rotate(24deg)}}
 #sound[aria-pressed=true] svg {animation:play-note 1.24s ease-in-out infinite}
-@keyframes play-note {25%{transform:rotate(-10deg) translateY(-2px)}65%{transform:rotate(10deg)}}
+@keyframes play-note {25%{transform:rotate(-10deg)}65%{transform:rotate(10deg)}}
 @media (max-width:720px) {
   .drift span:nth-child(4n),.drift span:nth-child(4n - 1) {display:none}
   .drift {opacity:.54}

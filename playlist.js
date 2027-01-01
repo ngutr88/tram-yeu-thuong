@@ -64,12 +64,13 @@ const tetPlaylist = (() => {
         label:focus-within{outline:2px solid currentColor;outline-offset:3px}
         svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}
         select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}
+        span{text-box:trim-both cap alphabetic}
         .compact{color:inherit;background:transparent;border-color:currentColor;width:42px;padding:0}
         .compact span{display:none}
         @media(max-width:365px){label{width:42px;padding:0}span{display:none}}
       </style>
       <label>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h11M3 10h8M3 15h5M17 17V5l4 2"/><ellipse cx="14" cy="17.5" rx="3" ry="2.5"/></svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4.5h11M3 9.5h8M3 14.5h5M17 17V4.5l4 2"/><ellipse cx="14" cy="17" rx="3" ry="2.5"/></svg>
         <span>Chọn bài</span>
         <select aria-label="Chọn bài hát"></select>
       </label>`;

@@ -42,7 +42,7 @@ p{color:var(--muted);margin:6px 0 24px}
 .metrics div:first-child strong,#remove{color:var(--accent)}
 .filters,footer{padding:16px 20px}
 .search{position:relative;width:min(100%,320px)}
-.search svg{position:absolute;left:14px;top:13px;color:var(--muted)}
+.search svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);pointer-events:none;color:var(--muted)}
 .search input{padding-left:42px;width:100%}
 table{width:100%;border-collapse:collapse;text-align:left}
 th,td{border-block:1px solid var(--edge);padding:14px 20px;overflow-wrap:anywhere}
@@ -52,7 +52,7 @@ td button{color:var(--accent);background:var(--wash);border:0;white-space:nowrap
 #empty{text-align:center;margin:36px auto;padding:0 20px}
 footer{border-top:1px solid var(--edge);gap:8px;color:var(--muted)}
 footer span{margin-right:auto}
-footer button,.close{width:42px;font-size:22px;padding:0}
+footer button,.close{width:42px;height:42px;padding:0}
 dialog{color:var(--ink);width:min(92vw,520px);padding:28px;overflow-wrap:anywhere}
 dialog::backdrop{background:#1c0a1b88}
 .close{float:right}

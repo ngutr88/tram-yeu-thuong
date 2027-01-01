@@ -29,7 +29,9 @@ main:before{content:"";position:absolute;inset:-32px -4vw 0;pointer-events:none;
 @media(max-width:899px){
   main:before{background:linear-gradient(transparent,#150e29d9 16%,#211239b8 50%,transparent 85%);mask-image:linear-gradient(90deg,transparent,#000 16% 84%,transparent)}
 }
-.year{display:flex;justify-content:center;align-items:center;gap:14px;font-size:15px;letter-spacing:.32em;color:var(--gold)}
+.year{display:flex;justify-content:center;align-items:center;gap:14px;font-size:15px;color:var(--gold)}
+.year strong{letter-spacing:.09em;white-space:nowrap}
+.year svg{width:1em;height:1em;fill:currentColor}
 .year:before,.year:after{content:"";width:clamp(36px,6vw,78px);height:1px;background:linear-gradient(90deg,transparent,currentColor)}
 .year:after{transform:rotate(180deg)}
 h1{font:600 clamp(40px,min(7vw,8.3vh),84px)/1.1 Lora,serif;letter-spacing:-.045em;margin:12px 0;text-shadow:0 6px 32px #230623}
@@ -54,16 +56,19 @@ form{--field-height:50px}
 input,select{display:block;width:100%;height:var(--field-height);margin-top:7px;font-size:16px;font-weight:500;background:#fffdfa;border-color:var(--line);border-radius:11px;color-scheme:light}
 input::placeholder,select:required:invalid{color:var(--muted);opacity:1}
 option{background:#fffdfa;color:var(--ink)}
-select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m3 6 5 5 5-5' fill='none' stroke='%23834b42' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-position:right 12px center;background-repeat:no-repeat;background-size:16px}
+select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m3 5.5 5 5 5-5' fill='none' stroke='%23834b42' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-position:right 12px center;background-repeat:no-repeat;background-size:16px}
+form input,form select{padding-block:0 1px}
 form select{padding-right:32px}
 @media(forced-colors:active){select{appearance:auto}}
 .relationship{grid-column:1/-1;position:relative}
 .relationship span{float:right;color:var(--muted);font-weight:400;font-size:13px}
 .relationship select{padding-left:40px}
 .relationship:after{content:"";position:absolute;bottom:calc(var(--field-height) / 2);transform:translateY(50%);left:13px;width:18px;height:18px;pointer-events:none;
-  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ae3346' stroke-width='1.8' stroke-linejoin='round'%3E%3Cpath d='M12 21C10 19 2 14 2 8a5.5 5.5 0 0 1 10-3 5.5 5.5 0 0 1 10 3c0 6-8 11-10 13Z'/%3E%3C/svg%3E") center/contain no-repeat}
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ae3346' stroke-width='1.8' stroke-linejoin='round'%3E%3Cpath d='M12 21C10 19 2 14 2 8.5A5.5 5.5 0 0 1 12 5.34 5.5 5.5 0 0 1 22 8.5C22 14 14 19 12 21Z'/%3E%3C/svg%3E") center/contain no-repeat}
 .primary{display:flex;align-items:center;justify-content:center;gap:9px;position:relative;overflow:hidden;grid-column:1/-1;background:linear-gradient(115deg,#c53a40,var(--seal));box-shadow:0 4px 10px #8b122224,inset 0 0 0 1px #900e2636;border:0;color:#fffaf1;font-size:17px;font-weight:650;padding:15px}
-.next-icon,#wish-open svg,#reply-open svg,#reply-send svg,#wish-close svg,#reply-close svg{
+/* Center the letterforms beside icons without counting the font's extra leading. */
+.primary span,#music-label,#sky-menu summary span,#wish-open span,#reply-open span,#reply-send span{text-box:trim-both cap alphabetic}
+#track svg,.next-icon,#wish-open svg,#reply-open svg,#reply-send svg,#wish-close svg,#reply-close svg{
   flex:none;width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round
 }
 .letter-icon{width:24px;height:24px;flex:none;overflow:visible}
@@ -73,11 +78,13 @@ form:valid .letter-icon g{transform:translateY(.5px)}
 form:valid .edge{opacity:0}
 .letter-icon .love{opacity:0;transform:translateY(5px) scale(.4);transform-origin:14px 10px}
 form:valid .lid{transform:scaleY(1)}
-form:valid .love{transform:translateY(-2px);opacity:1}
+form:valid .love{transform:translateY(-1px);opacity:1}
 .primary:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 37%,#fff8,transparent 63%);transform:translateX(-100%)}
 .primary:hover{background:#981f34}
 small{display:block;margin-top:16px;color:#ffe5ed;text-shadow:0 1px 5px #140018}
 main small{min-height:4.35em;line-height:1.45}
+#track{display:flex;justify-content:center;align-items:flex-start;gap:.3em;text-wrap:balance}
+#track svg{width:1em;height:1.45em}
 #receipt-notice{max-width:452px;margin-inline:auto;text-wrap:balance;line-height:1.45;text-shadow:0 1px 4px #140018,0 0 8px #140018;animation:none}
 /* Water starts at 84.4% of the viewport in buildSky(). */
 body>section{position:fixed;inset:auto 0 18dvh;padding:0 12px;pointer-events:none;text-shadow:0 2px 9px #11031a}
@@ -198,8 +205,8 @@ input:focus,select:focus{border-color:var(--seal);background-color:white}
 @media(prefers-reduced-motion:no-preference){
   .lantern{animation:sway 4.8s ease-in-out infinite alternate}
   .tassel{animation:sway 2.4s ease-in-out -.7s infinite alternate-reverse}
-  .year span{animation:glint 2.6s ease-in-out infinite}
-  .year span:last-child{animation-delay:-1.3s}
+  .year svg{animation:glint 2.6s ease-in-out infinite}
+  .year svg:last-child{animation-delay:-1.3s}
   #music[aria-pressed=true] i{animation-name:pulse;animation-duration:.46s;animation-iteration-count:infinite;animation-direction:alternate}
   #music i:last-child{animation-delay:-.39s}
   main>*,section>*{animation:enter .3s var(--ease) backwards}
@@ -284,7 +291,7 @@ html[data-staged] :is(header,section) *{animation-play-state:paused!important}
 #reply-compose{text-align:left;margin-top:20px}
 #reply textarea{display:block;resize:vertical;width:100%;color:inherit;background:#120e2380;border:1px solid #ffcce46b;border-radius:14px;padding:12px;font:16px system-ui;margin:8px 0}
 #reply textarea::placeholder,#reply small{color:#deccde}
-#reply-send{width:100%;margin-top:16px}
+#reply-send{width:100%;min-height:44px;margin-top:16px}
 #reply-status:empty{margin:0}
 
 #wish-open,#wish-launch{background:linear-gradient(120deg,#ffedb8,#ffb068);color:#501e19;font-weight:650}

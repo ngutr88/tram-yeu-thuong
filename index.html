@@ -9,18 +9,18 @@
 function openLegacy(){if (/(?:^#|&)(?:gui|mau)=/.test(location.hash)) location.replace("tao-thiep.html"+location.hash);}
 openLegacy();addEventListener("hashchange",openLegacy);
 </script>
-<link rel="stylesheet" href="night.css?v=43">
-<script defer src="playlist.js?v=18"></script>
+<link rel="stylesheet" href="night.css?v=44">
+<script defer src="playlist.js?v=19"></script>
 <script defer src="swallows.js?v=32"></script>
 <script defer src="receipts.js?v=35"></script>
 <script defer src="card-art.js?v=1"></script>
-<script defer src="keepsake.js?v=2"></script>
-<script defer src="greeting.js?v=41"></script>
+<script defer src="keepsake.js?v=3"></script>
+<script defer src="greeting.js?v=42"></script>
 <script defer src="wishes.js?v=6"></script>
 <script defer src="surprises.js?v=27"></script>
 <script defer src="secrets.js?v=31"></script>
 <script defer src="night-art.js?v=43"></script>
-<script defer src="night.js?v=50"></script>
+<script defer src="night.js?v=51"></script>
 </head>
 <body>
 <canvas class="skyline" aria-hidden="true"></canvas>
@@ -79,7 +79,7 @@ openLegacy();addEventListener("hashchange",openLegacy);
       <span>Menu</span>
     </summary>
     <div class="sky-actions">
-      <button id="wish-open" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2Q13 11 22 12Q13 13 12 22Q11 13 2 12Q11 11 12 2Z"/></svg>Điều ước</button>
+      <button id="wish-open" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2Q13 11 22 12Q13 13 12 22Q11 13 2 12Q11 11 12 2Z"/></svg><span>Điều ước</span></button>
       <button id="reply-open" aria-haspopup="dialog" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21 3.8 13A5.8 5.8 0 0 1 12 4.8 5.8 5.8 0 0 1 20.2 13Z"/></svg><span>Hồi âm</span></button>
       <button id="read">Đọc lại thư</button>
       <button id="back">Về đầu</button>
@@ -87,7 +87,11 @@ openLegacy();addEventListener("hashchange",openLegacy);
   </details>
 </header>
 <main>
-<div class="year"><span aria-hidden="true">✦</span> <strong style="letter-spacing:.09em;white-space:nowrap">Trạm Tết 2027</strong> <span aria-hidden="true">✦</span></div>
+<div class="year">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path id="year-star" d="M12 2Q14 10 22 12Q14 14 12 22Q10 14 2 12Q10 10 12 2Z"/></svg>
+  <strong>Trạm Tết 2027</strong>
+  <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#year-star"/></svg>
+</div>
 <h1>Hẹn nhau<br><em>đêm giao thừa</em></h1>
 <p id="dedication">Nguyên gửi bạn một lá thư đầu năm.</p>
 <form autocomplete="off">
@@ -130,10 +134,14 @@ openLegacy();addEventListener("hashchange",openLegacy);
     </g>
     <path class="love" d="M14 14C1 5 11 1 14 6C17 1 27 5 14 14" fill="currentColor"/>
   </svg>
-  Nhận lời chúc <svg class="next-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12H21M14 5 21 12 14 19"/></svg>
+  <span>Nhận lời chúc</span>
+  <svg class="next-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12H21M14 5 21 12 14 19"/></svg>
 </button>
 </form>
-<small></small>
+<small id="track">
+  <svg viewBox="0 0 24 24" aria-hidden="true" hidden><path d="M9 18V5L21 3V16M9 9 21 7M9 18a3 3 0 1 1-6 0 3 3 0 1 1 6 0M21 16a3 3 0 1 1-6 0 3 3 0 1 1 6 0"/></svg>
+  <span></span>
+</small>
 </main>
 <section hidden>
 <h2></h2>

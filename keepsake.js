@@ -39,6 +39,8 @@ input:checked~i{display:grid;place-items:center;position:absolute;right:-4px;bot
 i{display:none}
 i svg{width:16px;height:16px;stroke-width:2.6}
 .actions{margin-top:26px;display:grid;gap:10px}
+.actions span{text-box:trim-both cap alphabetic}
+.actions svg{height:max(19px,1lh)}
 .actions>*{display:flex;align-items:center;justify-content:center;gap:9px;padding:12px 8px;text-decoration:none;font-weight:600}
 svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
 a{background:linear-gradient(120deg,#ffd5b5,#ffabc9);color:#50152a}
@@ -91,8 +93,8 @@ textarea{width:100%;margin-top:10px;border:1px solid #f6ccb9;border-radius:8px;p
       </div>
     </div>
     <div class="actions">
-      <a download><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Tải ảnh</a>
-      <button id="copy"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5V3H3v12h2"/></svg>Chép lời</button>
+      <a download><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg><span>Tải ảnh</span></a>
+      <button id="copy"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5V3H3v12h2"/></svg><span>Chép lời</span></button>
     </div>
     <p class="info" role="status">JPEG · 1080 × 1440 px</p>
     <textarea hidden rows="3" readonly aria-label="Lời chúc để sao chép"></textarea>

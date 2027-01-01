@@ -25,16 +25,21 @@ const saveReceipt=window.tetReceipts?.attach(form);
 let recordReceipt;
 $("#accept").addEventListener("click",()=>recordReceipt?.(4));
 $("#music").before(tetPlaylist.picker());
+function showTrack(text,showNote=false){
+  $("#track span").textContent=text;
+  $("#track svg").toggleAttribute("hidden",!showNote);
+}
 function syncMusic(){
   $("#music-label").textContent=music.paused?"Bật nhạc":"Tắt nhạc";
   $("#music").setAttribute("aria-pressed",String(!music.paused));
   const track=tetPlaylist.current;
-  $("small").textContent=music.paused?(muted?"Đã tắt nhạc":"♫  Chạm để bật nhạc"):"♫  "+track.title+" – "+track.artist;
+  if(music.paused)showTrack(muted?"Đã tắt nhạc":"Chạm để bật nhạc",!muted);
+  else showTrack(track.title+" – "+track.artist,true);
 }
 music.addEventListener("trackchange",()=>{lastCue=null;syncMusic();});
 music.onplay=syncMusic;
 music.onpause=syncMusic;
-function play(){music.play().catch(()=>{$("small").textContent="Chạm Bật nhạc để thử lại";});}
+function play(){music.play().catch(()=>showTrack("Chạm Bật nhạc để thử lại"));}
 $("#music").onclick=()=>{muted=!music.paused;if(muted)music.pause();else play();};
 // Some browsers require a user gesture before audible playback.
 function unlockMusic(event){
