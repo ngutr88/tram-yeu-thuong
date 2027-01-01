@@ -438,3 +438,8 @@ html:not([data-still]) #lotuses svg .flame{transform-origin:50px 38px;animation:
 #river-write small{margin:4px 0 14px;font-size:13px;color:#ffcdb3}
 #river-write .consent{display:flex;gap:10px;cursor:pointer}
 #consent{flex:none;accent-color:#bb2243;width:19px;height:19px;margin:1px 0}
+.album-link{display:inline-flex;justify-content:center;align-items:center;min-height:38px;color:var(--gold);text-decoration:underline;text-underline-offset:4px;font:500 14px system-ui;pointer-events:auto}
+#track{min-height:1.45em;margin-bottom:0}
+main>.album-link{position:relative;margin-top:3px;text-shadow:0 2px 6px #180920}
+.sky-actions>.album-link{grid-column:1/-1;min-height:44px;border:1px solid #ffcce445;border-radius:24px;text-decoration:none;background:#441b36}
+@media(max-height:600px){main>.album-link{margin-top:0;min-height:33px;font-size:13px}}

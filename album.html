@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>Album Tết 2027 · Trạm Tết</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="album.css?v=1">
+<link rel="stylesheet" href="media.css?v=1">
+<script defer src="memories.js?v=1"></script>
+<script defer src="qrcode.js?v=1"></script>
+<script defer src="album.js?v=1"></script>
+</head>
+<body>
+<header><a href="./">‹ &nbsp; Trạm Tết</a><a href="tao-thiep.html">Tạo thiệp ↗</a></header>
+<main>
+<section class="hero">
+  <div class="post" aria-hidden="true"><div class="page">Gửi mình,<br><i>mùa xuân sau…</i></div><div class="pocket"></div><b>Tết</b></div>
+  <div class="intro">
+    <span class="kicker">THƯ GỬI TƯƠNG LAI</span>
+    <h1>Hẹn mình<br><em>Tết năm sau</em></h1>
+    <p>Viết vài dòng cho chính mình, gói thêm một bức ảnh hay giọng nói hôm nay rồi chọn ngày mở thư.</p>
+    <button class="gold" id="new-letter">Viết thư tương lai</button>
+  </div>
+</section>
+<section class="collection">
+  <div class="heading"><h2>Album Tết 2027</h2><button id="new-memory" class="red">＋ Thêm kỷ niệm</button></div>
+  <p>Lưu trong trình duyệt này. Tải bản sao trước khi đổi máy hoặc xóa dữ liệu.</p>
+  <div class="tools">
+    <button id="all" aria-pressed="true">Tất cả</button>
+    <button id="letters" aria-pressed="false">Thư hẹn ngày</button>
+    <button id="import">Nhập bản sao</button>
+    <input hidden id="restore" type="file" accept=".json,application/json">
+  </div>
+  <div id="status" role="status"></div>
+  <div id="grid"></div>
+  <div id="empty" hidden><i aria-hidden="true">✧</i><strong>Trang đầu tiên còn để ngỏ</strong><p>Thêm kỷ niệm hoặc lưu một lá thư từ Trạm Tết.</p></div>
+</section>
+</main>
+<dialog id="write" aria-labelledby="write-title">
+  <button class="close" id="write-close" aria-label="Đóng">×</button>
+  <span class="kicker">TRẠM TẾT · 2027</span>
+  <h2 id="write-title">Thư gửi tương lai</h2>
+  <form>
+    <label>Tiêu đề<input id="subject" maxlength="72" placeholder="Gửi mình, mùa xuân sau…"></label>
+    <label id="date-field">Ngày mở thư · 00 giờ Việt Nam<input type="date" id="unlock" required></label>
+    <label>Lời nhắn<textarea id="body-text" rows="5" maxlength="3000" placeholder="Có điều gì hôm nay mình muốn nhớ thật lâu?"></textarea></label>
+    <div class="attachments"></div>
+    <p id="local-note">Thư hẹn ngày được ẩn theo đồng hồ máy. Bản sao tải về có thể đọc ngay trong tệp.</p>
+    <div role="alert" id="write-error"></div>
+    <button class="red" id="store">Lưu vào album</button>
+  </form>
+</dialog>
+<dialog id="detail" aria-labelledby="detail-title">
+  <button class="close" id="detail-close" aria-label="Đóng">×</button>
+  <span class="kicker">ALBUM TẾT · 2027</span>
+  <h2 id="detail-title"></h2>
+  <p id="stamp"></p>
+  <div id="locked" hidden></div>
+  <div id="media" class="memory-media"></div>
+  <div id="letter-copy"></div>
+  <div class="tools">
+    <button id="keep" class="red" hidden>Lưu vào album của tôi</button>
+    <button id="backup">Tải bản sao</button>
+    <button id="erase">Xóa</button>
+  </div>
+  <div id="online" hidden>
+    <p>Chỉ khi tạo liên kết, trang mới tải bản mã hóa lên máy chủ. Ai có liên kết hoặc QR đều có thể mở khi đến ngày. Liên kết còn hiệu lực đến khi bạn gỡ.</p>
+    <button class="red" id="make-link">Tạo liên kết chia sẻ</button>
+    <div id="links" hidden>
+      <input id="share-url" aria-label="Liên kết chia sẻ" readonly>
+      <canvas id="code" role="img" aria-label="Mã QR mở kỷ niệm"></canvas>
+      <div class="tools"><button id="copy-url">Sao chép</button><button id="qr-download">Tải QR</button><button id="revoke">Gỡ liên kết</button></div>
+    </div>
+  </div>
+  <p id="detail-note" role="status"></p>
+</dialog>
+</body>
+</html>

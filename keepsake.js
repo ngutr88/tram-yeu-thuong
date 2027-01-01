@@ -96,6 +96,7 @@ textarea{width:100%;margin-top:10px;border:1px solid #f6ccb9;border-radius:8px;p
       <a download><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg><span>Tải ảnh</span></a>
       <button id="copy"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5V3H3v12h2"/></svg><span>Chép lời</span></button>
     </div>
+    <button id="keep-album" disabled style="width:100%;padding:10px;margin-top:8px">Lưu vào album Tết</button>
     <p class="info" role="status">JPEG · 1080 × 1440 px</p>
     <textarea hidden rows="3" readonly aria-label="Lời chúc để sao chép"></textarea>
   </div>
@@ -114,6 +115,15 @@ textarea{width:100%;margin-top:10px;border:1px solid #f6ccb9;border-radius:8px;p
     host.remove();
   };
   get(".close").onclick=close;
+  const keep=get("#keep-album");
+  keep.onclick=async()=>{
+    if(!link.hasAttribute("href"))return;
+    keep.disabled=true;
+    try{
+      await memories.save({title:"Thư gửi "+name,text:copy,card:link.href});
+      info.textContent="Đã lưu vào album trên trình duyệt này.";
+    }catch{info.textContent="Không lưu được. Bạn có thể tải ảnh về.";keep.disabled=false;}
+  };
   get("#copy").onclick=async()=>{
     try{
       await navigator.clipboard.writeText(copy);
@@ -132,6 +142,8 @@ textarea{width:100%;margin-top:10px;border:1px solid #f6ccb9;border-radius:8px;p
     const template=themes.findIndex(([key])=>key===get("input:checked").value);
     const [key,label]=themes[template];
     get("strong").textContent=label;
+    keep.disabled=true;
+    info.textContent="JPEG · 1080 × 1440 px";
     link.removeAttribute("href");
     preview.hidden=get("#retry").hidden=true;
     get(".loading").hidden=false;
@@ -146,6 +158,7 @@ textarea{width:100%;margin-top:10px;border:1px solid #f6ccb9;border-radius:8px;p
       preview.alt=label+" · "+copy;
       link.download="Thu-Tet-2027-"+key+".jpg";
       link.href=image;
+      keep.disabled=false;
       get(".loading").hidden=true;
       preview.hidden=false;
     }catch{

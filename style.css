@@ -350,4 +350,11 @@ html[data-lean] dialog::backdrop {backdrop-filter:none}
 html[data-lean] .foil-light,html[data-lean] .intro .envelope,html[data-lean] .seal:before,html[data-lean] .seal:after {animation:none}
 html[data-lean] .drift {mask-image:none}
 html[data-still] *,html[data-still] *::before,html[data-still] *::after {animation:none!important;transition:none!important}
-
+#extras{border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:12px 14px;min-width:0}
+#extras summary{cursor:pointer;font-weight:600;color:var(--wine);font-size:15px}
+#extras p{color:var(--muted);font-size:14px;margin:10px 0}
+#extras .attachments{margin-top:14px}
+#store-card{width:100%}
+#view-media{margin:16px auto;max-width:min(84vw,360px)}
+#share-media{padding:4px 12px 6px;background:#ffedcf;border-radius:12px;margin-bottom:16px}
+#sharing #share-media p{margin:8px 0 12px}

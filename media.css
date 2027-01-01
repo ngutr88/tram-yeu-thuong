@@ -1,0 +1,12 @@
+.attachments,.memory-media{display:grid;gap:12px;min-width:0}
+.attachments button{border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--wine);font:600 14px system-ui;min-height:44px;padding:8px 12px}
+.media-tools,.media-line{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.attachments button:hover{border-color:var(--gold)}
+.media-tools button{flex:auto}
+.media-line img{width:94px;height:74px;object-fit:cover;border-radius:10px}
+.media-line audio{flex:1;width:150px;min-width:135px;max-width:100%}
+.media-note{font-size:14px;color:var(--wine)}
+.media-note:empty{display:none}
+.memory-media img,.memory-media audio{display:block;margin:auto;width:100%;max-width:100%;max-height:62dvh;object-fit:contain;border-radius:12px}
+.memory-media{grid-template-columns:minmax(0,1fr)}
+#record:disabled{opacity:.65}

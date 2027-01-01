@@ -151,6 +151,7 @@ function refresh() {
   }
 }
 function populate(card) {
+  attachments.reset();
   sender.value = card?.sender || "";
   recipient.value = card?.name || "";
   message.value = card?.text ?? general;
@@ -225,6 +226,9 @@ setMotion(true);
 function openViewer(guest=false) {
   if(!valid()) return;
   const card = draft();
+  const extra=attachments.read();
+  if(!extra){$("#extras").open=true;return;}
+  memories.display($("#view-media"),extra,soundtrack);
   viewer.dataset.mau = themes[card.template][0];
   window.tetReceipts?.guest(guest ? card : null,$(".view-actions"));
   const name = labelFor(card.name);
@@ -288,6 +292,7 @@ $$(".preview,.art").forEach(button=>button.onclick=()=>openViewer());
 let editing = false;
 viewer.addEventListener("close",()=>{
   if (viewer.open) return;
+  $("#view-media").replaceChildren();
   festival.scene("studio");
   clearTimeout(revealTimer);
   viewer.classList.remove("opening");
@@ -327,6 +332,10 @@ const local = location.protocol === "file:" || /^(localhost|127\.|0\.0\.0\.0|\[:
 function showSharing() {
   if (!valid()) return;
   const card = draft();
+  const media=attachments.read();
+  if(!media){$("#extras").open=true;return;}
+  $("#share-media").hidden=!media.photo&&!media.voice;
+  $("#view-media audio")?.pause();
   $("#guest-link").href = cardUrl(card);
   $("#sharing-title").textContent = card.name ? "Thiệp gửi " + card.name : "Chia sẻ thiệp";
   $("#qr-area").hidden=true;
@@ -377,6 +386,30 @@ sharePage.onclick = async()=>{
 
 const sound = $("#sound");
 const soundtrack = $("audio");
+const attachments=memories.attach($("#extras .attachments"),soundtrack);
+$("#extras").ontoggle=()=>{
+  if(!$("#extras").open)attachments.stop();
+};
+async function saveToAlbum(event){
+  const button=event.currentTarget;
+  if(!valid())return;
+  const extra=attachments.read();
+  if(!extra)return;
+  const card=draft();
+  button.disabled=true;
+  try{
+    const id=await memories.save({...extra,title:card.name?"Thiệp gửi "+card.name:"Thiệp Tết 2027",
+      text:signedText(card),card:canvas.toDataURL("image/jpeg",.89)});
+    location.assign("album.html#xem="+id);
+  }catch{
+    button.disabled=false;
+    button.textContent="Chưa lưu được · Thử lại";
+  }
+}
+for(const button of $$("#save-card,#store-card,#save-bundle"))button.onclick=saveToAlbum;
+window.addEventListener("pageshow",()=>{
+  for(const button of $$("#save-card,#store-card,#save-bundle"))button.disabled=false;
+});
 sound.before(tetPlaylist.picker(true));
 function syncSound() {
   const playing = !soundtrack.paused;

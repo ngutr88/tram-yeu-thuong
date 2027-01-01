@@ -7,7 +7,8 @@
   <title>Trạm Tết 2027 • Viết thiệp</title>
   <meta name="description" content="Một tấm thiệp năm mới dành cho cậu. Cảm ơn cậu vì đã luôn ở đây!">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='12' fill='%23a21211'/%3E%3Cpath fill='%23ffe09a' d='M24 39 8 22C0 11 17 3 24 15 31 3 48 11 40 22Z'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="style.css?v=7">
+  <link rel="stylesheet" href="style.css?v=8">
+  <link rel="stylesheet" href="media.css?v=1">
   <script defer src="festive.js?v=6"></script>
   <script defer src="playlist.js?v=19"></script>
   <script defer src="swallows.js?v=32"></script>
@@ -15,7 +16,8 @@
   <script defer src="card-art.js?v=1"></script>
   <script defer src="greeting.js?v=42"></script>
   <script defer src="qrcode.js?v=1"></script>
-  <script defer src="app.js?v=38"></script>
+  <script defer src="memories.js?v=1"></script>
+  <script defer src="app.js?v=39"></script>
 </head>
 <body>
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -129,6 +131,12 @@
           </div>
           <p role="alert" id="error"></p>
         </div>
+        <details id="extras">
+          <summary>Ảnh kỷ niệm và lời chúc bằng giọng nói</summary>
+          <div class="attachments"></div>
+          <p>Ảnh và âm thanh là phần đính kèm riêng. Lưu vào album để tạo liên kết kèm tệp. Liên kết thiệp thường chỉ có chữ và mẫu thiệp.</p>
+          <button type="button" id="store-card" class="btn secondary">Lưu thiệp vào album</button>
+        </details>
         <div class="actions">
           <button type="button" class="btn secondary" data-download><svg aria-hidden="true"><use href="#download"/></svg>Tải ảnh</button>
           <button type="submit" class="btn primary" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#send"/></svg>Chia sẻ thiệp</button>
@@ -158,7 +166,9 @@
         <img alt="">
         <div class="sr-only" id="large-copy"><h2 id="salutation"></h2><p id="wish-text"></p></div>
       </div>
+      <div class="memory-media" id="view-media" hidden></div>
       <div class="view-actions">
+        <button class="subtle" id="save-card">Lưu vào album</button>
         <button class="subtle" id="large" aria-pressed="false" aria-controls="large-copy">Đọc chữ lớn</button>
         <button class="subtle" id="fireworks" hidden><svg aria-hidden="true"><use href="#spark"/></svg>Bắn pháo hoa</button>
       </div>
@@ -174,6 +184,10 @@
     <svg aria-hidden="true"><use href="#flower"/></svg>
     <h2 id="sharing-title">Chia sẻ thiệp</h2>
     <p id="share-hint">Ai có liên kết hoặc mã QR đều xem được tên, lời chúc và chữ ký.</p>
+    <div id="share-media" hidden>
+      <p>Liên kết và mã QR bên dưới chỉ gửi thiệp chữ. Muốn gửi cả ảnh và âm thanh, lưu vào album rồi chọn “Tạo liên kết chia sẻ”.</p>
+      <button class="btn primary" id="save-bundle">Lưu kèm tệp vào album</button>
+    </div>
     <button id="copy-link" class="btn primary"><svg aria-hidden="true"><use href="#copy"/></svg>Sao chép liên kết</button>
     <button id="show-qr" class="btn secondary" aria-expanded="false" aria-controls="qr-area">Mã QR của thiệp</button>
     <div id="qr-area" hidden>
